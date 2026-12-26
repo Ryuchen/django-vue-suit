@@ -1,6 +1,6 @@
 {% load i18n %}
 
-<a-form layout="inline">
+<div class="vue-admin-actions">
   {% block actions %}
     {% block actions-form %}
       {% for field in action_form %}
@@ -22,12 +22,14 @@
       {% block actions-counter %}
         {% if actions_selection_counter %}
           {% if cl.result_count != cl.result_list|length %}
-            <a-tag>{% blocktrans %} Select all {% endblocktrans %}</a-tag>
-            <a-tag>{% trans "Clear selection" %}
-            </a-tag>
+            <a-button class="vue-admin-select-across">{% blocktrans %} Select all {% endblocktrans %}</a-button>
+            <a-button class="vue-admin-clear-selection">{% trans "Clear selection" %}</a-button>
           {% endif %}
         {% endif %}
+        {% for field in action_form %}
+          {% if not field.label %}{{ field }}{% endif %}
+        {% endfor %}
       {% endblock %}
     </a-form-item>
   {% endblock %}
-</a-form>
+</div>

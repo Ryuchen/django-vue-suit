@@ -1,0 +1,18 @@
+{% extends "vueAdmin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Popup closing…" %}{% endblock %}
+
+{% block app %}
+  <div id="content-main" class="vue-admin-panel">
+    <a-alert type="info" show-icon message="{% trans 'Popup closing…' %}"></a-alert>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script id="vue-admin-popup-response-constants"
+          src="{% static "vueAdmin/js/popup-response.js" %}"
+          data-popup-response="{{ popup_response_data }}">
+  </script>
+{% endblock %}

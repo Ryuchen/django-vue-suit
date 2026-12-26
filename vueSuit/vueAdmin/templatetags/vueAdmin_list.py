@@ -1,20 +1,22 @@
-import json
 import datetime
+import json
 
 from .vueAdmin_urls import add_preserved_filters
 from vueSuit.vueAdmin.utils import (
     display_for_field, display_for_value, label_for_field, lookup_field,
 )
 from vueSuit.vueAdmin.views.main import (
-    ALL_VAR, ORDER_VAR, PAGE_VAR, SEARCH_VAR,
+    ORDER_VAR, SEARCH_VAR,
 )
 from django.core.exceptions import ObjectDoesNotExist
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.template import Library
 from django.template.loader import get_template
-from django.templatetags.static import static
-from django.urls import NoReverseMatch
+from django.urls import NoReverseMatch, reverse
 from django.utils import formats
+from django.utils.encoding import force_str
+from django.utils.functional import Promise
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
@@ -27,80 +29,15 @@ register = Library()
 DOT = '.'
 
 
-@register.simple_tag
-def paginator_number(cl, i):
-    """
-    Generate an individual page index link in a paginated list.
-    """
-    if i == DOT:
-        return '… '
-    elif i == cl.page_num:
-        return format_html('<span class="this-page">{}</span> ', i + 1)
-    else:
-        return format_html(
-            '<a href="{}"{}>{}</a> ',
-            cl.get_query_string({PAGE_VAR: i}),
-            mark_safe(' class="end"' if i == cl.paginator.num_pages - 1 else ''),
-            i + 1,
-        )
+class TableJSONEncoder(DjangoJSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, Promise):
+            return force_str(obj)
+        return super().default(obj)
 
 
-def pagination(cl):
-    """
-    Generate the series of links to the pages in a paginated list.
-    """
-    paginator, page_num = cl.paginator, cl.page_num
-
-    pagination_required = (not cl.show_all or not cl.can_show_all) and cl.multi_page
-    if not pagination_required:
-        page_range = []
-    else:
-        ON_EACH_SIDE = 3
-        ON_ENDS = 2
-
-        # If there are 10 or fewer pages, display links to every page.
-        # Otherwise, do some fancy
-        if paginator.num_pages <= 10:
-            page_range = range(paginator.num_pages)
-        else:
-            # Insert "smart" pagination links, so that there are always ON_ENDS
-            # links at either end of the list of pages, and there are always
-            # ON_EACH_SIDE links at either end of the "current page" link.
-            page_range = []
-            if page_num > (ON_EACH_SIDE + ON_ENDS):
-                page_range += [
-                    *range(0, ON_ENDS), DOT,
-                    *range(page_num - ON_EACH_SIDE, page_num + 1),
-                ]
-            else:
-                page_range.extend(range(0, page_num + 1))
-            if page_num < (paginator.num_pages - ON_EACH_SIDE - ON_ENDS - 1):
-                page_range += [
-                    *range(page_num + 1, page_num + ON_EACH_SIDE + 1), DOT,
-                    *range(paginator.num_pages - ON_ENDS, paginator.num_pages)
-                ]
-            else:
-                page_range.extend(range(page_num + 1, paginator.num_pages))
-
-    need_show_all_link = cl.can_show_all and not cl.show_all and cl.multi_page
-    return {
-        'cl': cl,
-        'pagination_required': pagination_required,
-        'show_all_url': need_show_all_link and cl.get_query_string({ALL_VAR: ''}),
-        'page_range': page_range,
-        'ALL_VAR': ALL_VAR,
-        '1': 1,
-    }
-
-
-@register.tag(name='pagination')
-def pagination_tag(parser, token):
-    return InclusionAdminNode(
-        parser, token,
-        func=pagination,
-        template_name='pagination.html',
-        takes_context=False,
-    )
+def table_json(payload):
+    return json.dumps(payload, cls=TableJSONEncoder, ensure_ascii=False).replace('<', '\\u003c')
 
 
 def result_headers(cl):
@@ -119,15 +56,6 @@ def result_headers(cl):
             field_name = _coerce_field_name(field_name, i)
             # Potentially not sortable
 
-            # if the field is the action checkbox: no sorting and special class
-            if field_name == 'action_checkbox':
-                yield {
-                    "text": text,
-                    "class_attrib": mark_safe(' class="action-checkbox-column"'),
-                    "sortable": False,
-                }
-                continue
-
             admin_order_field = getattr(attr, "admin_order_field", None)
             if not admin_order_field:
                 is_field_sortable = False
@@ -135,8 +63,10 @@ def result_headers(cl):
         if not is_field_sortable:
             # Not sortable
             yield {
-                'text': text,
-                'class_attrib': format_html(' class="column-{}"', field_name),
+                'title': text,
+                'key': field_name,
+                'dataIndex': field_name,
+                'className': 'column-{}'.format(field_name),
                 'sortable': False,
             }
             continue
@@ -180,7 +110,10 @@ def result_headers(cl):
             o_list_primary.insert(0, make_qs_param(new_order_type, i))
 
         yield {
-            "text": text,
+            "title": text,
+            "key": field_name,
+            "dataIndex": field_name,
+            "className": ' '.join(th_classes),
             "sortable": True,
             "sorted": is_sorted,
             "ascending": order_type == "asc",
@@ -188,13 +121,16 @@ def result_headers(cl):
             "url_primary": cl.get_query_string({ORDER_VAR: '.'.join(o_list_primary)}),
             "url_remove": cl.get_query_string({ORDER_VAR: '.'.join(o_list_remove)}),
             "url_toggle": cl.get_query_string({ORDER_VAR: '.'.join(o_list_toggle)}),
-            "class_attrib": format_html(' class="{}"', ' '.join(th_classes)) if th_classes else '',
         }
 
 
 def _boolean_icon(field_val):
-    icon_url = static('admin/img/icon-%s.svg' % {True: 'yes', False: 'no', None: 'unknown'}[field_val])
-    return format_html('<img src="{}" alt="{}">', icon_url, field_val)
+    color, label = {
+        True: ('success', '是'),
+        False: ('error', '否'),
+        None: ('default', '未知'),
+    }[field_val]
+    return format_html('<a-tag color="{}">{}</a-tag>', color, label)
 
 
 def _coerce_field_name(field_name, field_index):
@@ -224,8 +160,8 @@ def items_for_result(cl, result, form):
     first = True
     pk = cl.lookup_opts.pk.attname
     for field_index, field_name in enumerate(cl.list_display):
+        column_key = _coerce_field_name(field_name, field_index)
         empty_value_display = cl.model_admin.get_empty_value_display()
-        row_classes = ['field-%s' % _coerce_field_name(field_name, field_index)]
         try:
             f, attr, value = lookup_field(field_name, result, cl.model_admin)
         except ObjectDoesNotExist:
@@ -233,12 +169,8 @@ def items_for_result(cl, result, form):
         else:
             empty_value_display = getattr(attr, 'empty_value_display', empty_value_display)
             if f is None or f.auto_created:
-                if field_name == 'action_checkbox':
-                    row_classes = ['action-checkbox']
                 boolean = getattr(attr, 'boolean', False)
                 result_repr = display_for_value(value, empty_value_display, boolean)
-                if isinstance(value, (datetime.date, datetime.time)):
-                    row_classes.append('nowrap')
             else:
                 if isinstance(f.remote_field, models.ManyToOneRel):
                     field_val = getattr(result, f.name)
@@ -248,14 +180,10 @@ def items_for_result(cl, result, form):
                         result_repr = field_val
                 else:
                     result_repr = display_for_field(value, f, empty_value_display)
-                if isinstance(f, (models.DateField, models.TimeField, models.ForeignKey)):
-                    row_classes.append('nowrap')
         if str(result_repr) == '':
             result_repr = mark_safe('&nbsp;')
-        row_class = mark_safe(' class="%s"' % ' '.join(row_classes))
         # If list_display_links not defined, add the link tag to the first field
         if link_in_col(first, field_name, cl):
-            table_tag = 'th' if first else 'td'
             first = False
 
             # Display link to the result's change_view if the url exists, else
@@ -281,7 +209,7 @@ def items_for_result(cl, result, form):
                     ) if cl.is_popup else '',
                     result_repr)
 
-            yield format_html('<{}{}>{}</{}>', table_tag, row_class, link_or_text, table_tag)
+            yield column_key, link_or_text
         else:
             # By default the fields come from ModelAdmin.list_editable, but if we pull
             # the fields out of the form instead of list_editable custom admins
@@ -291,29 +219,24 @@ def items_for_result(cl, result, form):
                     form[cl.model._meta.pk.name].is_hidden)):
                 bf = form[field_name]
                 result_repr = mark_safe(str(bf.errors) + str(bf))
-            yield format_html('<td{}>{}</td>', row_class, result_repr)
+            yield column_key, result_repr
     if form and not form[cl.model._meta.pk.name].is_hidden:
-        yield format_html('<td>{}</td>', form[cl.model._meta.pk.name])
+        yield cl.model._meta.pk.name, form[cl.model._meta.pk.name]
 
 
-class ResultList(list):
-    """
-    Wrapper class used to return items in a list_editable changelist, annotated
-    with the form object for error reporting purposes. Needed to maintain
-    backwards compatibility with existing admin templates.
-    """
-    def __init__(self, form, *items):
-        self.form = form
-        super().__init__(*items)
-
-
-def results(cl):
-    if cl.formset:
-        for res, form in zip(cl.result_list, cl.formset.forms):
-            yield ResultList(form, items_for_result(cl, res, form))
-    else:
-        for res in cl.result_list:
-            yield ResultList(None, items_for_result(cl, res, None))
+def result_rows(cl):
+    rows = []
+    forms = cl.formset.forms if cl.formset else [None] * len(cl.result_list)
+    for result, form in zip(cl.result_list, forms):
+        row = {'key': str(result.serializable_value(cl.to_field or cl.lookup_opts.pk.attname))}
+        if form:
+            errors = form.non_field_errors()
+            if errors:
+                row['__errors__'] = str(errors)
+        for column_key, html in items_for_result(cl, result, form):
+            row[column_key] = str(html)
+        rows.append(row)
+    return rows
 
 
 def result_hidden_fields(cl):
@@ -328,195 +251,152 @@ def result_list(cl):
     Display the headers and data list together.
     """
     headers = list(result_headers(cl))
-    num_sorted_fields = 0
-    for h in headers:
-        if h['sortable'] and h['sorted']:
-            num_sorted_fields += 1
+    rows = result_rows(cl)
+    pk_name = cl.model._meta.pk.name
+    if cl.formset and rows and pk_name not in cl.list_display and any(pk_name in row for row in rows):
+        headers.append({
+            'title': pk_name,
+            'key': pk_name,
+            'dataIndex': pk_name,
+            'sortable': False,
+        })
+    payload = {
+        'columns': headers,
+        'rows': rows,
+    }
     return {
         'cl': cl,
         'result_hidden_fields': list(result_hidden_fields(cl)),
-        'result_headers': headers,
-        'num_sorted_fields': num_sorted_fields,
-        'results': list(results(cl)),
+        'table_payload_id': 'vue-admin-changelist-payload',
+        'table_payload_json': table_json(payload),
+        'results': rows,
+        'selectable': bool(cl.model_admin.get_actions(cl.request)) and cl.show_admin_actions,
+        'vue_style': cl.model_admin.get_vue_style(),
     }
 
 
-def result_list_columns(cl):
-    """
-    Generate the list column headers.
-    """
-    ordering_field_columns = cl.get_ordering_field_columns()
-    for i, field_name in enumerate(cl.list_display):
-        text, attr = label_for_field(
-            field_name, cl.model,
-            model_admin=cl.model_admin,
-            return_attr=True
-        )
-        is_field_sortable = cl.sortable_by is None or field_name in cl.sortable_by
-        if attr:
-            field_name = _coerce_field_name(field_name, i)
-            # Potentially not sortable
+@register.simple_tag
+def history_table_payload(action_list):
+    rows = []
+    for index, action in enumerate(action_list):
+        rows.append({
+            'key': str(index),
+            'action_time': str(formats.localize(action.action_time)),
+            'change_message': str(action.get_change_message()),
+        })
+    return table_json({
+        'columns': [
+            {'title': _('Date/time'), 'key': 'action_time', 'dataIndex': 'action_time', 'sortable': False},
+            {'title': _('Action'), 'key': 'change_message', 'dataIndex': 'change_message', 'sortable': False},
+        ],
+        'rows': rows,
+    })
 
-            # if the field is the action checkbox: no sorting and special class
-            if field_name == 'action_checkbox':
-                yield {
-                    "text": text,
-                    "class_attrib": mark_safe(' class="action-checkbox-column"'),
-                    "sortable": False,
-                }
-                continue
 
-            admin_order_field = getattr(attr, "admin_order_field", None)
-            if not admin_order_field:
-                is_field_sortable = False
-
-        if not is_field_sortable:
-            # Not sortable
-            yield {
-                'text': text,
-                'class_attrib': format_html(' class="column-{}"', field_name),
-                'sortable': False,
-            }
-            continue
-
-        # OK, it is sortable if we got this far
-        th_classes = ['sortable', 'column-{}'.format(field_name)]
-        order_type = ''
-        new_order_type = 'asc'
-        sort_priority = 0
-        # Is it currently being sorted on?
-        is_sorted = i in ordering_field_columns
-        if is_sorted:
-            order_type = ordering_field_columns.get(i).lower()
-            sort_priority = list(ordering_field_columns).index(i) + 1
-            th_classes.append('sorted %sending' % order_type)
-            new_order_type = {'asc': 'desc', 'desc': 'asc'}[order_type]
-
-        # build new ordering param
-        o_list_primary = []  # URL for making this field the primary sort
-        o_list_remove = []  # URL for removing this field from sort
-        o_list_toggle = []  # URL for toggling order type for this field
-
-        def make_qs_param(t, n):
-            return ('-' if t == 'desc' else '') + str(n)
-
-        for j, ot in ordering_field_columns.items():
-            if j == i:  # Same column
-                param = make_qs_param(new_order_type, j)
-                # We want clicking on this header to bring the ordering to the
-                # front
-                o_list_primary.insert(0, param)
-                o_list_toggle.append(param)
-                # o_list_remove - omit
-            else:
-                param = make_qs_param(ot, j)
-                o_list_primary.append(param)
-                o_list_toggle.append(param)
-                o_list_remove.append(param)
-
-        if i not in ordering_field_columns:
-            o_list_primary.insert(0, make_qs_param(new_order_type, i))
-
-        yield {
-            "text": text,
-            "sortable": True,
-            "sorted": is_sorted,
-            "ascending": order_type == "asc",
-            "sort_priority": sort_priority,
-            "url_primary": cl.get_query_string({ORDER_VAR: '.'.join(o_list_primary)}),
-            "url_remove": cl.get_query_string({ORDER_VAR: '.'.join(o_list_remove)}),
-            "url_toggle": cl.get_query_string({ORDER_VAR: '.'.join(o_list_toggle)}),
-            "class_attrib": format_html(' class="{}"', ' '.join(th_classes)) if th_classes else '',
-        }
+def _inline_field_hidden(field):
+    widget = field.get('widget')
+    if isinstance(widget, dict):
+        return bool(widget.get('is_hidden'))
+    return bool(getattr(widget, 'is_hidden', False))
 
 
 @register.simple_tag
-def result_columns(cl):
-    columns = []
-    ordering_field_columns = cl.get_ordering_field_columns()
-    for i, field_name in enumerate(cl.list_display):
-        text, attr = label_for_field(
-            field_name, cl.model,
-            model_admin=cl.model_admin,
-            return_attr=True
-        )
-        is_field_sortable = cl.sortable_by is None or field_name in cl.sortable_by
-        if attr:
-            field_name = _coerce_field_name(field_name, i)
-            # Potentially not sortable
-
-            # if the field is the action checkbox: no sorting and special class
-            if field_name == 'action_checkbox':
-                columns.append({
-                    "text": text,
-                    "class_attrib": mark_safe(' class="action-checkbox-column"'),
-                    "sortable": False,
-                })
-                continue
-
-            admin_order_field = getattr(attr, "admin_order_field", None)
-            if not admin_order_field:
-                is_field_sortable = False
-
-        if not is_field_sortable:
-            # Not sortable
-            columns.append({
-                'text': text,
-                'class_attrib': format_html(' class="column-{}"', field_name),
-                'sortable': False,
-            })
-            continue
-
-        # OK, it is sortable if we got this far
-        th_classes = ['sortable', 'column-{}'.format(field_name)]
-        order_type = ''
-        new_order_type = 'asc'
-        sort_priority = 0
-        # Is it currently being sorted on?
-        is_sorted = i in ordering_field_columns
-        if is_sorted:
-            order_type = ordering_field_columns.get(i).lower()
-            sort_priority = list(ordering_field_columns).index(i) + 1
-            th_classes.append('sorted %sending' % order_type)
-            new_order_type = {'asc': 'desc', 'desc': 'asc'}[order_type]
-
-        # build new ordering param
-        o_list_primary = []  # URL for making this field the primary sort
-        o_list_remove = []  # URL for removing this field from sort
-        o_list_toggle = []  # URL for toggling order type for this field
-
-        def make_qs_param(t, n):
-            return ('-' if t == 'desc' else '') + str(n)
-
-        for j, ot in ordering_field_columns.items():
-            if j == i:  # Same column
-                param = make_qs_param(new_order_type, j)
-                # We want clicking on this header to bring the ordering to the
-                # front
-                o_list_primary.insert(0, param)
-                o_list_toggle.append(param)
-                # o_list_remove - omit
-            else:
-                param = make_qs_param(ot, j)
-                o_list_primary.append(param)
-                o_list_toggle.append(param)
-                o_list_remove.append(param)
-
-        if i not in ordering_field_columns:
-            o_list_primary.insert(0, make_qs_param(new_order_type, i))
-
+def inline_table_payload(inline_admin_formset):
+    columns = [{
+        'title': '',
+        'key': '__original__',
+        'dataIndex': '__original__',
+        'sortable': False,
+    }]
+    for field in inline_admin_formset.fields():
         columns.append({
-            "text": text,
-            "sortable": True,
-            "sorted": is_sorted,
-            "ascending": order_type == "asc",
-            "sort_priority": sort_priority,
-            "url_primary": cl.get_query_string({ORDER_VAR: '.'.join(o_list_primary)}),
-            "url_remove": cl.get_query_string({ORDER_VAR: '.'.join(o_list_remove)}),
-            "url_toggle": cl.get_query_string({ORDER_VAR: '.'.join(o_list_toggle)}),
-            "class_attrib": format_html(' class="{}"', ' '.join(th_classes)) if th_classes else '',
+            'title': capfirst(field['label'] or field['name']),
+            'key': field['name'],
+            'dataIndex': field['name'],
+            'className': 'hidden' if _inline_field_hidden(field) else 'field-{}'.format(field['name']),
+            'sortable': False,
         })
-    return columns
+    if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission:
+        columns.append({
+            'title': _('Delete?'),
+            'key': '__delete__',
+            'dataIndex': '__delete__',
+            'sortable': False,
+        })
+
+    rows = []
+    empty_row = None
+    forms = list(inline_admin_formset)
+    for index, inline_admin_form in enumerate(forms):
+        is_empty = (
+            inline_admin_formset.has_add_permission
+            and index == len(forms) - 1
+        )
+        original_bits = []
+        if inline_admin_form.original or inline_admin_form.show_url:
+            if inline_admin_form.original:
+                original_bits.append(str(inline_admin_form.original))
+                if (
+                    inline_admin_form.model_admin.show_change_link
+                    and inline_admin_form.model_admin.has_registered_model
+                ):
+                    change_url = reverse(
+                        'admin:%s_%s_change' % (
+                            inline_admin_form.model_admin.opts.app_label,
+                            inline_admin_form.model_admin.opts.model_name,
+                        ),
+                        args=[inline_admin_form.original.pk],
+                    )
+                    label = _('Change') if inline_admin_formset.has_change_permission else _('View')
+                    original_bits.append(str(format_html(
+                        '<a-button type="link" href="{}">{}</a-button>',
+                        change_url,
+                        label,
+                    )))
+            if inline_admin_form.show_url:
+                original_bits.append(str(format_html(
+                    '<a-button type="link" href="{}">{}</a-button>',
+                    inline_admin_form.absolute_url,
+                    _('View on site'),
+                )))
+        if inline_admin_form.needs_explicit_pk_field():
+            original_bits.append(str(inline_admin_form.pk_field().field))
+        fk_field = inline_admin_form.fk_field()
+        if fk_field:
+            original_bits.append(str(fk_field.field))
+
+        row = {
+            'key': '{}-{}'.format(
+                inline_admin_formset.formset.prefix,
+                '__prefix__' if is_empty else index,
+            ),
+            '__original__': ''.join(original_bits),
+        }
+        errors = inline_admin_form.form.non_field_errors()
+        if errors:
+            row['__errors__'] = str(errors)
+        for fieldset in inline_admin_form:
+            for line in fieldset:
+                for field in line:
+                    if field.is_readonly:
+                        row[field.field['name']] = str(field.contents())
+                    else:
+                        row[field.field.name] = str(field.field.errors) + str(field.field)
+        if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission:
+            if inline_admin_form.original:
+                row['__delete__'] = str(inline_admin_form.deletion_field().field)
+            else:
+                row['__delete__'] = ''
+        if is_empty:
+            empty_row = row
+        else:
+            rows.append(row)
+
+    return table_json({
+        'columns': columns,
+        'rows': rows,
+        'emptyRow': empty_row,
+    })
 
 
 @register.tag(name='result_list')
@@ -647,7 +527,8 @@ def search_form(cl):
         'show_result_count': cl.result_count != cl.full_result_count,
         'search_var': SEARCH_VAR,
         'search_placeholder': search_placeholder(cl),
-        'search_value': cl.query
+        'search_value': cl.query,
+        'vue_style': cl.model_admin.get_vue_style(),
     }
 
 
@@ -656,14 +537,20 @@ def search_form_tag(parser, token):
     return InclusionAdminNode(parser, token, func=search_form, template_name='search_form.html', takes_context=False)
 
 
+def _deleted_nodes(objects):
+    nodes = []
+    for item in objects or []:
+        if isinstance(item, (list, tuple)):
+            nodes.append({'nested': True, 'children': _deleted_nodes(item)})
+        else:
+            nodes.append({'nested': False, 'text': item})
+    return nodes
+
+
 @register.simple_tag
-def admin_list_filter(cl, spec):
-    tpl = get_template(spec.template)
-    return tpl.render({
-        'title': spec.title,
-        'choices': list(spec.choices(cl)),
-        'spec': spec,
-    })
+def deleted_object_nodes(objects):
+    template = get_template('vueAdmin/includes/deleted_object_nodes.html')
+    return template.render({'nodes': _deleted_nodes(objects)})
 
 
 def admin_actions(context):

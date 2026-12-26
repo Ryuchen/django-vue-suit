@@ -1,0 +1,15 @@
+{% load i18n vueAdmin_list %}
+{% if summary %}
+  <a-divider orientation="left">{% trans "Summary" %}</a-divider>
+  <a-list id="deleted-object-summary" size="small" bordered>
+    {% for model_name, object_count in model_count %}
+      <a-list-item>{{ model_name|capfirst }}: {{ object_count }}</a-list-item>
+    {% endfor %}
+  </a-list>
+{% endif %}
+{% if heading %}
+  <a-divider orientation="left">{{ heading }}</a-divider>
+{% endif %}
+<a-list id="{{ list_id|default:'deleted-objects' }}" size="small" bordered class="vue-admin-deleted-objects">
+  {% deleted_object_nodes objects %}
+</a-list>

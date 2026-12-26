@@ -26,6 +26,8 @@ class SimpleAdminConfig(AppConfig):
 class VueAdminConfig(SimpleAdminConfig):
     """The default AppConfig for admin which does auto discovery."""
 
+    default = True
+
     def ready(self):
         super().ready()
         self.module.autodiscover()

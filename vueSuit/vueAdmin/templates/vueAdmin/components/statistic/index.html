@@ -6,11 +6,8 @@
   <div id="statistic">
     {% if statistic %}
       <a-card :bordered="false">
-        <span slot="title"><a-icon type="link" ></a-icon> {% trans 'Models Statistic' %}</span>
+        <template #title><a-icon type="link"></a-icon> {% trans 'Models Statistic' %}</template>
         <a-carousel autoplay>
-          <a slot="customPaging">
-            <button></button>
-          </a>
           {% for app in statistic %}
             <div id="statistic-item">
               <a-row :gutter="16">
@@ -18,9 +15,9 @@
                   <a-col class="gutter-row" :xs="24" :sm="12" :lg="8" :xl="6" :xxl="4">
                     <a-card hoverable :bordered="false">
                       <a-card-meta>
-                        <span slot="title">{{ app.name }}<a-divider type="vertical" />{{ model.name }}</span>
-                        <span slot="description">{% trans 'Total' %}: {{ model.total }}</span>
-                        <a-avatar slot="avatar">{{ model.object_name|first }}</a-avatar>
+                        <template #title>{{ app.name }}<a-divider type="vertical"></a-divider>{{ model.name }}</template>
+                        <template #description>{% trans 'Total' %}: {{ model.total }}</template>
+                        <template #avatar><a-avatar>{{ model.object_name|first }}</a-avatar></template>
                       </a-card-meta>
                     </a-card>
                   </a-col>
@@ -37,8 +34,7 @@
 </script>
 
 <script type="application/javascript">
-  Vue.component('component-data-statistic', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('component-data-statistic', {
     template: '#component-data-statistic',
   })
 </script>

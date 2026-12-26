@@ -1,0 +1,34 @@
+{% extends "vueAdmin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/content-spacing.css" %}">
+{% endblock %}
+
+{% block content %}
+  <div class="vue-content-header">
+    <a-breadcrumb style="font-size: 1.2em;">
+      <a-breadcrumb-item><a-button type="link" href="{% url 'admin:index' %}">{% trans "Home" %}</a-button></a-breadcrumb-item>
+      <a-breadcrumb-item>{{ app.name }}</a-breadcrumb-item>
+    </a-breadcrumb>
+  </div>
+
+  <div id="content-main" class="vue-admin-panel">
+    <a-list bordered>
+      {% for model in app.models %}
+        <a-list-item>
+          <a-typography-text>{{ model.name }}</a-typography-text>
+          <template #actions>
+            {% if model.admin_url %}
+              <a-button type="link" href="{{ model.admin_url }}">{% trans "Change" %}</a-button>
+            {% endif %}
+            {% if model.add_url %}
+              <a-button type="link" href="{{ model.add_url }}">{% trans "Add" %}</a-button>
+            {% endif %}
+          </template>
+        </a-list-item>
+      {% endfor %}
+    </a-list>
+  </div>
+{% endblock %}

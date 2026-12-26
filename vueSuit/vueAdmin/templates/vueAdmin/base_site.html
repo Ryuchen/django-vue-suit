@@ -5,19 +5,33 @@
 {% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 {# appliaction site information #}
 
+{% block stylesheet %}
+  {{ block.super }}
+{% endblock %}
+
 {# site javascript section #}
 {% block javascript %}
+  <link rel="stylesheet" type="text/css" href="{% static 'vueAdmin/vendor/ant-design-vue/dist/reset.css' %}">
+  <link rel="stylesheet" type="text/css" href="{% static 'vueAdmin/css/themes/default.css' %}">
   <script src="{% static 'vueAdmin/vendor/es6promise/es6-promise.auto.js' %}"></script>
   <script src="{% static 'vueAdmin/vendor/g2/g2.min.js' %}"></script>
   <script src="{% static 'vueAdmin/vendor/axios/axios.js' %}"></script>
-  <script src="{% static 'vueAdmin/vendor/moment/moment.min.js' %}"></script>
   <script src="{% static 'vueAdmin/vendor/jspdf/jspdf.debug.js' %}"></script>
   <script src="{% static 'vueAdmin/vendor/html2canvas/html2canvas.js' %}"></script>
-  <script src="{% static 'vueAdmin/vendor/vue/vue.js' %}"></script>
-  <script src="{% static 'vueAdmin/vendor/vuex/vuex.min.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/vue/vue.global.prod.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/vuex/vuex.global.prod.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/dayjs.min.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/plugin/advancedFormat.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/plugin/customParseFormat.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/plugin/localeData.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/plugin/quarterOfYear.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/plugin/weekOfYear.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/plugin/weekYear.js' %}"></script>
+  <script src="{% static 'vueAdmin/vendor/dayjs/plugin/weekday.js' %}"></script>
   <script src="{% static 'vueAdmin/vendor/ant-design-vue/dist/antd.min.js' %}"></script>
   <script src="{% static 'vueAdmin/vendor/jscookie/js.cookie.js' %}"></script>
-  <!-- Customize django vueSuit mixin function for global -->
   <script src="{% static 'vueAdmin/js/mixin.js' %}"></script>
+  <script src="{% static 'vueAdmin/js/icons.js' %}"></script>
+  <script src="{% static 'vueAdmin/js/form-widgets.js' %}"></script>
 {% endblock %}
 {# site javascript section #}

@@ -6,6 +6,9 @@
 
 from .version import VERSION
 
+__version__ = ".".join(str(part) for part in VERSION)
+
 __all__ = [
-    "VERSION"
+    "VERSION",
+    "__version__",
 ]

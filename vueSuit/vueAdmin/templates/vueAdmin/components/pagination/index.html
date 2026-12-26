@@ -1,12 +1,11 @@
 {% load vueAdmin_sets %}
 
 <script type="text/x-template" id="demo-component-pagination">
-  <a-pagination :defaultPageSize="20" v-model="current" :total="pagination.total" @change="onChange" ></a-pagination>
+  <a-pagination :defaultPageSize="20" v-model:current="current" :total="pagination.total" @change="onChange"></a-pagination>
 </script>
 
 <script type="text/javascript">
-  Vue.component('demo-component-pagination', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('demo-component-pagination', {
     template: '#demo-component-pagination',
     data: function () {
       return {

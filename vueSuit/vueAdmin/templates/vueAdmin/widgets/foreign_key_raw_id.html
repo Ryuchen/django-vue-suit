@@ -1,0 +1,19 @@
+<span class="vue-admin-raw-id">
+  <vue-admin-input
+    name="{{ widget.name }}"
+    value="{% if widget.value != None %}{{ widget.value|stringformat:'s' }}{% endif %}"
+    input-id="{{ widget.attrs.id }}"
+  ></vue-admin-input>
+  {% if related_url %}
+    <a-button class="related-lookup" id="lookup_id_{{ widget.name }}" href="{{ related_url }}" data-popup="yes" title="{{ link_title }}">
+      <a-icon type="search"></a-icon>
+    </a-button>
+  {% endif %}
+  {% if link_label %}
+    {% if link_url %}
+      <a-button type="link" href="{{ link_url }}">{{ link_label }}</a-button>
+    {% else %}
+      <a-typography-text>{{ link_label }}</a-typography-text>
+    {% endif %}
+  {% endif %}
+</span>

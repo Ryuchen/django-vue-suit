@@ -1,0 +1,71 @@
+.vue-content,
+.vue-content-header,
+#content-main,
+.vue-admin-panel,
+#passport-container,
+fieldset,
+.vue-admin-inline,
+.submit-row,
+.object-tools,
+.ant-alert,
+#deleted-objects,
+.vue-admin-deleted-objects,
+.vue-admin-messages,
+#changelist {
+  margin: 8px;
+  padding: 8px;
+}
+
+.vue-content #content-main #changelist #toolbar,
+#xfull,
+#changelist-filter,
+#changelist-form {
+  margin: 8px 0;
+  padding: 8px;
+}
+
+.ant-form-item {
+  margin: 8px 0;
+  padding: 0;
+}
+
+.vue-admin-actions,
+.vue-admin-actions .ant-form-item,
+#changelist-filter .ant-form-item,
+#changelist-filter .ant-select,
+#toolbar .ant-input-search,
+#changelist .ant-table,
+#changelist .ant-table-body,
+#changelist .vue-admin-table,
+#changelist vue-admin-table,
+#changelist .ant-pagination,
+.vue-admin-inline .ant-table,
+.vue-admin-inline .ant-table-body,
+.vue-admin-inline .vue-admin-table,
+.vue-admin-inline vue-admin-table,
+.vue-admin-inline .ant-btn,
+.submit-row .ant-btn,
+.object-tools .ant-btn,
+#passport-container .ant-form-item,
+#passport-container .ant-btn {
+  margin: 0;
+}
+
+#changelist-filter .ant-form-item,
+#passport-container .ant-form-item {
+  padding: 0;
+}
+
+.ant-table-thead > tr > th,
+.ant-table-tbody > tr > td {
+  padding: 8px;
+}
+
+.ant-alert {
+  padding: 8px 8px 8px 32px;
+}
+
+.ant-alert .ant-alert-icon {
+  left: 8px;
+  top: 12px;
+}

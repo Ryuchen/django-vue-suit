@@ -2,16 +2,20 @@
 
 <script type="text/x-template" id="demo-filter-select">
   <a-form-item :label="data.title">
-    <a-select :defaultValue="selectValue" @change="handleChange">
-      <template v-for="(choice, index) in data.choices">
-        <a-select-option :value="choice.query_string">{% templatetag openvariable %} choice.display {% templatetag closevariable %}</a-select-option>
-      </template>
+    <a-select
+      :value="selectValue"
+      :size="data.size || 'middle'"
+      :allow-clear="!!data.allowClear"
+      :style="data.style || { width: '160px' }"
+      @change="handleChange"
+    >
+      <a-select-option v-for="choice in data.choices" :key="choice.query_string" :value="choice.query_string">[[ choice.display ]]</a-select-option>
     </a-select>
   </a-form-item>
 </script>
 
 <script type="text/javascript">
-  Vue.component('demo-filter-select', {
+  VueAdmin.component('demo-filter-select', {
     props: {
       data: {
         type: Object,
@@ -38,8 +42,3 @@
     }
   })
 </script>
-
-
-
-
-

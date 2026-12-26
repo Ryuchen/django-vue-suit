@@ -49,17 +49,17 @@ class LogEntry(models.Model):
         default=timezone.now,
         editable=False,
     )
-    # user = models.ForeignKey(
-    #     settings.AUTH_USER_MODEL,
-    #     models.CASCADE,
-    #     verbose_name=_('user'),
-    # )
-    # content_type = models.ForeignKey(
-    #     ContentType,
-    #     models.SET_NULL,
-    #     verbose_name=_('content type'),
-    #     blank=True, null=True,
-    # )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        models.CASCADE,
+        verbose_name=_('user'),
+    )
+    content_type = models.ForeignKey(
+        ContentType,
+        models.SET_NULL,
+        verbose_name=_('content type'),
+        blank=True, null=True,
+    )
     object_id = models.TextField(_('object id'), blank=True, null=True)
     # Translators: 'repr' means representation (https://docs.python.org/library/functions.html#repr)
     object_repr = models.CharField(_('object repr'), max_length=200)

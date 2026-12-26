@@ -6,13 +6,12 @@
 import json
 
 from django import forms
-from django.conf import settings
+from vueSuit import vueForms
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models.fields.related import ManyToManyRel
-from django.forms.utils import flatatt
 from django.template.defaultfilters import capfirst, linebreaksbr
-from django.utils.html import conditional_escape, format_html
+from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext, gettext_lazy as _
 
@@ -24,17 +23,17 @@ from .utils import (
 ACTION_CHECKBOX_NAME = '_selected_action'
 
 
-class ActionForm(forms.Form):
-    action = forms.ChoiceField(label=_('Action:'))
-    select_across = forms.BooleanField(
+class ActionForm(vueForms.Form):
+    action = vueForms.ChoiceField(label=_('Action:'))
+    select_across = vueForms.BooleanField(
         label='',
         required=False,
         initial=0,
-        widget=forms.HiddenInput({'class': 'select-across'}),
+        widget=vueForms.HiddenInput({'class': 'select-across'}),
     )
 
 
-checkbox = forms.CheckboxInput({'class': 'action-select'}, lambda value: False)
+checkbox = vueForms.CheckboxInput({'class': 'action-select'}, lambda value: False)
 
 
 class AdminForm:
@@ -86,9 +85,6 @@ class Fieldset:
 
     @property
     def media(self):
-        if 'collapse' in self.classes:
-            extra = '' if settings.DEBUG else '.min'
-            return forms.Media(js=['admin/js/collapse%s.js' % extra])
         return forms.Media()
 
     def __iter__(self):
@@ -131,7 +127,10 @@ class AdminField:
     def __init__(self, form, field, is_first):
         self.field = form[field]  # A django.forms.BoundField instance
         self.is_first = is_first  # Whether this field is first on the line
-        self.is_checkbox = isinstance(self.field.field.widget, forms.CheckboxInput)
+        from vueSuit.vueForms.widgets import CheckboxInput as VueCheckboxInput
+        self.is_checkbox = isinstance(
+            self.field.field.widget, (forms.CheckboxInput, VueCheckboxInput)
+        )
         self.is_readonly = False
 
     def label_tag(self):
@@ -190,14 +189,10 @@ class AdminReadonlyField:
         self.empty_value_display = model_admin.get_empty_value_display()
 
     def label_tag(self):
-        attrs = {}
-        if not self.is_first:
-            attrs["class"] = "inline"
-        label = self.field['label']
-        return format_html('<label{}>{}:</label>', flatatt(attrs), capfirst(label))
+        return ''
 
     def contents(self):
-        from .templatetags.admin_list import _boolean_icon
+        from .templatetags.vueAdmin_list import _boolean_icon
         field, obj, model_admin = self.field['field'], self.form.instance, self.model_admin
         try:
             f, attr, value = lookup_field(field, obj, model_admin)

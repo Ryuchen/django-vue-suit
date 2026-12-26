@@ -1,0 +1,42 @@
+{% load i18n vueAdmin_urls %}
+<div class="js-inline-admin-formset inline-group vue-admin-inline"
+     id="{{ inline_admin_formset.formset.prefix }}-group"
+     data-inline-type="stacked"
+     data-inline-formset="{{ inline_admin_formset.inline_formset_data }}">
+  <a-divider orientation="left">
+    {% if inline_admin_formset.formset.max_num == 1 %}
+      {{ inline_admin_formset.opts.verbose_name|capfirst }}
+    {% else %}
+      {{ inline_admin_formset.opts.verbose_name_plural|capfirst }}
+    {% endif %}
+  </a-divider>
+  {% for hidden in inline_admin_formset.formset.management_form.hidden_fields %}{{ hidden }}{% endfor %}
+  {{ inline_admin_formset.formset.non_form_errors }}
+
+  {% for inline_admin_form in inline_admin_formset %}
+    <div class="inline-related vue-admin-panel{% if inline_admin_form.original or inline_admin_form.show_url %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} empty-form last-related{% endif %}"
+         id="{{ inline_admin_formset.formset.prefix }}-{% if forloop.last and inline_admin_formset.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
+      <a-typography-title :level="5">
+        {{ inline_admin_formset.opts.verbose_name|capfirst }}:
+        {% if inline_admin_form.original %}{{ inline_admin_form.original }}{% else %}#{{ forloop.counter }}{% endif %}
+        {% if inline_admin_form.show_url %}
+          <a-button type="link" href="{{ inline_admin_form.absolute_url }}">{% trans "View on site" %}</a-button>
+        {% endif %}
+        {% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and inline_admin_form.original %}
+          <span class="delete">{{ inline_admin_form.deletion_field.field }} <a-typography-text>{% trans "Delete" %}</a-typography-text></span>
+        {% endif %}
+      </a-typography-title>
+      {% if inline_admin_form.form.non_field_errors %}{{ inline_admin_form.form.non_field_errors }}{% endif %}
+      {% for fieldset in inline_admin_form %}
+        {% include "vueAdmin/includes/fieldset.html" %}
+      {% endfor %}
+      {% if inline_admin_form.needs_explicit_pk_field %}{{ inline_admin_form.pk_field.field }}{% endif %}
+      {% if inline_admin_form.fk_field %}{{ inline_admin_form.fk_field.field }}{% endif %}
+    </div>
+  {% endfor %}
+  {% if inline_admin_formset.has_add_permission %}
+    <a-space class="vue-admin-inline-actions">
+      <a-button class="vue-admin-inline-add" type="{{ vue_style.button.type|default:'default' }}" size="{{ vue_style.button.size|default:'middle' }}" data-inline-prefix="{{ inline_admin_formset.formset.prefix }}">{% trans "Add another" %}</a-button>
+    </a-space>
+  {% endif %}
+</div>

@@ -19,3 +19,8 @@ from django.urls import path
 urlpatterns = [
     path('', vueAdmin.site.urls),
 ]
+
+handler400 = 'vueSuit.vueAdmin.views.errors.bad_request'
+handler403 = 'vueSuit.vueAdmin.views.errors.permission_denied'
+handler404 = 'vueSuit.vueAdmin.views.errors.page_not_found'
+handler500 = 'vueSuit.vueAdmin.views.errors.server_error'

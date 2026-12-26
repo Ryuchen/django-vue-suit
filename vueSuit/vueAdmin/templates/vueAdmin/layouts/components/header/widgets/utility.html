@@ -9,19 +9,19 @@
     </div>
 
     {# Utility Box Drawer Section #}
-    <a-drawer title="{% trans '工具箱' %}" placement="top" @close="utilityClose" :visible="utilityVisible" height="auto">
+    <a-drawer title="{% trans '工具箱' %}" placement="top" @close="utilityClose" v-model:open="utilityVisible" height="auto">
       <a-row :gutter="8" type="flex" justify="start">
         <a-col :span="4">
           <a-card hoverable style="border-radius: 5px; border: 1px dashed #e8e8e8;" @click="siteClear">
             <a-card-meta title="{% trans '站点缓存' %}" description="{% trans '清除浏览器缓存' %}">
-              <a-avatar shape="square" size="large" slot="avatar" src="{% static 'web/img/svg/clean.svg' %}"></a-avatar>
+              <template #avatar><a-avatar shape="square" size="large" src="{% static 'web/img/svg/clean.svg' %}"></a-avatar></template>
             </a-card-meta>
           </a-card>
         </a-col>
         <a-col :span="4">
           <a-card hoverable style="border-radius: 5px; border: 1px dashed #e8e8e8;" @click="pageRender">
             <a-card-meta title="{% trans '导出页面' %}" description="{% trans '生成页面为 PDF' %}">
-              <a-avatar shape="square" size="large" slot="avatar" src="{% static 'web/img/svg/screen shot.svg' %}"></a-avatar>
+              <template #avatar><a-avatar shape="square" size="large" src="{% static 'web/img/svg/screen shot.svg' %}"></a-avatar></template>
             </a-card-meta>
           </a-card>
         </a-col>
@@ -32,8 +32,7 @@
 </script>
 
 <script type="application/javascript">
-  Vue.component('suit-header-utility', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('suit-header-utility', {
     props: {
       show: {
         default: false,

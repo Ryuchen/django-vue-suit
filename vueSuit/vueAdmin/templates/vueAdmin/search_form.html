@@ -1,31 +1,31 @@
-{% load i18n static %}
+{% load i18n static vueAdmin_sets %}
 
 {% if cl.search_fields %}
   <div id="toolbar">
     <form id="changelist-search" method="get">
       <div>
         <a-divider dashed>
-          <span>
+          <a-typography-text>
             {% blocktrans with counter=cl.result_count %}
               Result: {{ counter }}
             {% endblocktrans %}
-          </span>
+          </a-typography-text>
           <a-divider type="vertical"></a-divider>
-          <span>
-            <a href="">
-              {% if cl.show_full_result_count %}
-                {% blocktrans with full_result_count=cl.full_result_count %}
-                  Total: {{ full_result_count }}
-                {% endblocktrans %}
-              {% else %}
-                {% trans "Show all" %}
-              {% endif %}
-            </a>
-          </span>
+          <a-button type="link" href="">
+            {% if cl.show_full_result_count %}
+              {% blocktrans with full_result_count=cl.full_result_count %}
+                Total: {{ full_result_count }}
+              {% endblocktrans %}
+            {% else %}
+              {% trans "Show all" %}
+            {% endif %}
+          </a-button>
         </a-divider>
 
-        <a-input-search placeholder="{{ search_placeholder }}" name="{{ search_var }}" default-value="{{ search_value }}">
-          <a-button html-type="submit" type="primary" slot="enterButton">{% trans 'Search' %}</a-button>
+        <a-input-search size="{{ vue_style.input.size|default:'middle' }}"{% if vue_style.input.style %} style="{{ vue_style.input.style|vue_style_css }}"{% endif %} placeholder="{{ search_placeholder }}" name="{{ search_var }}" value="{{ search_value }}">
+          <template #enterButton>
+            <a-button html-type="submit" type="primary" size="{{ vue_style.button.size|default:'middle' }}">{% trans 'Search' %}</a-button>
+          </template>
         </a-input-search>
         {% for pair in cl.params.items %}
           {% if pair.0 != search_var %}
@@ -34,5 +34,19 @@
         {% endfor %}
       </div>
     </form>
+    <script>
+      (function () {
+        if (window.VueAdminSearchBound) return;
+        window.VueAdminSearchBound = true;
+        document.addEventListener('click', function (event) {
+          var button = event.target.closest && event.target.closest('#changelist-search .ant-input-search-button');
+          if (!button) return;
+          var form = document.getElementById('changelist-search');
+          if (!form) return;
+          event.preventDefault();
+          form.submit();
+        });
+      })();
+    </script>
   </div>
 {% endif %}

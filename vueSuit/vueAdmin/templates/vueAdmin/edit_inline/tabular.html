@@ -1,0 +1,27 @@
+{% load i18n vueAdmin_list %}
+<div class="js-inline-admin-formset inline-group vue-admin-inline"
+     id="{{ inline_admin_formset.formset.prefix }}-group"
+     data-inline-type="tabular"
+     data-inline-formset="{{ inline_admin_formset.inline_formset_data }}">
+  {% for hidden in inline_admin_formset.formset.management_form.hidden_fields %}{{ hidden }}{% endfor %}
+  <a-divider orientation="left">
+    {% if inline_admin_formset.formset.max_num == 1 %}
+      {{ inline_admin_formset.opts.verbose_name|capfirst }}
+    {% else %}
+      {{ inline_admin_formset.opts.verbose_name_plural|capfirst }}
+    {% endif %}
+  </a-divider>
+  {{ inline_admin_formset.formset.non_form_errors }}
+  {% inline_table_payload inline_admin_formset as inline_payload_json %}
+  {% include "vueAdmin/includes/table_payload.html" with payload_id=inline_admin_formset.formset.prefix|add:"-payload" payload_json=inline_payload_json %}
+  <vue-admin-table
+    payload-id="{{ inline_admin_formset.formset.prefix }}-payload"
+    table-id="{{ inline_admin_formset.formset.prefix }}"
+    inline-prefix="{{ inline_admin_formset.formset.prefix }}"
+  ></vue-admin-table>
+  {% if inline_admin_formset.has_add_permission %}
+    <a-space class="vue-admin-inline-actions">
+      <a-button class="vue-admin-inline-add" type="{{ vue_style.button.type|default:'default' }}" size="{{ vue_style.button.size|default:'middle' }}" data-inline-prefix="{{ inline_admin_formset.formset.prefix }}">{% trans "Add another" %}</a-button>
+    </a-space>
+  {% endif %}
+</div>

@@ -5,13 +5,13 @@
 <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/layouts/components/sidebar.css" %}">
 
 <script type="text/x-template" id="suit-sidebar">
-  <a-layout-sider :trigger="null" collapsible v-model="collapsed" theme="light">
+  <a-layout-sider :trigger="null" collapsible :collapsed="collapsed" theme="light">
     <div style="text-align: center; margin: 20px auto;">
       <div class="demo-user-avatar">
-        <a-avatar :size="collapsed ? 32 : 64" icon="user"></a-avatar>
+        <a-avatar :size="collapsed ? 32 : 64"></a-avatar>
       </div>
       <div class="demo-user-info">
-        <div><strong>{{ user.get_full_name }}</strong></div>
+        <div><a-typography-text strong>{{ user.get_full_name }}</a-typography-text></div>
         <div v-show="!collapsed">{{ user.email }}</div>
         <div v-show="!collapsed">{{ user.last_login }}</div>
       </div>
@@ -22,13 +22,13 @@
       :inlineCollapsed="collapsed"
       :selectedKeys="activeKeys"
       :openKeys="openKeys"
-      @click='select'
+      @click="select"
       @openChange="onOpenChange"
     >
-      <template v-for="item in menus">
-        <a-menu-item v-if="!item.models" :key="item.key" :url="item.admin_url" :title="item.name" :name="item.name" :icon="item.icon">
+      <template v-for="item in menus" :key="item.key">
+        <a-menu-item v-if="!item.models" :key="item.key" :title="item.name">
           <a-icon :type="item.icon"></a-icon>
-          <span><% item.app_label %></span>
+          <span>[[ item.app_label ]]</span>
         </a-menu-item>
         <sub-menu v-else :menus="item" :key="item.key"></sub-menu>
       </template>
@@ -37,8 +37,7 @@
 </script>
 
 <script type="application/javascript">
-  Vue.component('suit-sidebar', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('suit-sidebar', {
     template: '#suit-sidebar',
     data: function () {
       return {
@@ -72,14 +71,21 @@
           this.openKeys = latestOpenKey ? [latestOpenKey] : []
         }
       },
-      select ({ item, key }) {
-        const payload = {
-          name: item.$attrs.name,
-          content: item.$attrs.url,
-          icon: item.$attrs.icon,
+      select ({ key }) {
+        var found = null;
+        this.menus.forEach(function (item) {
+          if (item.key === key) found = item;
+          (item.models || []).forEach(function (model) {
+            if (model.key === key) found = model;
+          });
+        });
+        if (!found) return;
+        Bus.$emit('menuSelected', {
+          name: found.name,
+          content: found.admin_url,
+          icon: found.icon,
           key: key,
-        };
-        Bus.$emit('menuSelected', payload);
+        });
       }
     },
   })

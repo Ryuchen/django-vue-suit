@@ -12,14 +12,13 @@ class AdminLogNode(template.Node):
         return "<GetAdminLog Node>"
 
     def render(self, context):
-        if self.user is None:
-            entries = LogEntry.objects.all()
-        else:
+        entries = LogEntry.objects.select_related('content_type', 'user')
+        if self.user is not None:
             user_id = self.user
-            if not user_id.isdigit():
+            if not str(user_id).isdigit():
                 user_id = context[self.user].pk
-            entries = LogEntry.objects.filter(user__pk=user_id)
-        context[self.varname] = entries.select_related('content_type', 'user')[:int(self.limit)]
+            entries = entries.filter(user_id=user_id)
+        context[self.varname] = list(entries[:int(self.limit)])
         return ''
 
 

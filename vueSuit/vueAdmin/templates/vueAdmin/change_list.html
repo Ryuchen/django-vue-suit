@@ -14,18 +14,17 @@
 {# addtional extra stylesheet or javascript #}
 {% block extrahead %}
   {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/content-spacing.css" %}">
   {{ media }}
   <script type="application/javascript">
     window.data = {
       sources: [],
     };
-    window.mixins = {
+    window.mixins.mixins = {
       data: function () {
         return {
           ...window.data
         }
-      },
-      methods: {
       }
     };
   </script>
@@ -33,8 +32,8 @@
 {# addtional extra stylesheet or javascript #}
 
 {% block x-template %}
+  {{ block.super }}
   {% include 'vueAdmin/filter.html' %}
-  {% include 'vueAdmin/components/table/index.html' %}
   {% include 'vueAdmin/components/pagination/index.html' %}
 {% endblock %}
 
@@ -59,9 +58,7 @@
 
   <div id="content-main">
     {% if cl.formset and cl.formset.errors %}
-        <p class="errornote">
-        {% if cl.formset.total_error_count == 1 %}{% trans "Please correct the error below." %}{% else %}{% trans "Please correct the errors below." %}{% endif %}
-        </p>
+        <a-alert type="error" show-icon message="{% if cl.formset.total_error_count == 1 %}{% trans "Please correct the error below." %}{% else %}{% trans "Please correct the errors below." %}{% endif %}"></a-alert>
         {{ cl.formset.non_form_errors }}
     {% endif %}
 
@@ -97,7 +94,7 @@
         {% csrf_token %}
 
         {% if cl.formset %}
-          <div>{{ cl.formset.management_form }}</div>
+          <div>{% for hidden in cl.formset.management_form.hidden_fields %}{{ hidden }}{% endfor %}</div>
         {% endif %}
 
         {% if action_form and cl.show_admin_actions %}
@@ -113,6 +110,10 @@
             <demo-component-pagination></demo-component-pagination>
           </div>
         {% endblock %}
+
+        {% if cl.formset %}
+          <a-button type="primary" html-type="submit" name="_save">{% trans "Save" %}</a-button>
+        {% endif %}
       </form>
     </div>
   </div>

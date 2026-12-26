@@ -60,10 +60,7 @@ class ErrorDict(dict):
     def as_ul(self):
         if not self:
             return ''
-        return format_html(
-            '<ul class="errorlist">{}</ul>',
-            format_html_join('', '<li>{}{}</li>', self.items())
-        )
+        return format_html_join('', '{}', ((errors.as_ul(),) for errors in self.values()))
 
     def as_text(self):
         output = []
@@ -81,8 +78,10 @@ class ErrorList(UserList, list):
     """
     A collection of errors that knows how to display itself in various formats.
     """
-    def __init__(self, initlist=None, error_class=None):
+    def __init__(self, initlist=None, error_class=None, renderer=None, field_id=None):
         super().__init__(initlist)
+        self.renderer = renderer
+        self.field_id = field_id
 
         if error_class is None:
             self.error_class = 'errorlist'
@@ -109,10 +108,10 @@ class ErrorList(UserList, list):
         if not self.data:
             return ''
 
-        return format_html(
-            '<ul class="{}">{}</ul>',
-            self.error_class,
-            format_html_join('', '<li>{}</li>', ((e,) for e in self))
+        return format_html_join(
+            '',
+            '<a-alert type="error" show-icon message="{}"></a-alert>',
+            ((e,) for e in self),
         )
 
     def as_text(self):

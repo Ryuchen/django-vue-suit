@@ -40,7 +40,7 @@
 <body>
   {# template load section #}
   {% block x-template %}
-
+    {% include 'vueAdmin/components/data-table/index.html' %}
   {% endblock %}
   {# template load section #}
 
@@ -49,15 +49,7 @@
     {% block app %}
       {# message content section #}
       {% block messages %}
-        {% if messages %}
-          <ul class="messagelist">
-            {% for message in messages %}
-            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
-              {{ message|capfirst }}
-            </li>
-            {% endfor %}
-          </ul>
-        {% endif %}
+        {% include 'vueAdmin/includes/messages.html' %}
       {% endblock messages %}
       {# message content section #}
 
@@ -79,6 +71,7 @@
   {% endblock %}
   {# application javascript section #}
 
+  <script src="{% static 'vueAdmin/js/data-table.js' %}"></script>
   <script src="{% static 'vueAdmin/js/index.js' %}"></script>
 </body>
 </html>

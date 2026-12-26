@@ -2,6 +2,7 @@
 {% load i18n static %}
 
 {% block x-template %}
+  {{ block.super }}
   {% include 'vueAdmin/components/statistic/index.html' %}
   {% include 'vueAdmin/components/timeline/index.html' %}
   {% include 'vueAdmin/components/chart/line.html' %}
@@ -15,7 +16,7 @@
       <component-data-statistic></component-data-statistic>
     </div>
     <div :style="contentStyle">
-      <demo-workplace-line-chart source="{% url 'student-enroll-trending' %}"></demo-workplace-line-chart>
+      <demo-workplace-line-chart source="{% url 'admin:student-enroll-trending' %}"></demo-workplace-line-chart>
     </div>
     <a-row :gutter="8">
       <a-col :span="16">

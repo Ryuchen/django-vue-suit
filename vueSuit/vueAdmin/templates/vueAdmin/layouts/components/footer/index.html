@@ -3,16 +3,15 @@
 <script type="text/x-template" id="suit-footer">
   <a-layout-footer style="text-align: center">
     <div class="ant-breadcrumb">
-      <a class="ant-breadcrumb-link" :href="link">
-        {{ title }} | {{ site_title|default:_('Django site admin') }} © <% year %> Created by <% author %>
-      </a>
+      <a-button type="link" class="ant-breadcrumb-link" :href="link">
+        {{ title }} | {{ site_title|default:_('Django site admin') }} © [[ year ]] Created by [[ author ]]
+      </a-button>
     </div>
   </a-layout-footer>
 </script>
 
 <script type="application/javascript">
-  Vue.component('suit-footer', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('suit-footer', {
     template: '#suit-footer',
     data () {
       return JSON.parse(`{% vue_footer %}`)

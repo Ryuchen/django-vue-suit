@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vueSuit"
+dynamic = ["version"]
+description = "Django admin replacement with a Vue and Ant Design Vue interface defined in Python."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Ryuchen", email = "chenhaom1993@hotmail.com" },
+]
+keywords = ["Django", "vueAdmin", "vueForms", "vuePacks", "Ant Design Vue"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 6.1",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: JavaScript",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "django==6.1.4",
+]
+
+[project.urls]
+Homepage = "https://ryuchen.github.io"
+
+[tool.setuptools]
+include-package-data = true
+zip-safe = false
+
+[tool.setuptools.packages.find]
+include = ["vueSuit*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "vueSuit.__version__" }
+
+[tool.setuptools.package-data]
+"vueSuit.vueAdmin" = ["templates/**/*", "static/**/*"]
+"vueSuit.vueForms" = ["templates/**/*"]
+"vueSuit.vuePacks" = ["**/*.html"]

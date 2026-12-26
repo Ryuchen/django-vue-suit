@@ -1,12 +1,12 @@
-{% load log i18n static%}
+{% load vueAdmin_log i18n static %}
 
 <link href="{% static 'vueAdmin/css/components/timeline.css' %}" rel="stylesheet">
 
 <script type="text/x-template" id="demo-workplace-timeline">
   <a-card :bordered="false">
-    <span slot="title">
-      <a-icon type="link" ></a-icon> {% trans 'Recent actions' %}
-    </span>
+    <template #title>
+      <a-icon type="link"></a-icon> {% trans 'Recent actions' %}
+    </template>
     <a-timeline mode="alternate">
       {% get_admin_log 20 as admin_log %}
       {% if not admin_log %}
@@ -14,39 +14,12 @@
       {% else %}
         {% for entry in admin_log %}
           <a-timeline-item>
-            {% if entry.is_addition %}
-              <a-icon slot="dot" type="plus-circle" style="color:green; font-size: 18px;"></a-icon>
-              <a-alert type="success">
-                <div slot="message">
-                  <p>{{ entry.action_time }}</p>
-                  <span>{{ user.get_full_name }}: {{ entry }}</span>
-                </div>
-              </a-alert>
-            {% elif entry.is_change %}
-              <a-icon slot="dot" type="edit" style="color: #91d5ff; font-size: 18px;"></a-icon>
-              <a-alert type="info">
-                <div slot="message">
-                  <p>{{ entry.action_time }}</p>
-                  <span>{{ user.get_full_name }}: {{ entry }}</span>
-                </div>
-              </a-alert>
-            {% elif entry.is_deletion %}
-              <a-icon slot="dot" type="delete" style="color: red; font-size: 18px;"></a-icon>
-              <a-alert type="error">
-                <div slot="message">
-                  <p>{{ entry.action_time }}</p>
-                  <span>{{ user.get_full_name }}: {{ entry }}</span>
-                </div>
-              </a-alert>
-            {% else %}
-              <a-icon slot="dot" type="info-circle" style="color: rgb(250, 204, 20); font-size: 18px;"></a-icon>
-              <a-alert type="warning">
-                <div slot="message">
-                  <p>{{ entry.action_time }}</p>
-                  <span>{{ user.get_full_name }}: {{ entry }}</span>
-                </div>
-              </a-alert>
-            {% endif %}
+            <a-alert type="info">
+              <template #message>
+                <p>{{ entry.action_time }}</p>
+                <span>{{ entry }}</span>
+              </template>
+            </a-alert>
           </a-timeline-item>
         {% endfor %}
       {% endif %}
@@ -55,8 +28,7 @@
 </script>
 
 <script type="application/javascript">
-  Vue.component('demo-workplace-timeline', {
-      delimiters: ['<%', '%>'],
+  VueAdmin.component('demo-workplace-timeline', {
       template: '#demo-workplace-timeline'
   });
 </script>

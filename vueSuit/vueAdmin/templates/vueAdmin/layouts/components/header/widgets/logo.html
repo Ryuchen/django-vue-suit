@@ -2,18 +2,17 @@
 
 <script type="text/x-template" id="suit-header-logo">
   <div :style="logoWrapperStyle">
-    <a href="{% url 'admin:index' %}" style="display: inherit;">
+    <a-button type="link" href="{% url 'admin:index' %}" style="display: inherit; padding: 0; height: auto;">
       <img v-show="collapsed" :style="logoImgStyle" :src="src.mini.src" :alt="alt" />
-    </a>
-    <a href="{% url 'admin:index' %}" style="display: inherit;">
+    </a-button>
+    <a-button type="link" href="{% url 'admin:index' %}" style="display: inherit; padding: 0; height: auto;">
       <img v-show="!collapsed" :style="logoImgStyle" :src="src.full.src" :alt="alt" />
-    </a>
+    </a-button>
   </div>
 </script>
 
 <script type="application/javascript">
-  Vue.component('suit-header-logo', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('suit-header-logo', {
     template: '#suit-header-logo',
     data: function () {
       const logo = JSON.parse(`{% vue_logo %}`);

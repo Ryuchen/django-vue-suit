@@ -11,18 +11,15 @@
 {% block app %}
   <div id="exception-container">
     <a-alert message="{% trans 'Server Error' %}" type="error">
-      <div slot="description">
-        <p>{% trans "Something's wrong with your database installation. Make sure the appropriate database tables have been created, and make sure the database is readable by the appropriate user." %}</p>
-        <p><a href="{% url 'admin:index' %}">{% trans 'Go Back' %}</a></p>
-      </div>
+      <template #description>
+        <a-typography-paragraph>{% trans "Something's wrong with your database installation. Make sure the appropriate database tables have been created, and make sure the database is readable by the appropriate user." %}</a-typography-paragraph>
+        <a-button type="link" href="{% url 'admin:index' %}">{% trans 'Go Back' %}</a-button>
+      </template>
     </a-alert>
     <div class="exception-img"></div>
   </div>
 {% endblock %}
 
 {% block scripts %}
-  <script type="text/javascript">
-    window.mixins = {};
-  </script>
   {{ block.super }}
 {% endblock %}

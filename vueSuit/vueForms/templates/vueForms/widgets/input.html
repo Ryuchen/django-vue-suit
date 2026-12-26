@@ -1,1 +1,12 @@
-<a-input type="{{ widget.type }}" name="{{ widget.name }}"{% if widget.value != None %} default-value="{{ widget.value|stringformat:'s' }}" {% endif %}{% include "vueForms/widgets/attrs.html" %}{% include "vueForms/widgets/vttrs.html" %}/>
+{% if widget.type == "hidden" %}
+<input type="hidden" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}"{% endif %}{% include "vueForms/widgets/attrs.html" %}>
+{% else %}
+<vue-admin-input
+  name="{{ widget.name }}"
+  value="{% if widget.value != None %}{{ widget.value|stringformat:'s' }}{% endif %}"
+  input-id="{{ widget.attrs.id }}"
+  input-type="{{ widget.type }}"
+  autocomplete="{{ widget.attrs.autocomplete|default:'' }}"
+  {% include "vueForms/widgets/style_attrs.html" %}
+></vue-admin-input>
+{% endif %}

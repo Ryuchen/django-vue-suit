@@ -1,0 +1,11 @@
+{% if messages %}
+  <div class="vue-admin-messages">
+    {% for message in messages %}
+      <a-alert
+        type="{% if message.tags == 'error' or 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% elif 'success' in message.tags %}success{% else %}info{% endif %}"
+        show-icon
+        message="{{ message|capfirst }}"
+      ></a-alert>
+    {% endfor %}
+  </div>
+{% endif %}

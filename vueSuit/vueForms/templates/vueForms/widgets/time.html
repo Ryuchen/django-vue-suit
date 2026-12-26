@@ -1,1 +1,6 @@
-<a-time-picker name="{{ widget.name }}" {% if widget.value != None %}v-model="{{ widget.value|stringformat:'s' }}"{% endif %} {% include "vueForms/widgets/attrs.html" %} />
+<vue-admin-time
+  name="{{ widget.name }}"
+  value="{% if widget.value != None %}{{ widget.value|stringformat:'s' }}{% endif %}"
+  input-id="{{ widget.attrs.id }}"
+  {% include "vueForms/widgets/style_attrs.html" %}
+></vue-admin-time>

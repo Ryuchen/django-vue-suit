@@ -1,1 +1,5 @@
-{% include 'django/forms/widgets/multiwidget.html' %}
+<span class="vue-admin-split-datetime">
+  {% for widget in widget.subwidgets %}
+    {% include widget.template_name %}
+  {% endfor %}
+</span>

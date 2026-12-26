@@ -1,0 +1,37 @@
+{% extends "vueAdmin/base_site.html" %}
+{% load i18n static vueAdmin_urls vueAdmin_list %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/changeform.css" %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/content-spacing.css" %}">
+{% endblock %}
+
+{% block content %}
+  <div class="vue-content-header">
+    <a-breadcrumb style="font-size: 1.2em;">
+      <a-breadcrumb-item>{{ opts.app_config.verbose_name }}</a-breadcrumb-item>
+      <a-breadcrumb-item>{{ module_name }}</a-breadcrumb-item>
+      <a-breadcrumb-item>{{ object }}</a-breadcrumb-item>
+      <a-breadcrumb-item>{% trans "History" %}</a-breadcrumb-item>
+    </a-breadcrumb>
+    <div class="object-tools">
+      {% url opts|admin_urlname:'change' object.pk|admin_urlquote as change_url %}
+      <a-button href="{% add_preserved_filters change_url %}">{% trans "Back" %}</a-button>
+    </div>
+  </div>
+
+  <div id="content-main" class="vue-admin-panel">
+    {% if action_list %}
+      {% history_table_payload action_list as history_payload_json %}
+      {% include "vueAdmin/includes/table_payload.html" with payload_id="vue-admin-history-payload" payload_json=history_payload_json %}
+      <vue-admin-table payload-id="vue-admin-history-payload" table-id="history_list"></vue-admin-table>
+    {% else %}
+      <a-alert type="info" show-icon message="{% trans "This object doesn’t have a change history. It probably wasn’t added via this admin site." %}"></a-alert>
+    {% endif %}
+  </div>
+{% endblock %}

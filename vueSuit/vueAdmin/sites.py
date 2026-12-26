@@ -5,18 +5,23 @@ from weakref import WeakSet
 
 from django.apps import apps
 from django.contrib.auth import REDIRECT_FIELD_NAME
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+from django.core.serializers.json import DjangoJSONEncoder
+from django.conf import settings
 from django.db.models.base import ModelBase
-from django.http import HttpResponseRedirect
+from django.http import HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.template.response import TemplateResponse
 
-from django.urls import NoReverseMatch, reverse
+from django.urls import NoReverseMatch, Resolver404, resolve, reverse
 from django.utils.functional import LazyObject
 from django.utils.module_loading import import_string
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
+from django.views.decorators.common import no_append_slash
 from django.views.decorators.csrf import csrf_protect
 from django.views.i18n import JavaScriptCatalog
 
@@ -66,15 +71,20 @@ class AdminSite:
     logout_template = None
     password_reset_form = None
     password_reset_template = None
-    password_reset_done_template = None
+    password_reset_done_template = 'vueAdmin/pages/passport/password_reset_done.html'
+    password_reset_confirm_template = 'vueAdmin/pages/passport/password_reset_confirm.html'
+    password_reset_complete_template = 'vueAdmin/pages/passport/password_reset_complete.html'
     password_change_form = None
-    password_change_template = None
-    password_change_done_template = None
+    password_change_template = 'vueAdmin/pages/passport/password_change_form.html'
+    password_change_done_template = 'vueAdmin/pages/passport/password_change_done.html'
+    final_catch_all_view = True
 
     def __init__(self, name='vueAdmin'):
         self.name = name
         self._registry = {}  # model_class class -> admin_class instance
-        self._actions = {}
+        from .actions import delete_selected
+
+        self._actions = {'delete_selected': delete_selected}
         self._global_actions = self._actions.copy()
         self._settings = VueAdminSettings()
         all_sites.add(self)
@@ -234,17 +244,25 @@ class AdminSite:
                     request.get_full_path(),
                     reverse('admin:login', current_app=self.name)
                 )
-            return view(request, *args, **kwargs)
+            try:
+                return view(request, *args, **kwargs)
+            except PermissionDenied:
+                from .views.errors import permission_denied
+                return permission_denied(request)
         if not cacheable:
             inner = never_cache(inner)
         # We add csrf_protect here so this function can be used as a utility
         # function for any view, without having to repeat 'csrf_protect'.
         if not getattr(view, 'csrf_exempt', False):
             inner = csrf_protect(inner)
+        # The admin shell opens these pages in same-origin iframes.
+        # Django's default X-Frame-Options is DENY, which blocks that shell.
+        inner = xframe_options_sameorigin(inner)
         return update_wrapper(inner, view)
 
     def get_urls(self):
-        from django.urls import include, path
+        from django.contrib.contenttypes import views as contenttype_views
+        from django.urls import include, path, re_path
         # Since this module gets imported in the application's root package,
         # it cannot import models from other applications at the module level,
         # and django.contrib.contenttypes.views imports ContentType.
@@ -262,10 +280,26 @@ class AdminSite:
             path('logout/', wrap(self.logout), name='logout'),
             path('password_reset/', self.password_reset, name='password_reset'),
             path('password_reset_done/', self.password_reset_done, name='password_reset_done'),
+            path(
+                'reset/<uidb64>/<token>/',
+                self.password_reset_confirm,
+                name='password_reset_confirm',
+            ),
+            path('reset/done/', self.password_reset_complete, name='password_reset_complete'),
             path('password_change/', wrap(self.password_change, cacheable=True), name='password_change'),
             path('password_change/done/', wrap(self.password_change_done, cacheable=True), name='password_change_done'),
             path('jsi18n/', wrap(self.i18n_javascript, cacheable=True), name='jsi18n'),
+            path(
+                'r/<path:content_type_id>/<path:object_id>/',
+                wrap(contenttype_views.shortcut),
+                name='view_on_site',
+            ),
             path('dashboard', wrap(self.dashboard, cacheable=True), name='dashboard'),
+            path(
+                'student-enroll-trending',
+                wrap(self.student_enroll_trending, cacheable=True),
+                name='student-enroll-trending',
+            ),
         ]
 
         # Add in each model's views, and create a list of valid URLS for the
@@ -277,6 +311,15 @@ class AdminSite:
             ]
             if model._meta.app_label not in valid_app_labels:
                 valid_app_labels.append(model._meta.app_label)
+
+        if valid_app_labels:
+            regex = r'^(?P<app_label>' + '|'.join(valid_app_labels) + ')/$'
+            urlpatterns += [
+                re_path(regex, wrap(self.app_index), name='app_list'),
+            ]
+
+        if self.final_catch_all_view:
+            urlpatterns.append(re_path(r'(?P<url>.*)$', wrap(self.catch_all_view)))
 
         return urlpatterns
 
@@ -368,8 +411,8 @@ class AdminSite:
                 app_dict[app_label] = {
                     'key': apps.get_app_config(app_label).name,
                     'name': apps.get_app_config(app_label).verbose_name,
-                    'icon': apps.get_app_config(app_label).vueAdmin_icon,
-                    'order': apps.get_app_config(app_label).vueAdmin_order,
+                    'icon': getattr(apps.get_app_config(app_label), 'vueAdmin_icon', ''),
+                    'order': getattr(apps.get_app_config(app_label), 'vueAdmin_order', 0),
                     'app_label': app_label,
                     'has_module_perms': has_module_perms,
                     'models': [model_dict],
@@ -382,12 +425,17 @@ class AdminSite:
                 app_dict[item]['key'] = 'sub{}'.format(app_dict[item]['key'])
         return app_dict
 
-    def get_app_list(self, request):
+    def get_app_list(self, request, app_label=None):
         """
         Return a sorted list of all the installed apps that have been
         registered in this site.
         """
-        app_dict = self._build_app_dict(request)
+        app_dict = self._build_app_dict(request, app_label)
+        if app_label:
+            if not app_dict:
+                return []
+            app_dict['models'].sort(key=lambda x: x['order'])
+            return [app_dict]
 
         # Sort the apps alphabetically.
         app_list = sorted(app_dict.values(), key=lambda x: x['order'])
@@ -449,8 +497,8 @@ class AdminSite:
                 statistic_dict[app_label] = {
                     'key': apps.get_app_config(app_label).name,
                     'name': apps.get_app_config(app_label).verbose_name,
-                    'icon': apps.get_app_config(app_label).vueAdmin_icon,
-                    'order': apps.get_app_config(app_label).vueAdmin_order,
+                    'icon': getattr(apps.get_app_config(app_label), 'vueAdmin_icon', ''),
+                    'order': getattr(apps.get_app_config(app_label), 'vueAdmin_order', 0),
                     'app_label': app_label,
                     'has_module_perms': has_module_perms,
                     'models': [model_dict],
@@ -472,7 +520,13 @@ class AdminSite:
 
         return app_list
 
+    def student_enroll_trending(self, request):
+        from django.http import JsonResponse
+        return JsonResponse({'statistic': []})
+
     def get_chart_source(self, request, chart):
+        statistic_dict = {}
+        label = None
         models = self._registry
         for model, model_admin in models.items():
             app_label = model._meta.app_label
@@ -507,8 +561,8 @@ class AdminSite:
                 statistic_dict[app_label] = {
                     'key': apps.get_app_config(app_label).name,
                     'name': apps.get_app_config(app_label).verbose_name,
-                    'icon': apps.get_app_config(app_label).vueAdmin_icon,
-                    'order': apps.get_app_config(app_label).vueAdmin_order,
+                    'icon': getattr(apps.get_app_config(app_label), 'vueAdmin_icon', ''),
+                    'order': getattr(apps.get_app_config(app_label), 'vueAdmin_order', 0),
                     'app_label': app_label,
                     'has_module_perms': has_module_perms,
                     'models': [model_dict],
@@ -519,7 +573,7 @@ class AdminSite:
         return statistic_dict
 
 
-    @never_cache
+    @method_decorator(never_cache)
     def login(self, request, extra_context=None):
         """
         Display the login form for the given HttpRequest.
@@ -549,7 +603,7 @@ class AdminSite:
         request.current_app = self.name
         return LoginView.as_view(**defaults)(request)
 
-    @never_cache
+    @method_decorator(never_cache)
     def logout(self, request, extra_context=None):
         """
         Log out the user for the given HttpRequest.
@@ -564,7 +618,17 @@ class AdminSite:
             'has_permission': False,
             **(extra_context or {})
         }
-        # No display form
+        # Django 5+ LogoutView accepts POST only. GET must not end the session.
+        if request.method != 'POST':
+            request.current_app = self.name
+            if request.user.is_authenticated:
+                return TemplateResponse(
+                    request,
+                    'vueAdmin/pages/passport/logout_confirm.html',
+                    context,
+                )
+            return HttpResponseRedirect(reverse('admin:login', current_app=self.name))
+
         defaults = {
             'extra_context': context,
             'template_name': self.logout_template or 'vueAdmin/pages/passport/logout.html',
@@ -589,6 +653,8 @@ class AdminSite:
             'form_class': self.password_reset_form or PasswordResetForm,
             'success_url': url,
             'template_name': self.password_reset_template or 'vueAdmin/pages/passport/password_reset_form.html',
+            'subject_template_name': 'vueAdmin/email/password_reset_subject.txt',
+            'email_template_name': 'vueAdmin/email/password_reset_email.html',
         }
         request.current_app = self.name
         return PasswordResetView.as_view(**defaults)(request)
@@ -597,10 +663,32 @@ class AdminSite:
         from django.contrib.auth.views import PasswordResetDoneView
         defaults = {
             'extra_context': {**self.each_context(request), **(extra_context or {})},
-            'template_name': self.password_change_done_template or 'vueAdmin/pages/passport/password_reset_done.html'
+            'template_name': self.password_reset_done_template or 'vueAdmin/pages/passport/password_reset_done.html',
         }
         request.current_app = self.name
         return PasswordResetDoneView.as_view(**defaults)(request)
+
+    def password_reset_confirm(self, request, uidb64, token, extra_context=None):
+        from django.contrib.auth.views import PasswordResetConfirmView
+        from .forms import SetPasswordForm
+        url = reverse('admin:password_reset_complete', current_app=self.name)
+        defaults = {
+            'form_class': SetPasswordForm,
+            'success_url': url,
+            'template_name': self.password_reset_confirm_template or 'vueAdmin/pages/passport/password_reset_confirm.html',
+            'extra_context': {**self.each_context(request), **(extra_context or {})},
+        }
+        request.current_app = self.name
+        return PasswordResetConfirmView.as_view(**defaults)(request, uidb64=uidb64, token=token)
+
+    def password_reset_complete(self, request, extra_context=None):
+        from django.contrib.auth.views import PasswordResetCompleteView
+        defaults = {
+            'template_name': self.password_reset_complete_template or 'vueAdmin/pages/passport/password_reset_complete.html',
+            'extra_context': {**self.each_context(request), **(extra_context or {})},
+        }
+        request.current_app = self.name
+        return PasswordResetCompleteView.as_view(**defaults)(request)
 
     def password_change(self, request, extra_context=None):
         """
@@ -632,7 +720,7 @@ class AdminSite:
         request.current_app = self.name
         return PasswordChangeDoneView.as_view(**defaults)(request)
 
-    @never_cache
+    @method_decorator(never_cache)
     def index(self, request, extra_context=None):
         """
         Display the main admin index page, which lists all of the installed
@@ -643,13 +731,53 @@ class AdminSite:
         context = {
             **self.each_context(request),
             'title': self.index_title,
-            'menus': mark_safe(json.dumps(menus)),
+            'menus': mark_safe(json.dumps(menus, cls=DjangoJSONEncoder)),
             **(extra_context or {}),
         }
 
         request.current_app = self.name
 
         return TemplateResponse(request, self.index_template or 'vueAdmin/pages/index.html', context)
+
+    def app_index(self, request, app_label, extra_context=None):
+        app_list = self.get_app_list(request, app_label)
+        if not app_list:
+            from .views.errors import page_not_found
+            return page_not_found(request)
+
+        context = {
+            **self.each_context(request),
+            'title': _('%(app)s administration') % {'app': app_list[0]['name']},
+            'app': app_list[0],
+            'app_list': app_list,
+            'app_label': app_label,
+            **(extra_context or {}),
+        }
+        request.current_app = self.name
+        return TemplateResponse(
+            request,
+            self.app_index_template or [
+                'vueAdmin/%s/app_index.html' % app_label,
+                'vueAdmin/pages/app_index.html',
+            ],
+            context,
+        )
+
+    @no_append_slash
+    def catch_all_view(self, request, url):
+        if settings.APPEND_SLASH and url and not url.endswith('/'):
+            urlconf = getattr(request, 'urlconf', None)
+            try:
+                match = resolve('%s/' % request.path_info, urlconf)
+            except Resolver404:
+                pass
+            else:
+                if getattr(match.func, 'should_append_slash', True):
+                    return HttpResponsePermanentRedirect(
+                        request.get_full_path(force_append_slash=True)
+                    )
+        from .views.errors import page_not_found
+        return page_not_found(request)
 
     def dashboard(self, request, extra_context=None):
         """

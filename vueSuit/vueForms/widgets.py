@@ -13,21 +13,20 @@ import copy
 import datetime
 import warnings
 
+from graphlib import CycleError, TopologicalSorter
 from itertools import chain
 from collections import defaultdict
 
 from django.conf import settings
-from django.utils import datetime_safe, formats
+from django.utils import formats
 from django.utils.datastructures import OrderedSet
 from django.utils.dates import MONTHS
 from django.utils.formats import get_format
 from django.utils.html import format_html, html_safe
 from django.utils.safestring import mark_safe
-from django.utils.topological_sort import (
-    CyclicDependencyError, stable_topological_sort,
-)
 from django.utils.translation import gettext_lazy as _
 from django.templatetags.static import static
+from django.forms.widgets import Media as DjangoMedia
 
 from .utils import to_current_timezone
 from .renderers import get_default_renderer
@@ -129,34 +128,27 @@ class Media:
         in a certain order. In JavaScript you may not be able to reference a
         global or in CSS you might want to override a style.
         """
-        dependency_graph = defaultdict(set)
-        all_items = OrderedSet()
-        for list_ in filter(None, lists):
-            head = list_[0]
-            # The first items depend on nothing but have to be part of the
-            # dependency graph to be included in the result.
-            dependency_graph.setdefault(head, set())
-            for item in list_:
-                all_items.add(item)
-                # No self dependencies
+        sorter = TopologicalSorter()
+        for head, *tail in filter(None, lists):
+            sorter.add(head)
+            for item in tail:
                 if head != item:
-                    dependency_graph[item].add(head)
+                    sorter.add(item, head)
                 head = item
         try:
-            return stable_topological_sort(all_items, dependency_graph)
-        except CyclicDependencyError:
+            return list(sorter.static_order())
+        except CycleError:
             warnings.warn(
                 'Detected duplicate Media files in an opposite order: {}'.format(
                     ', '.join(repr(l) for l in lists)
                 ), MediaOrderConflictWarning,
             )
-            return list(all_items)
+            return list(dict.fromkeys(chain.from_iterable(filter(None, lists))))
 
-    def __add__(self, other):
-        combined = Media()
-        combined._css_lists = self._css_lists + other._css_lists
-        combined._js_lists = self._js_lists + other._js_lists
-        return combined
+
+# ModelAdmin forms mix Django widgets with vueForms widgets. Their Media
+# objects have to be the same class so form.media can add them together.
+Media = DjangoMedia
 
 
 def media_property(cls):
@@ -204,6 +196,7 @@ class Widget(metaclass=MediaDefiningClass):
     is_required = False
     template_name = None
     supports_microseconds = True
+    use_fieldset = False
 
     def __init__(self, attrs=None, vttrs=None):
         self.attrs = {} if attrs is None else attrs.copy()
@@ -230,7 +223,7 @@ class Widget(metaclass=MediaDefiningClass):
             return formats.localize_input(value)
         return str(value)
 
-    def get_context(self, name, value, attrs, vttrs):
+    def get_context(self, name, value, attrs, vttrs=None):
         context = {}
         context['widget'] = {
             'name': name,
@@ -238,6 +231,7 @@ class Widget(metaclass=MediaDefiningClass):
             'value': self.format_value(value),
             'attrs': self.build_attrs(self.attrs, attrs),
             'vttrs': self.build_attrs(self.vttrs, vttrs),
+            'vue_props': getattr(self, 'vue_props', {}),
             'template_name': self.template_name,
         }
         return context
@@ -299,7 +293,7 @@ class Input(Widget):
             self.input_type = vttrs.pop('type', self.input_type)
         super().__init__(attrs, vttrs)
 
-    def get_context(self, name, value, attrs, vttrs):
+    def get_context(self, name, value, attrs, vttrs=None):
         context = super().get_context(name, value, attrs, vttrs)
         context['widget']['type'] = self.input_type
         return context
@@ -333,7 +327,7 @@ class PasswordInput(Input):
         super().__init__(attrs, vttrs)
         self.render_value = render_value
 
-    def get_context(self, name, value, attrs, vttrs):
+    def get_context(self, name, value, attrs, vttrs=None):
         if not self.render_value:
             value = None
         return super().get_context(name, value, attrs, vttrs)
@@ -351,8 +345,8 @@ class MultipleHiddenInput(HiddenInput):
     """
     template_name = 'vueForms/widgets/multiple_hidden.html'
 
-    def get_context(self, name, value, attrs):
-        context = super().get_context(name, value, attrs)
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
         final_attrs = context['widget']['attrs']
         id_ = context['widget']['attrs'].get('id')
 
@@ -433,8 +427,8 @@ class ClearableFileInput(FileInput):
         if self.is_initial(value):
             return value
 
-    def get_context(self, name, value, attrs):
-        context = super().get_context(name, value, attrs)
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
         checkbox_name = self.clear_checkbox_name(name)
         checkbox_id = self.clear_checkbox_id(checkbox_name)
         context['widget'].update({
@@ -529,12 +523,13 @@ class CheckboxInput(Widget):
             return
         return str(value)
 
-    def get_context(self, name, value, attrs):
+    def get_context(self, name, value, attrs, vttrs=None):
         if self.check_test(value):
             if attrs is None:
                 attrs = {}
+            attrs = attrs.copy()
             attrs['checked'] = True
-        return super().get_context(name, value, attrs)
+        return super().get_context(name, value, attrs, vttrs)
 
     def value_from_datadict(self, data, files, name):
         if name not in data:
@@ -645,8 +640,8 @@ class ChoiceWidget(Widget):
             'wrap_label': True,
         }
 
-    def get_context(self, name, value, attrs):
-        context = super().get_context(name, value, attrs)
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
         context['widget']['optgroups'] = self.optgroups(name, context['widget']['value'], attrs)
         return context
 
@@ -684,10 +679,30 @@ class Select(ChoiceWidget):
     checked_attribute = {'selected': True}
     option_inherits_attrs = False
 
-    def get_context(self, name, value, attrs):
-        context = super().get_context(name, value, attrs)
+    def get_context(self, name, value, attrs, vttrs=None):
+        import json
+        context = super().get_context(name, value, attrs, vttrs)
         if self.allow_multiple_selected:
             context['widget']['attrs']['multiple'] = True
+        options = []
+        selected = []
+        for group_name, group_choices, group_index in context['widget']['optgroups']:
+            for option in group_choices:
+                option_value = '' if option['value'] is None else str(option['value'])
+                options.append({
+                    'value': option_value,
+                    'label': str(option['label']),
+                })
+                if option.get('selected'):
+                    selected.append(option_value)
+        if self.allow_multiple_selected:
+            current = selected
+        else:
+            current = selected[0] if selected else ''
+        context['widget']['options'] = options
+        context['widget']['selected'] = current
+        context['widget']['options_json'] = json.dumps(options)
+        context['widget']['selected_json'] = json.dumps(current)
         return context
 
     @staticmethod
@@ -766,15 +781,49 @@ class SelectMultiple(Select):
 
 class RadioSelect(ChoiceWidget):
     input_type = 'radio'
-    template_name = 'django/forms/widgets/radio.html'
-    option_template_name = 'django/forms/widgets/radio_option.html'
+    template_name = 'vueForms/widgets/radio.html'
+    option_template_name = 'vueForms/widgets/radio_option.html'
+
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
+        options = []
+        selected = ''
+        for group_name, group_choices, group_index in context['widget']['optgroups']:
+            for option in group_choices:
+                option_value = '' if option['value'] is None else str(option['value'])
+                options.append({
+                    'value': option_value,
+                    'label': str(option['label']),
+                })
+                if option.get('selected'):
+                    selected = option_value
+        context['widget']['options'] = options
+        context['widget']['selected'] = selected
+        return context
 
 
 class CheckboxSelectMultiple(ChoiceWidget):
     allow_multiple_selected = True
     input_type = 'checkbox'
-    template_name = 'django/forms/widgets/checkbox_select.html'
-    option_template_name = 'django/forms/widgets/checkbox_option.html'
+    template_name = 'vueForms/widgets/checkbox_select.html'
+    option_template_name = 'vueForms/widgets/checkbox_option.html'
+
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
+        options = []
+        selected = []
+        for group_name, group_choices, group_index in context['widget']['optgroups']:
+            for option in group_choices:
+                option_value = '' if option['value'] is None else str(option['value'])
+                options.append({
+                    'value': option_value,
+                    'label': str(option['label']),
+                })
+                if option.get('selected'):
+                    selected.append(option_value)
+        context['widget']['options'] = options
+        context['widget']['selected'] = selected
+        return context
 
     def use_required_attribute(self, initial):
         # Don't use the 'required' attribute because browser validation would
@@ -806,7 +855,7 @@ class MultiWidget(Widget):
 
     You'll probably want to use this class with MultiValueField.
     """
-    template_name = 'django/forms/widgets/multiwidget.html'
+    template_name = 'vueForms/widgets/multiwidget.html'
 
     def __init__(self, widgets, attrs=None):
         self.widgets = [w() if isinstance(w, type) else w for w in widgets]
@@ -816,8 +865,8 @@ class MultiWidget(Widget):
     def is_hidden(self):
         return all(w.is_hidden for w in self.widgets)
 
-    def get_context(self, name, value, attrs):
-        context = super().get_context(name, value, attrs)
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
         if self.is_localized:
             for widget in self.widgets:
                 widget.is_localized = self.is_localized
@@ -895,7 +944,7 @@ class SplitDateTimeWidget(MultiWidget):
     A widget that splits datetime input into two <input type="text"> boxes.
     """
     supports_microseconds = False
-    template_name = 'django/forms/widgets/splitdatetime.html'
+    template_name = 'vueForms/widgets/splitdatetime.html'
 
     def __init__(self, attrs=None, date_format=None, time_format=None, date_attrs=None, time_attrs=None):
         widgets = (
@@ -921,7 +970,7 @@ class SplitHiddenDateTimeWidget(SplitDateTimeWidget):
     """
     A widget that splits datetime input into two <input type="hidden"> inputs.
     """
-    template_name = 'django/forms/widgets/splithiddendatetime.html'
+    template_name = 'vueForms/widgets/splithiddendatetime.html'
 
     def __init__(self, attrs=None, date_format=None, time_format=None, date_attrs=None, time_attrs=None):
         super().__init__(attrs, date_format, time_format, date_attrs, time_attrs)
@@ -940,7 +989,7 @@ class SelectDateWidget(Widget):
     month_field = '%s_month'
     day_field = '%s_day'
     year_field = '%s_year'
-    template_name = 'django/forms/widgets/select_date.html'
+    template_name = 'vueForms/widgets/select_date.html'
     input_type = 'select'
     select_widget = Select
     date_re = re.compile(r'(\d{4}|0)-(\d\d?)-(\d\d?)$')
@@ -977,8 +1026,8 @@ class SelectDateWidget(Widget):
             self.month_none_value = self.none_value
             self.day_none_value = self.none_value
 
-    def get_context(self, name, value, attrs):
-        context = super().get_context(name, value, attrs)
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
         date_context = {}
         year_choices = [(i, str(i)) for i in self.years]
         if not self.is_required:
@@ -1028,7 +1077,7 @@ class SelectDateWidget(Widget):
                 # Convert any zeros in the date to empty strings to match the
                 # empty option value.
                 year, month, day = [int(val) or '' for val in match.groups()]
-            elif settings.USE_L10N:
+            else:
                 input_format = get_format('DATE_INPUT_FORMATS')[0]
                 try:
                     d = datetime.datetime.strptime(value, input_format)
@@ -1066,15 +1115,13 @@ class SelectDateWidget(Widget):
         if y == m == d == '':
             return None
         if y is not None and m is not None and d is not None:
-            if settings.USE_L10N:
-                input_format = get_format('DATE_INPUT_FORMATS')[0]
-                try:
-                    date_value = datetime.date(int(y), int(m), int(d))
-                except ValueError:
-                    pass
-                else:
-                    date_value = datetime_safe.new_date(date_value)
-                    return date_value.strftime(input_format)
+            input_format = get_format('DATE_INPUT_FORMATS')[0]
+            try:
+                date_value = datetime.date(int(y), int(m), int(d))
+            except ValueError:
+                pass
+            else:
+                return date_value.strftime(input_format)
             # Return pseudo-ISO dates with zeros for any unselected values,
             # e.g. '2017-0-23'.
             return '%s-%s-%s' % (y or 0, m or 0, d or 0)

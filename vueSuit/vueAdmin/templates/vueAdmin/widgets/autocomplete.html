@@ -1,0 +1,14 @@
+{% with oid=widget.attrs.id|add:"-options" sid=widget.attrs.id|add:"-selected" %}
+{{ widget.options|json_script:oid }}
+{{ widget.selected|json_script:sid }}
+<vue-admin-autocomplete
+  name="{{ widget.name }}"
+  input-id="{{ widget.attrs.id }}"
+  options-id="{{ oid }}"
+  selected-id="{{ sid }}"
+  ajax-url="{{ widget.ajax_url }}"
+  {% if widget.attrs.multiple %}multiple{% endif %}
+  {% if widget.allow_clear %}allow-clear{% endif %}
+  {% include "vueForms/widgets/style_attrs.html" %}
+></vue-admin-autocomplete>
+{% endwith %}

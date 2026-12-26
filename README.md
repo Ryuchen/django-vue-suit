@@ -1,30 +1,128 @@
 # django-vue-suit · 从 Django 模型到管理界面
 
-一个早期的 Django 界面实验。项目尝试把模型注册、表单配置与页面展示放在 Python 侧描述，再用 Vue 和 Ant Design Vue 渲染界面。示例工程与组件实现放在同一仓库，适合对照阅读。
+django-vue-suit 把模型注册、表单配置与页面展示放在 Python 侧描述，再用 Vue 和 Ant Design Vue 渲染管理界面。安装包名是 `vueSuit`。运行时不需要 Node，浏览器构建文件随包发布。
 
-## 从一个模型开始
+## 安装
 
-先看 [demo/app/models.py](demo/app/models.py)，选取一个字段，再对照 [admin.py](demo/app/admin.py) 中的注册方式。沿着同一字段检查展示名称、默认值和校验规则的来源。
+需要 Python 3.12 或更新版本，以及 Django 6.1.4。
 
-| Python 模块 | 设计问题 |
-| --- | --- |
-| [vueAdmin](vueSuit/vueAdmin/) | 如何组织模型注册、列表与管理页面？ |
-| [vueForms](vueSuit/vueForms/) | 怎样把字段约束转换成前端表单配置？ |
-| [vuePacks](vueSuit/vuePacks/) | 如何把展示方式组织成可注册的模块？ |
+```bash
+pip install vueSuit
+```
 
-## 阅读示例配置
+本地开发可以从仓库安装当前代码：
 
-历史工程在 Django 的 `INSTALLED_APPS` 中使用下面的模块名。迁移到新版本前，请先检查 [setup.py](setup.py)、[变更记录](CHANGELOG.md) 和示例项目的实际配置。
+```bash
+pip install -e .
+```
+
+安装之后，宿主项目不必再把本仓库放进 `PYTHONPATH`。
+
+## 接入宿主项目
+
+在 `INSTALLED_APPS` 中加入 `vueSuit.vueAdmin` 和 `vueSuit.vueForms`。管理界面的表单控件模板在 `vueSuit.vueForms` 里，所以这两个应用都要启用。`vueSuit.vuePacks` 随包发布，当前管理页面不依赖它。
 
 ```python
 INSTALLED_APPS = [
-    # 保留项目原有的 Django 应用
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
     "vueSuit.vueAdmin",
     "vueSuit.vueForms",
-    "vueSuit.vuePacks",
+    "myapp",
 ]
 ```
 
-这份配置展示模块之间的关系。原计划中的功能仍有未完成项，当前 Django 版本兼容性需要独立验证。前端提示不能替代服务端字段校验和权限检查。试验时请使用独立数据库，避免把示例库用于生产。
+保留 session、auth、messages 中间件，以及 auth 和 messages 的模板上下文处理器。静态文件由 `django.contrib.staticfiles` 从已安装应用收集。后台外壳会在同源 iframe 里打开页面，插件会给这些页面加上允许同源嵌入的响应头。
 
-[历史路线图](https://github.com/Ryuchen/django-vue-suit/blob/legacy/README.md) · [文档目录](docs/) · [BSD 许可与贡献者声明](LICENSE)
+在项目 `urls.py` 中挂上后台：
+
+```python
+from django.urls import path
+from vueSuit import vueAdmin
+
+urlpatterns = [
+    path("admin/", vueAdmin.site.urls),
+]
+```
+
+后台内部的权限不足页和未知后台地址由插件自己返回 Vue 页面，不依赖宿主的错误处理配置。如果希望站点级的 403、404、500、400 和 CSRF 失败页也使用同一套 Vue 页面，在 `urls.py` 和 `settings.py` 里接上：
+
+```python
+handler400 = "vueSuit.vueAdmin.views.errors.bad_request"
+handler403 = "vueSuit.vueAdmin.views.errors.permission_denied"
+handler404 = "vueSuit.vueAdmin.views.errors.page_not_found"
+handler500 = "vueSuit.vueAdmin.views.errors.server_error"
+```
+
+```python
+CSRF_FAILURE_VIEW = "vueSuit.vueAdmin.views.errors.csrf_failure"
+```
+
+然后执行迁移。`vueSuit.vueAdmin` 会创建 `vue_admin_log`，用来记录后台里的新增、修改和删除。
+
+```bash
+python manage.py migrate
+```
+
+## 注册模型
+
+业务应用的 `AppConfig` 可以设置 `vueAdmin_icon` 和 `vueAdmin_order`。不设置时，后台菜单仍然可以打开。
+
+在业务应用的 `admin.py` 里注册模型。`vueSuit.vueAdmin` 会自动导入各应用的 `admin.py`，不必安装 `django.contrib.admin`。已有项目如果把注册写在 `vueAdmin.py`，也会被导入。同一个模型不要在两个文件里各注册一次。
+
+```python
+from vueSuit import vueAdmin
+from .models import Thesis
+
+@vueAdmin.register(Thesis)
+class ThesisAdmin(vueAdmin.ModelAdmin):
+    list_display = ("the_title",)
+```
+
+演示工程的注册示例在 [demo/app/admin.py](demo/app/admin.py)。演示站点挂在站点根路径，见 [demo/demo/urls.py](demo/demo/urls.py)。
+
+## Python 样式
+
+组件样式可以在 Python 里声明。站点默认写在 `VUE_STYLE`，模型上的 `ModelAdmin.vue_style` 覆盖站点默认，字段 widget 的 `vttrs` 再覆盖模型声明。只接受白名单属性：`class`，`style` 字典里的 `width`、`minWidth`、`maxWidth`、`margin`、`padding`，以及 `size`、`type`、`allowClear`。`style` 必须是字典，不能是任意字符串。
+
+```python
+from django.db import models
+from vueSuit import vueAdmin, vueForms
+
+class ThesisAdmin(vueAdmin.ModelAdmin):
+    vue_style = {
+        'form': {'labelWidth': 120},
+        'input': {'size': 'middle', 'style': {'width': '320px'}},
+        'select': {'allowClear': True, 'style': {'minWidth': '180px'}},
+        'button': {'type': 'primary', 'size': 'middle'},
+        'list': {'class': 'thesis-list'},
+        'filter': {'size': 'middle'},
+        'inline': {'size': 'small'},
+        'fields': {
+            'the_title': {'style': {'width': '420px'}},
+        },
+    }
+    formfield_overrides = {
+        models.CharField: {
+            'widget': vueForms.TextInput(vttrs={
+                'size': 'large',
+                'style': {'width': '420px'},
+            }),
+        },
+    }
+```
+
+| Python 模块 | 作用 |
+| --- | --- |
+| [vueAdmin](vueSuit/vueAdmin/) | 模型注册、列表与管理页面 |
+| [vueForms](vueSuit/vueForms/) | 把字段约束转换成前端表单配置 |
+| [vuePacks](vueSuit/vuePacks/) | 展示模块，当前管理页面不依赖它 |
+
+列表、历史和表格内联由 `a-table` 按数据渲染。排序仍使用查询参数 `o`，行选择仍提交 `_selected_action`，可编辑单元格和内联字段名保持不变。保存、删除和登录继续用原来的表单提交。
+
+前端提示不能替代服务端字段校验和权限检查。试验时请使用独立数据库。
+
+[变更记录](CHANGELOG.md) · [BSD 许可与贡献者声明](LICENSE)

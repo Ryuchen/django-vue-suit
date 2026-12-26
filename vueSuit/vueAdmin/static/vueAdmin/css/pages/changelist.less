@@ -57,20 +57,9 @@
         }
 
         #changelist-form {
-            #result_list {
+            .vue-admin-table,
+            .ant-table {
                 width: 100%;
-
-                .ant-table-tbody > tr {
-                    th {
-                        padding: 16px 16px;
-                        border-bottom: 1px solid #e8e8e8;
-                        transition: all .3s,border 0s;
-                    }
-
-                    &:hover:not(.ant-table-expanded-row) > th {
-                        background: #e6f7ff;
-                    }
-                }
             }
             .pagination {
                 text-align: right;
@@ -84,6 +73,10 @@
                 margin: 0;
                 padding: 0;
             }
+        }
+
+        vue-admin-table {
+            display: block;
         }
     }
 }
