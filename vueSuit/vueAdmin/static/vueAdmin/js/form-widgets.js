@@ -9,6 +9,16 @@
     }
   }
 
+  function parseJson(value, fallback) {
+    if (value == null || value === '') return fallback;
+    if (typeof value !== 'string') return value;
+    try {
+      return JSON.parse(value);
+    } catch (err) {
+      return fallback;
+    }
+  }
+
   function parseStyle(value) {
     if (!value) return undefined;
     if (typeof value === 'object') return value;
@@ -101,15 +111,20 @@
       props: Object.assign({
         name: String,
         inputId: String,
+        value: { default: 'on' },
         checked: { default: false }
       }, styleProps),
       data: function () {
         return { current: this.checked === true || this.checked === 'true' || this.checked === '' };
       },
-      computed: styleComputed(),
+      computed: Object.assign({
+        posted: function () {
+          return this.value == null || this.value === '' ? 'on' : String(this.value);
+        }
+      }, styleComputed()),
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input v-if="current" type="hidden" :name="name" value="on">' +
+          '<input v-if="current" type="hidden" :name="name" :value="posted">' +
           '<a-checkbox v-model:checked="current" :id="inputId"></a-checkbox>' +
         '</span>'
     });
@@ -166,13 +181,15 @@
         inputId: String,
         optionsId: String,
         selectedId: String,
+        optionsJson: String,
+        selectedJson: String,
         multiple: { default: false }
       }, styleProps),
       data: function () {
-        var current = readJson(this.selectedId, this.multiple ? [] : '');
+        var current = this.selectedJson ? parseJson(this.selectedJson, this.multiple ? [] : '') : readJson(this.selectedId, this.multiple ? [] : '');
         if (this.multiple && !Array.isArray(current)) current = current ? [current] : [];
         return {
-          options: readJson(this.optionsId, []),
+          options: this.optionsJson ? parseJson(this.optionsJson, []) : readJson(this.optionsId, []),
           current: current
         };
       },

@@ -30,7 +30,7 @@ UserModel = get_user_model()
 
 
 class ReadOnlyPasswordHashWidget(vueForms.Widget):
-    template_name = 'auth/widgets/read_only_password_hash.html'
+    template_name = 'vueAdmin/widgets/read_only_password_hash.html'
     read_only = True
 
     def get_context(self, name, value, attrs, vttrs=None):
@@ -280,8 +280,8 @@ class PasswordResetForm(vueForms.Form):
         return (u for u in active_users if u.has_usable_password())
 
     def save(self, domain_override=None,
-             subject_template_name='registration/password_reset_subject.txt',
-             email_template_name='registration/password_reset_email.html',
+             subject_template_name='vueAdmin/email/password_reset_subject.txt',
+             email_template_name='vueAdmin/email/password_reset_email.html',
              use_https=False, token_generator=default_token_generator,
              from_email=None, request=None, html_email_template_name=None,
              extra_email_context=None):

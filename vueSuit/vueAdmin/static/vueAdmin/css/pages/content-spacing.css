@@ -9,6 +9,8 @@ fieldset,
 .object-tools,
 .ant-alert,
 #deleted-objects,
+.vue-admin-deleted-objects,
+.vue-admin-messages,
 #changelist {
   margin: 8px;
   padding: 8px;
@@ -27,16 +29,20 @@ fieldset,
   padding: 0;
 }
 
+.vue-admin-actions,
+.vue-admin-actions .ant-form-item,
 #changelist-filter .ant-form-item,
 #changelist-filter .ant-select,
 #toolbar .ant-input-search,
 #changelist table,
 #changelist .ant-table-body,
 #changelist .vue-admin-table,
+#changelist vue-admin-table,
 #changelist .ant-pagination,
 .vue-admin-inline table,
 .vue-admin-inline .ant-table-body,
 .vue-admin-inline .vue-admin-table,
+.vue-admin-inline vue-admin-table,
 .vue-admin-inline .ant-btn,
 .submit-row .ant-btn,
 .object-tools .ant-btn,

@@ -1,0 +1,21 @@
+{% extends "vueAdmin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/exception.css" %}">
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/content-spacing.css" %}">
+{% endblock %}
+
+{% block app %}
+  <div id="exception-container">
+    <a-alert message="{{ title }}" type="{{ alert_type|default:'error' }}">
+      <template #description>
+        <p>{{ description }}</p>
+        {% if exception_message %}<p>{{ exception_message }}</p>{% endif %}
+        <p><a href="{{ home_url }}">{% trans "Go Back" %}</a></p>
+      </template>
+    </a-alert>
+    <div class="exception-img"></div>
+  </div>
+{% endblock %}

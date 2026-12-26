@@ -23,16 +23,13 @@
   <div id="content-main" class="vue-admin-panel">
     {% if perms_lacking %}
       <a-alert type="error" show-icon message="{% blocktrans %}Deleting the selected {{ objects_name }} would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:{% endblocktrans %}"></a-alert>
-      <ul>{{ perms_lacking|unordered_list }}</ul>
+      {% include "vueAdmin/includes/deleted_objects.html" with objects=perms_lacking list_id="deleted-objects" %}
     {% elif protected %}
       <a-alert type="error" show-icon message="{% blocktrans %}Deleting the selected {{ objects_name }} would require deleting the following protected related objects:{% endblocktrans %}"></a-alert>
-      <ul>{{ protected|unordered_list }}</ul>
+      {% include "vueAdmin/includes/deleted_objects.html" with objects=protected list_id="deleted-objects" %}
     {% else %}
       <a-alert type="warning" show-icon message="{% blocktrans %}Are you sure you want to delete the selected {{ objects_name }}? All of the following objects and their related items will be deleted:{% endblocktrans %}"></a-alert>
-      {% include "vueAdmin/includes/object_delete_summary.html" %}
-      {% for deletable_object in deletable_objects %}
-        <ul>{{ deletable_object|unordered_list }}</ul>
-      {% endfor %}
+      {% include "vueAdmin/includes/deleted_objects.html" with objects=deletable_objects summary=1 heading="" %}
       <form method="post">
         {% csrf_token %}
         {% for obj in queryset %}
@@ -41,7 +38,7 @@
         <input type="hidden" name="action" value="delete_selected">
         <input type="hidden" name="post" value="yes">
         <a-button type="primary" danger html-type="submit">{% trans "Yes, I’m sure" %}</a-button>
-        <a-button html-type="submit" name="index" value="0">{% trans "No, take me back" %}</a-button>
+        <a-button href="{{ request.path }}">{% trans "No, take me back" %}</a-button>
       </form>
     {% endif %}
   </div>

@@ -2,6 +2,7 @@
 {% load i18n static %}
 
 {% block x-template %}
+  {{ block.super }}
   {% include 'vueAdmin/components/statistic/index.html' %}
   {% include 'vueAdmin/components/timeline/index.html' %}
   {% include 'vueAdmin/components/chart/line.html' %}

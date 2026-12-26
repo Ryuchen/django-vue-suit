@@ -10,9 +10,8 @@ from vueSuit import vueForms
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models.fields.related import ManyToManyRel
-from django.forms.utils import flatatt
 from django.template.defaultfilters import capfirst, linebreaksbr
-from django.utils.html import conditional_escape, format_html
+from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext, gettext_lazy as _
 
@@ -190,14 +189,10 @@ class AdminReadonlyField:
         self.empty_value_display = model_admin.get_empty_value_display()
 
     def label_tag(self):
-        attrs = {}
-        if not self.is_first:
-            attrs["class"] = "inline"
-        label = self.field['label']
-        return format_html('<label{}>{}:</label>', flatatt(attrs), capfirst(label))
+        return ''
 
     def contents(self):
-        from .templatetags.admin_list import _boolean_icon
+        from .templatetags.vueAdmin_list import _boolean_icon
         field, obj, model_admin = self.field['field'], self.form.instance, self.model_admin
         try:
             f, attr, value = lookup_field(field, obj, model_admin)

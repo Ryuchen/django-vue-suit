@@ -701,6 +701,8 @@ class Select(ChoiceWidget):
             current = selected[0] if selected else ''
         context['widget']['options'] = options
         context['widget']['selected'] = current
+        context['widget']['options_json'] = json.dumps(options)
+        context['widget']['selected_json'] = json.dumps(current)
         return context
 
     @staticmethod

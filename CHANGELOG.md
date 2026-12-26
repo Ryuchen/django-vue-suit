@@ -11,3 +11,6 @@
 - Autodiscover each app's admin.py, and keep discovering vueAdmin.py, without requiring django.contrib.admin.
 - Restore LogEntry user and content type fields, and ship the vue_admin_log migration.
 - Let a default host AppConfig open the admin index, and allow the admin shell to embed its own pages.
+- Replace remaining admin tables, delete lists, messages, field errors, and readonly labels with Vue components.
+- Add the app index, bulk delete confirmation, password reset confirm and complete pages, reset email templates, and view_on_site.
+- Render 403, 404, 500, 400, and CSRF failures with Vue admin error pages, and fix the password reset done template and readonly boolean import.

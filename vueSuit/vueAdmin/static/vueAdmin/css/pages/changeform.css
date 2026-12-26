@@ -112,6 +112,7 @@
   overflow: hidden;
 }
 
-#deleted-objects {
+#deleted-objects,
+.vue-admin-deleted-objects {
   margin: 12px 0 20px;
 }

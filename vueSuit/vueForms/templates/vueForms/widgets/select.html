@@ -1,4 +1,4 @@
-{% with oid=widget.attrs.id|add:"-options" sid=widget.attrs.id|add:"-selected" %}
+{% with oid=widget.attrs.id|default:widget.name|add:"-options" sid=widget.attrs.id|default:widget.name|add:"-selected" %}
 {{ widget.options|json_script:oid }}
 {{ widget.selected|json_script:sid }}
 <vue-admin-select
@@ -6,6 +6,8 @@
   input-id="{{ widget.attrs.id }}"
   options-id="{{ oid }}"
   selected-id="{{ sid }}"
+  options-json="{{ widget.options_json }}"
+  selected-json="{{ widget.selected_json }}"
   {% if widget.attrs.multiple %}multiple{% endif %}
   {% include "vueForms/widgets/style_attrs.html" %}
 ></vue-admin-select>

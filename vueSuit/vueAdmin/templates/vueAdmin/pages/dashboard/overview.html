@@ -1,20 +1,30 @@
-<script type="text/x-template" id="home-overview-content">
-  <div v-bind:style="contentStyle">
-    <div>overview</div>
-  </div>
-</script>
+{% extends "vueAdmin/base_site.html" %}
+{% load i18n static %}
 
-<script type="text/javascript">
-  VueAdmin.component('overview', {
-    template: '#home-overview-content',
-    data() {
-      return {
-        contentStyle: {
-          margin: '24px 16px',
-          padding: '0',
-          borderRadius: '5px',
+{% block x-template %}
+  {{ block.super }}
+  <script type="text/x-template" id="home-overview-content">
+    <div v-bind:style="contentStyle">
+      <div>overview</div>
+    </div>
+  </script>
+
+  <script type="text/javascript">
+    VueAdmin.component('overview', {
+      template: '#home-overview-content',
+      data() {
+        return {
+          contentStyle: {
+            margin: '24px 16px',
+            padding: '0',
+            borderRadius: '5px',
+          }
         }
       }
-    }
-  })
-</script>
+    })
+  </script>
+{% endblock %}
+
+{% block app %}
+  <overview></overview>
+{% endblock %}

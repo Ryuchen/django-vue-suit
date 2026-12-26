@@ -13,11 +13,6 @@
   {% endif %}
   {% for line in fieldset %}
     <div class="vue-admin-form-line">
-      {% if line.fields|length == 1 and line.errors %}
-        <a-alert type="error" banner>
-          <template #message>{{ line.errors|safe }}</template>
-        </a-alert>
-      {% endif %}
       {% for field in line %}
         <a-form-item class="vue-admin-field-item" label="{{ field.field.label }}">
           {% if field.is_checkbox %}

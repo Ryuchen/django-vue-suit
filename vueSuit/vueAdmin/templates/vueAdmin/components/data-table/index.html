@@ -1,0 +1,29 @@
+<script type="text/x-template" id="vue-admin-table">
+  <div :class="wrapperClass" :style="wrapperStyle">
+    <div class="ant-table ant-table-middle">
+      <div class="ant-table-container">
+        <div class="ant-table-content">
+          <slot></slot>
+        </div>
+      </div>
+    </div>
+  </div>
+</script>
+
+<script type="text/javascript">
+  VueAdmin.component('vue-admin-table', {
+    template: '#vue-admin-table',
+    props: {
+      extraClass: { type: String, default: '' },
+      extraStyle: { type: String, default: '' }
+    },
+    computed: {
+      wrapperClass: function () {
+        return this.extraClass ? ('vue-admin-table ant-table-wrapper ' + this.extraClass) : 'vue-admin-table ant-table-wrapper'
+      },
+      wrapperStyle: function () {
+        return this.extraStyle || null
+      }
+    }
+  })
+</script>

@@ -1,6 +1,7 @@
 <vue-admin-checkbox
   name="{{ widget.name }}"
   input-id="{{ widget.attrs.id }}"
+  value="{{ widget.value|default:'on' }}"
   {% if widget.attrs.checked %}checked{% endif %}
   {% include "vueForms/widgets/style_attrs.html" %}
 ></vue-admin-checkbox>

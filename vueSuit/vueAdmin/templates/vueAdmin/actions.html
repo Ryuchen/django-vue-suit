@@ -1,6 +1,6 @@
 {% load i18n %}
 
-<a-form layout="inline">
+<div class="vue-admin-actions">
   {% block actions %}
     {% block actions-form %}
       {% for field in action_form %}
@@ -30,4 +30,4 @@
       {% endblock %}
     </a-form-item>
   {% endblock %}
-</a-form>
+</div>

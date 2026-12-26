@@ -43,8 +43,8 @@ from django.db.models.fields import BLANK_CHOICE_DASH
 
 from django.forms.formsets import DELETION_FIELD_NAME, all_valid
 from django.forms.models import (
-    BaseInlineFormSet, inlineformset_factory, modelform_defines_fields,
-    modelform_factory, modelformset_factory,
+    BaseInlineFormSet, BaseModelFormSet, inlineformset_factory,
+    modelform_defines_fields, modelform_factory, modelformset_factory,
 )
 from django.forms.widgets import CheckboxSelectMultiple, SelectMultiple
 
@@ -84,6 +84,27 @@ class IncorrectLookupParameters(Exception):
     pass
 
 
+class VueAdminModelForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        from vueSuit.vueForms.utils import ErrorList
+        kwargs.setdefault('error_class', ErrorList)
+        super().__init__(*args, **kwargs)
+
+
+class VueAdminModelFormSet(BaseModelFormSet):
+    def __init__(self, *args, **kwargs):
+        from vueSuit.vueForms.utils import ErrorList
+        kwargs.setdefault('error_class', ErrorList)
+        super().__init__(*args, **kwargs)
+
+
+class VueAdminInlineFormSet(BaseInlineFormSet):
+    def __init__(self, *args, **kwargs):
+        from vueSuit.vueForms.utils import ErrorList
+        kwargs.setdefault('error_class', ErrorList)
+        super().__init__(*args, **kwargs)
+
+
 # Defaults for formfield_overrides. ModelAdmin subclasses can change this
 # by adding to ModelAdmin.formfield_overrides.
 
@@ -120,7 +141,7 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
     fields = None
     exclude = None
     fieldsets = None
-    form = forms.ModelForm
+    form = VueAdminModelForm
     filter_vertical = ()
     filter_horizontal = ()
     radio_fields = {}
@@ -862,6 +883,7 @@ class ModelAdmin(BaseModelAdmin):
         Return a Form class for use in the Formset on the changelist page.
         """
         defaults = {
+            'form': self.form,
             'formfield_callback': partial(self.formfield_for_dbfield, request=request),
             **kwargs,
         }
@@ -881,7 +903,7 @@ class ModelAdmin(BaseModelAdmin):
         }
         return modelformset_factory(
             self.model, self.get_changelist_form(request), extra=0,
-            fields=self.list_editable, **defaults
+            fields=self.list_editable, formset=VueAdminModelFormSet, **defaults
         )
 
     def get_formsets_with_inlines(self, request, obj=None):
@@ -925,6 +947,17 @@ class ModelAdmin(BaseModelAdmin):
             action_flag=CHANGE,
             change_message=message,
         )
+
+    def log_deletions(self, request, queryset):
+        """
+        Log that objects will be deleted. Note that this method must be
+        called before the deletion.
+
+        The default implementation creates an admin LogEntry object for each
+        deleted object.
+        """
+        for obj in queryset:
+            self.log_deletion(request, obj, str(obj))
 
     def log_deletion(self, request, object, object_repr):
         """
@@ -1874,7 +1907,7 @@ class ModelAdmin(BaseModelAdmin):
 
         # Build the action form and populate it with available actions.
         if actions:
-            action_form = self.action_form(auto_id=None)
+            action_form = self.action_form(auto_id='id_%s')
             action_form.fields['action'].choices = self.get_action_choices(request)
             media += action_form.media
         else:
@@ -2080,7 +2113,8 @@ class InlineModelAdmin(BaseModelAdmin):
     """
     model = None
     fk_name = None
-    formset = BaseInlineFormSet
+    form = VueAdminModelForm
+    formset = VueAdminInlineFormSet
     extra = 3
     min_num = None
     max_num = None

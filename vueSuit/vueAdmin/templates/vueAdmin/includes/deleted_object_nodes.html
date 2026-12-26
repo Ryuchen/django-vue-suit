@@ -1,0 +1,11 @@
+{% for node in nodes %}
+  {% if node.nested %}
+    <a-list-item>
+      <div class="vue-admin-deleted-branch">
+        {% include "vueAdmin/includes/deleted_object_nodes.html" with nodes=node.children only %}
+      </div>
+    </a-list-item>
+  {% else %}
+    <a-list-item>{{ node.text|safe }}</a-list-item>
+  {% endif %}
+{% endfor %}

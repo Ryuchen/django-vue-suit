@@ -48,6 +48,19 @@ urlpatterns = [
 ]
 ```
 
+后台内部的权限不足页和未知后台地址由插件自己返回 Vue 页面，不依赖宿主的错误处理配置。如果希望站点级的 403、404、500、400 和 CSRF 失败页也使用同一套 Vue 页面，在 `urls.py` 和 `settings.py` 里接上：
+
+```python
+handler400 = "vueSuit.vueAdmin.views.errors.bad_request"
+handler403 = "vueSuit.vueAdmin.views.errors.permission_denied"
+handler404 = "vueSuit.vueAdmin.views.errors.page_not_found"
+handler500 = "vueSuit.vueAdmin.views.errors.server_error"
+```
+
+```python
+CSRF_FAILURE_VIEW = "vueSuit.vueAdmin.views.errors.csrf_failure"
+```
+
 然后执行迁移。`vueSuit.vueAdmin` 会创建 `vue_admin_log`，用来记录后台里的新增、修改和删除。
 
 ```bash

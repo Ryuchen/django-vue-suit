@@ -27,24 +27,24 @@
 
   <div id="content-main" class="vue-admin-panel">
     {% if action_list %}
-      <div class="ant-table-body">
-        <table>
+      <vue-admin-table>
+        <table class="vue-admin-list-table">
           <thead class="ant-table-thead">
             <tr>
-              <th>{% trans "Date/time" %}</th>
-              <th>{% trans "Action" %}</th>
+              <th class="ant-table-cell">{% trans "Date/time" %}</th>
+              <th class="ant-table-cell">{% trans "Action" %}</th>
             </tr>
           </thead>
           <tbody class="ant-table-tbody">
             {% for action in action_list %}
-              <tr class="ant-table-row">
-                <td>{{ action.action_time|date:"DATETIME_FORMAT" }}</td>
-                <td>{{ action.get_change_message }}</td>
+              <tr class="ant-table-row ant-table-row-level-0">
+                <td class="ant-table-cell">{{ action.action_time|date:"DATETIME_FORMAT" }}</td>
+                <td class="ant-table-cell">{{ action.get_change_message }}</td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
-      </div>
+      </vue-admin-table>
     {% else %}
       <a-alert type="info" show-icon message="{% trans "This object doesn’t have a change history. It probably wasn’t added via this admin site." %}"></a-alert>
     {% endif %}

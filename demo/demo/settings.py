@@ -118,6 +118,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 # The admin shell opens pages in same-origin iframes.
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 
+CSRF_FAILURE_VIEW = 'vueSuit.vueAdmin.views.errors.csrf_failure'
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/2.2/howto/static-files/

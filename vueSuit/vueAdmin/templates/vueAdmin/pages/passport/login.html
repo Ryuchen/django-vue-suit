@@ -23,12 +23,14 @@
 
   <div id="passport-container">
     {% if user.is_authenticated %}
-      <p class="errornote">
-      {% blocktrans trimmed %}
-        You are authenticated as {{ username }}, but are not authorized to
-        access this page. Would you like to login to a different account?
-      {% endblocktrans %}
-      </p>
+      <a-alert type="error" show-icon>
+        <template #message>
+          {% blocktrans trimmed %}
+            You are authenticated as {{ username }}, but are not authorized to
+            access this page. Would you like to login to a different account?
+          {% endblocktrans %}
+        </template>
+      </a-alert>
     {% endif %}
     <form id="demo-login-from" class="login-form" method="post" action="{{ app_path }}">
       {% csrf_token %}
