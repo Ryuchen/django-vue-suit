@@ -19,7 +19,13 @@
             {{ field.field }}
           {% else %}
             {% if field.is_readonly %}
-              {{ field.contents }}
+              {% if field.contents.type == "boolean" %}
+                <a-tag color="{% if field.contents.value is True %}success{% elif field.contents.value is False %}error{% else %}default{% endif %}">{% if field.contents.value is True %}是{% elif field.contents.value is False %}否{% else %}未知{% endif %}</a-tag>
+              {% elif field.contents.type == "html" %}
+                {{ field.contents.html|safe }}
+              {% else %}
+                {{ field.contents.text }}
+              {% endif %}
             {% else %}
               {{ field.field }}
             {% endif %}

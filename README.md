@@ -121,7 +121,7 @@ class ThesisAdmin(vueAdmin.ModelAdmin):
 | [vueForms](vueSuit/vueForms/) | 把字段约束转换成前端表单配置 |
 | [vuePacks](vueSuit/vuePacks/) | 展示模块，当前管理页面不依赖它 |
 
-列表、历史和表格内联由 `a-table` 按数据渲染。排序仍使用查询参数 `o`，行选择仍提交 `_selected_action`，可编辑单元格和内联字段名保持不变。保存、删除和登录继续用原来的表单提交。
+列表、历史和表格内联由 `a-table` 按数据渲染。排序仍使用查询参数 `o`，行选择仍提交 `_selected_action`，可编辑单元格和内联字段名保持不变。保存、删除、登录和搜索由 Vue 按原来的字段名发出；没有文件时用表单编码，有文件时用 `multipart/form-data`，CSRF 仍放在 `csrfmiddlewaretoken`。视图仍按原来的表单字段处理请求。列表、历史和内联单元格由 Vue 按结构化数据渲染。
 
 前端提示不能替代服务端字段校验和权限检查。试验时请使用独立数据库。
 

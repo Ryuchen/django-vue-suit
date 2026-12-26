@@ -2,51 +2,35 @@
 
 {% if cl.search_fields %}
   <div id="toolbar">
-    <form id="changelist-search" method="get">
-      <div>
-        <a-divider dashed>
-          <a-typography-text>
-            {% blocktrans with counter=cl.result_count %}
-              Result: {{ counter }}
+    <div>
+      <a-divider dashed>
+        <a-typography-text>
+          {% blocktrans with counter=cl.result_count %}
+            Result: {{ counter }}
+          {% endblocktrans %}
+        </a-typography-text>
+        <a-divider type="vertical"></a-divider>
+        <a-button type="link" href="">
+          {% if cl.show_full_result_count %}
+            {% blocktrans with full_result_count=cl.full_result_count %}
+              Total: {{ full_result_count }}
             {% endblocktrans %}
-          </a-typography-text>
-          <a-divider type="vertical"></a-divider>
-          <a-button type="link" href="">
-            {% if cl.show_full_result_count %}
-              {% blocktrans with full_result_count=cl.full_result_count %}
-                Total: {{ full_result_count }}
-              {% endblocktrans %}
-            {% else %}
-              {% trans "Show all" %}
-            {% endif %}
-          </a-button>
-        </a-divider>
-
-        <a-input-search size="{{ vue_style.input.size|default:'middle' }}"{% if vue_style.input.style %} style="{{ vue_style.input.style|vue_style_css }}"{% endif %} placeholder="{{ search_placeholder }}" name="{{ search_var }}" value="{{ search_value }}">
-          <template #enterButton>
-            <a-button html-type="submit" type="primary" size="{{ vue_style.button.size|default:'middle' }}">{% trans 'Search' %}</a-button>
-          </template>
-        </a-input-search>
-        {% for pair in cl.params.items %}
-          {% if pair.0 != search_var %}
-            <input type="hidden" name="{{ pair.0 }}" value="{{ pair.1 }}">
+          {% else %}
+            {% trans "Show all" %}
           {% endif %}
-        {% endfor %}
-      </div>
-    </form>
-    <script>
-      (function () {
-        if (window.VueAdminSearchBound) return;
-        window.VueAdminSearchBound = true;
-        document.addEventListener('click', function (event) {
-          var button = event.target.closest && event.target.closest('#changelist-search .ant-input-search-button');
-          if (!button) return;
-          var form = document.getElementById('changelist-search');
-          if (!form) return;
-          event.preventDefault();
-          form.submit();
-        });
-      })();
-    </script>
+        </a-button>
+      </a-divider>
+
+      <script type="application/json" id="changelist-search-params">{{ search_params_json|safe }}</script>
+      <vue-admin-search
+        search-var="{{ search_var }}"
+        search-value="{{ search_value }}"
+        params-id="changelist-search-params"
+        placeholder="{{ search_placeholder }}"
+        size="{{ vue_style.input.size|default:'middle' }}"
+        button-size="{{ vue_style.button.size|default:'middle' }}"
+        {% if vue_style.input.style %}input-style="{{ vue_style.input.style|vue_style_css }}"{% endif %}
+      ></vue-admin-search>
+    </div>
   </div>
 {% endif %}

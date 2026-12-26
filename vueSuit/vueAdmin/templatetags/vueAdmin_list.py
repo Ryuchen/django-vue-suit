@@ -3,7 +3,7 @@ import json
 
 from .vueAdmin_urls import add_preserved_filters
 from vueSuit.vueAdmin.utils import (
-    display_for_field, display_for_value, label_for_field, lookup_field,
+    label_for_field, lookup_field,
 )
 from vueSuit.vueAdmin.views.main import (
     ORDER_VAR, SEARCH_VAR,
@@ -17,12 +17,24 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import formats
 from django.utils.encoding import force_str
 from django.utils.functional import Promise
-from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 from .base import InclusionAdminNode
+from vueSuit.vueAdmin.field_data import (
+    display_cell_for_field,
+    display_cell_for_value,
+    errors_cell,
+    field_cell,
+    field_descriptor,
+    html_cell,
+    link_cell,
+    management_fields,
+    original_cell,
+    readonly_cell,
+    text_cell,
+)
 
 register = Library()
 
@@ -38,6 +50,11 @@ class TableJSONEncoder(DjangoJSONEncoder):
 
 def table_json(payload):
     return json.dumps(payload, cls=TableJSONEncoder, ensure_ascii=False).replace('<', '\\u003c')
+
+
+@register.filter
+def table_cell_json(value):
+    return table_json(value)
 
 
 def result_headers(cl):
@@ -124,15 +141,6 @@ def result_headers(cl):
         }
 
 
-def _boolean_icon(field_val):
-    color, label = {
-        True: ('success', '是'),
-        False: ('error', '否'),
-        None: ('default', '未知'),
-    }[field_val]
-    return format_html('<a-tag color="{}">{}</a-tag>', color, label)
-
-
 def _coerce_field_name(field_name, field_index):
     """
     Coerce a field_name (which may be a callable) to a string.
@@ -165,23 +173,29 @@ def items_for_result(cl, result, form):
         try:
             f, attr, value = lookup_field(field_name, result, cl.model_admin)
         except ObjectDoesNotExist:
-            result_repr = empty_value_display
+            result_repr = text_cell(empty_value_display)
         else:
             empty_value_display = getattr(attr, 'empty_value_display', empty_value_display)
             if f is None or f.auto_created:
                 boolean = getattr(attr, 'boolean', False)
-                result_repr = display_for_value(value, empty_value_display, boolean)
+                result_repr = display_cell_for_value(value, empty_value_display, boolean)
             else:
                 if isinstance(f.remote_field, models.ManyToOneRel):
                     field_val = getattr(result, f.name)
                     if field_val is None:
-                        result_repr = empty_value_display
+                        result_repr = text_cell(empty_value_display)
                     else:
-                        result_repr = field_val
+                        result_repr = text_cell(field_val)
                 else:
-                    result_repr = display_for_field(value, f, empty_value_display)
-        if str(result_repr) == '':
-            result_repr = mark_safe('&nbsp;')
+                    result_repr = display_cell_for_field(value, f, empty_value_display)
+        if isinstance(result_repr, dict):
+            cell = result_repr
+        elif str(result_repr) == '':
+            cell = text_cell(empty_value_display)
+        elif hasattr(result_repr, '__html__'):
+            cell = html_cell(result_repr)
+        else:
+            cell = text_cell(result_repr)
         # If list_display_links not defined, add the link tag to the first field
         if link_in_col(first, field_name, cl):
             first = False
@@ -191,7 +205,7 @@ def items_for_result(cl, result, form):
             try:
                 url = cl.url_for_result(result)
             except NoReverseMatch:
-                link_or_text = result_repr
+                link_or_text = cell
             else:
                 url = add_preserved_filters({'preserved_filters': cl.preserved_filters, 'opts': cl.opts}, url)
                 # Convert the pk to something that can be used in Javascript.
@@ -201,13 +215,7 @@ def items_for_result(cl, result, form):
                 else:
                     attr = pk
                 value = result.serializable_value(attr)
-                link_or_text = format_html(
-                    '<a href="{}"{}>{}</a>',
-                    url,
-                    format_html(
-                        ' data-popup-opener="{}"', value
-                    ) if cl.is_popup else '',
-                    result_repr)
+                link_or_text = link_cell(url, cell, value if cl.is_popup else None)
 
             yield column_key, link_or_text
         else:
@@ -218,10 +226,11 @@ def items_for_result(cl, result, form):
                     field_name == cl.model._meta.pk.name and
                     form[cl.model._meta.pk.name].is_hidden)):
                 bf = form[field_name]
-                result_repr = mark_safe(str(bf.errors) + str(bf))
-            yield column_key, result_repr
+                cell = field_cell(field_descriptor(bf), bf.errors)
+            yield column_key, cell
     if form and not form[cl.model._meta.pk.name].is_hidden:
-        yield cl.model._meta.pk.name, form[cl.model._meta.pk.name]
+        bf = form[cl.model._meta.pk.name]
+        yield cl.model._meta.pk.name, field_cell(field_descriptor(bf), bf.errors)
 
 
 def result_rows(cl):
@@ -232,18 +241,20 @@ def result_rows(cl):
         if form:
             errors = form.non_field_errors()
             if errors:
-                row['__errors__'] = str(errors)
-        for column_key, html in items_for_result(cl, result, form):
-            row[column_key] = str(html)
+                row['__errors__'] = errors_cell(errors)
+        for column_key, cell in items_for_result(cl, result, form):
+            row[column_key] = cell
         rows.append(row)
     return rows
 
 
 def result_hidden_fields(cl):
+    fields = []
     if cl.formset:
         for res, form in zip(cl.result_list, cl.formset.forms):
             if form[cl.model._meta.pk.name].is_hidden:
-                yield mark_safe(form[cl.model._meta.pk.name])
+                fields.append(field_descriptor(form[cl.model._meta.pk.name]))
+    return fields
 
 
 def result_list(cl):
@@ -263,10 +274,17 @@ def result_list(cl):
     payload = {
         'columns': headers,
         'rows': rows,
+        'management': management_fields(cl.formset) if cl.formset else [],
     }
+    hidden_fields = result_hidden_fields(cl)
     return {
         'cl': cl,
-        'result_hidden_fields': list(result_hidden_fields(cl)),
+        'result_hidden_fields': hidden_fields,
+        'result_hidden_fields_json': table_json(hidden_fields),
+        'list_hidden_fields_json': table_json(
+            (management_fields(cl.formset) if cl.formset else [])
+            + [{'name': item['name'], 'value': item.get('value', ''), 'id': item.get('id', '')} for item in hidden_fields]
+        ),
         'table_payload_id': 'vue-admin-changelist-payload',
         'table_payload_json': table_json(payload),
         'results': rows,
@@ -281,8 +299,8 @@ def history_table_payload(action_list):
     for index, action in enumerate(action_list):
         rows.append({
             'key': str(index),
-            'action_time': str(formats.localize(action.action_time)),
-            'change_message': str(action.get_change_message()),
+            'action_time': text_cell(formats.localize(action.action_time)),
+            'change_message': text_cell(action.get_change_message()),
         })
     return table_json({
         'columns': [
@@ -332,61 +350,29 @@ def inline_table_payload(inline_admin_formset):
             inline_admin_formset.has_add_permission
             and index == len(forms) - 1
         )
-        original_bits = []
-        if inline_admin_form.original or inline_admin_form.show_url:
-            if inline_admin_form.original:
-                original_bits.append(str(inline_admin_form.original))
-                if (
-                    inline_admin_form.model_admin.show_change_link
-                    and inline_admin_form.model_admin.has_registered_model
-                ):
-                    change_url = reverse(
-                        'admin:%s_%s_change' % (
-                            inline_admin_form.model_admin.opts.app_label,
-                            inline_admin_form.model_admin.opts.model_name,
-                        ),
-                        args=[inline_admin_form.original.pk],
-                    )
-                    label = _('Change') if inline_admin_formset.has_change_permission else _('View')
-                    original_bits.append(str(format_html(
-                        '<a-button type="link" href="{}">{}</a-button>',
-                        change_url,
-                        label,
-                    )))
-            if inline_admin_form.show_url:
-                original_bits.append(str(format_html(
-                    '<a-button type="link" href="{}">{}</a-button>',
-                    inline_admin_form.absolute_url,
-                    _('View on site'),
-                )))
-        if inline_admin_form.needs_explicit_pk_field():
-            original_bits.append(str(inline_admin_form.pk_field().field))
-        fk_field = inline_admin_form.fk_field()
-        if fk_field:
-            original_bits.append(str(fk_field.field))
-
         row = {
             'key': '{}-{}'.format(
                 inline_admin_formset.formset.prefix,
                 '__prefix__' if is_empty else index,
             ),
-            '__original__': ''.join(original_bits),
+            '__original__': original_cell(inline_admin_form, inline_admin_formset),
         }
         errors = inline_admin_form.form.non_field_errors()
         if errors:
-            row['__errors__'] = str(errors)
+            row['__errors__'] = errors_cell(errors)
         for fieldset in inline_admin_form:
             for line in fieldset:
                 for field in line:
                     if field.is_readonly:
-                        row[field.field['name']] = str(field.contents())
+                        row[field.field['name']] = readonly_cell(field.contents())
                     else:
-                        row[field.field.name] = str(field.field.errors) + str(field.field)
+                        row[field.field.name] = field_cell(field_descriptor(field.field), field.field.errors)
         if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission:
             if inline_admin_form.original:
-                row['__delete__'] = str(inline_admin_form.deletion_field().field)
+                deletion = inline_admin_form.deletion_field().field
+                row['__delete__'] = field_cell(field_descriptor(deletion), deletion.errors)
             else:
-                row['__delete__'] = ''
+                row['__delete__'] = text_cell('')
         if is_empty:
             empty_row = row
         else:
@@ -396,6 +382,94 @@ def inline_table_payload(inline_admin_formset):
         'columns': columns,
         'rows': rows,
         'emptyRow': empty_row,
+        'management': management_fields(inline_admin_formset.formset),
+    })
+
+
+def _stacked_row(inline_admin_formset, inline_admin_form, index, is_empty):
+    fieldsets = []
+    for fieldset in inline_admin_form:
+        lines = []
+        for line in fieldset:
+            items = []
+            for field in line:
+                if field.is_readonly:
+                    items.append({
+                        'name': field.field['name'],
+                        'label': force_str(field.field['label'] or ''),
+                        'helpText': force_str(field.field.get('help_text') or ''),
+                        'readonly': True,
+                        'cell': readonly_cell(field.contents()),
+                        'errors': [],
+                    })
+                else:
+                    items.append({
+                        'name': field.field.name,
+                        'label': force_str(field.field.label or ''),
+                        'helpText': force_str(field.field.help_text or ''),
+                        'readonly': False,
+                        'field': field_descriptor(field.field),
+                        'errors': [force_str(item) for item in field.field.errors],
+                    })
+            lines.append(items)
+        fieldsets.append({
+            'name': force_str(fieldset.name or ''),
+            'lines': lines,
+        })
+    hidden_fields = []
+    if inline_admin_form.needs_explicit_pk_field():
+        hidden_fields.append(field_descriptor(inline_admin_form.pk_field().field))
+    fk_field = inline_admin_form.fk_field()
+    if fk_field:
+        hidden_fields.append(field_descriptor(fk_field.field))
+    delete_field = None
+    if (
+        inline_admin_formset.formset.can_delete
+        and inline_admin_formset.has_delete_permission
+        and inline_admin_form.original
+    ):
+        delete_field = field_descriptor(inline_admin_form.deletion_field().field)
+    return {
+        'key': '{}-{}'.format(
+            inline_admin_formset.formset.prefix,
+            '__prefix__' if is_empty else index,
+        ),
+        'number': '__prefix__' if is_empty else index + 1,
+        'original': force_str(inline_admin_form.original) if inline_admin_form.original else '',
+        'viewUrl': inline_admin_form.absolute_url if inline_admin_form.show_url else '',
+        'deleteField': delete_field,
+        'errors': [force_str(item) for item in inline_admin_form.form.non_field_errors()],
+        'fieldsets': fieldsets,
+        'hiddenFields': hidden_fields,
+    }
+
+
+@register.simple_tag
+def stacked_inline_payload(inline_admin_formset):
+    rows = []
+    empty_row = None
+    forms = list(inline_admin_formset)
+    for index, inline_admin_form in enumerate(forms):
+        is_empty = (
+            inline_admin_formset.has_add_permission
+            and index == len(forms) - 1
+        )
+        row = _stacked_row(inline_admin_formset, inline_admin_form, index, is_empty)
+        if is_empty:
+            empty_row = row
+        else:
+            rows.append(row)
+    title = inline_admin_formset.opts.verbose_name if inline_admin_formset.formset.max_num == 1 else inline_admin_formset.opts.verbose_name_plural
+    return table_json({
+        'prefix': inline_admin_formset.formset.prefix,
+        'title': force_str(capfirst(title)),
+        'verboseName': force_str(capfirst(inline_admin_formset.opts.verbose_name)),
+        'canAdd': bool(inline_admin_formset.has_add_permission),
+        'rows': rows,
+        'emptyRow': empty_row,
+        'management': management_fields(inline_admin_formset.formset),
+        'nonFormErrors': [force_str(item) for item in inline_admin_formset.formset.non_form_errors()],
+        'formsetData': inline_admin_formset.inline_formset_data(),
     })
 
 
@@ -528,6 +602,7 @@ def search_form(cl):
         'search_var': SEARCH_VAR,
         'search_placeholder': search_placeholder(cl),
         'search_value': cl.query,
+        'search_params_json': table_json(dict(cl.params)),
         'vue_style': cl.model_admin.get_vue_style(),
     }
 

@@ -14,7 +14,7 @@
 
     <a-form-item>
       {% block actions-submit %}
-        <a-button html-type="submit" title="{% trans "Run the selected action" %}" name="index" value="{{ action_index|default:0 }}"> {% trans "Go" %} </a-button>
+        <a-button data-vue-submit="1" data-submit-name="index" data-submit-value="{{ action_index|default:0 }}" title="{% trans "Run the selected action" %}"> {% trans "Go" %} </a-button>
       {% endblock %}
     </a-form-item>
 

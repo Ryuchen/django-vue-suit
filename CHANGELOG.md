@@ -15,3 +15,5 @@
 - Add the app index, bulk delete confirmation, password reset confirm and complete pages, reset email templates, and view_on_site.
 - Render 403, 404, 500, 400, and CSRF failures with Vue admin error pages, and fix the password reset done template and readonly boolean import.
 - Render changelist, history, and tabular inline tables with Ant Design Vue `a-table`, keeping the existing form field names and native form posts.
+- Submit admin forms from Vue with the existing field names, form encoding, multipart uploads, and `csrfmiddlewaretoken`, then follow Django redirects or full-page responses.
+- Render list, history, inline, and stacked inline cells from structured data instead of server-generated cell HTML.

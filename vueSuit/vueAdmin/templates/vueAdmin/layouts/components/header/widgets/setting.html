@@ -26,9 +26,7 @@
     <a-modal title="{% trans 'Change password' %}" v-model:open="pwdVisible" :footer="null" width="648px" @cancel="passwordClose">
       <iframe-wrapper :href="pwdLink" height="420px" width="600px" overflow="hidden"></iframe-wrapper>
     </a-modal>
-    <form id="vue-admin-logout-form" method="post" action="{% url 'admin:logout' %}" style="display:none">
-      {% csrf_token %}
-    </form>
+    <span id="vue-admin-logout-csrf" data-csrf="{{ csrf_token }}" data-action="{% url 'admin:logout' %}" hidden></span>
   </li>
 </script>
 
@@ -60,7 +58,10 @@
           okType: 'danger',
           cancelText: '{% trans "No" %}',
           onOk() {
-            document.getElementById('vue-admin-logout-form').submit();
+            var node = document.getElementById('vue-admin-logout-csrf');
+            window.VueAdminSubmit.post(node.getAttribute('data-action'), {
+              csrfmiddlewaretoken: node.getAttribute('data-csrf')
+            }, false);
           }
         });
       },

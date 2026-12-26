@@ -30,16 +30,17 @@
     {% else %}
       <a-alert type="warning" show-icon message="{% blocktrans %}Are you sure you want to delete the selected {{ objects_name }}? All of the following objects and their related items will be deleted:{% endblocktrans %}"></a-alert>
       {% include "vueAdmin/includes/deleted_objects.html" with objects=deletable_objects summary=1 heading="" %}
-      <form method="post">
-        {% csrf_token %}
-        {% for obj in queryset %}
-          <input type="hidden" name="{{ action_checkbox_name }}" value="{{ obj.pk }}">
-        {% endfor %}
-        <input type="hidden" name="action" value="delete_selected">
-        <input type="hidden" name="post" value="yes">
-        <a-button type="primary" danger html-type="submit">{% trans "Yes, I’m sure" %}</a-button>
+      <vue-admin-form form-id="delete-selected-form" csrf-token="{{ csrf_token }}" hidden-id="delete-selected-hidden">
+        <script type="application/json" id="delete-selected-hidden">[
+          {% for obj in queryset %}
+            {"name": "{{ action_checkbox_name }}", "value": "{{ obj.pk|escapejs }}"},
+          {% endfor %}
+          {"name": "action", "value": "delete_selected"},
+          {"name": "post", "value": "yes"}
+        ]</script>
+        <a-button type="primary" danger data-vue-submit="1">{% trans "Yes, I’m sure" %}</a-button>
         <a-button href="{{ request.path }}">{% trans "No, take me back" %}</a-button>
-      </form>
+      </vue-admin-form>
     {% endif %}
   </div>
 {% endblock %}

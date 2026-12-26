@@ -11,12 +11,9 @@
   }
 
   function fieldValue(selector) {
-    var node = document.querySelector(selector);
-    if (!node) return '';
-    if (node.value) return node.value;
-    var hidden = node.closest('.vue-admin-field');
-    var input = hidden ? hidden.querySelector('input[type="hidden"]') : null;
-    return input ? input.value : '';
+    var fieldId = String(selector || '').replace(/^#/, '');
+    if (window.VueAdminGetFieldValue) return window.VueAdminGetFieldValue(fieldId);
+    return '';
   }
 
   function bind() {
@@ -36,18 +33,15 @@
         if (target.dataset.manual === '1') return;
         var parts = field.dependency_ids.map(fieldValue);
         var next = slugify(parts.join(' '), field.allowUnicode).slice(0, field.maxLength || 50);
-        var hidden = target.closest('.vue-admin-field');
-        var input = hidden ? hidden.querySelector('input') : target;
-        if (input) {
-          input.value = next;
-          input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (window.VueAdminSetFieldValue) {
+          window.VueAdminSetFieldValue(field.id.replace(/^#/, ''), next);
         }
       };
       field.dependency_ids.forEach(function (selector) {
         document.addEventListener('input', function (event) {
           var source = document.querySelector(selector);
           if (!source) return;
-          if (event.target === source || (source.closest('.vue-admin-field') && source.closest('.vue-admin-field').contains(event.target))) {
+          if (event.target === source || (source.contains && source.contains(event.target))) {
             update();
           }
         });

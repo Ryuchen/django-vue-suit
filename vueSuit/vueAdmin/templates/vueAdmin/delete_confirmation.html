@@ -31,15 +31,16 @@
     {% else %}
       <a-alert type="warning" show-icon message="{% blocktrans %}Are you sure you want to delete the {{ object_name }} “{{ escaped_object }}”? All of the following related items will be deleted:{% endblocktrans %}"></a-alert>
       {% include "vueAdmin/includes/deleted_objects.html" with objects=deleted_objects summary=1 heading="" %}
-      <form method="post">
-        {% csrf_token %}
-        <input type="hidden" name="post" value="yes">
-        {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
-        {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
-        <a-button type="primary" danger html-type="submit">{% trans "Yes, I’m sure" %}</a-button>
+      <vue-admin-form form-id="delete-confirmation-form" csrf-token="{{ csrf_token }}" hidden-id="delete-hidden">
+        <script type="application/json" id="delete-hidden">[
+          {"name": "post", "value": "yes"}
+          {% if is_popup %},{"name": "{{ is_popup_var }}", "value": "1"}{% endif %}
+          {% if to_field %},{"name": "{{ to_field_var }}", "value": "{{ to_field }}"}{% endif %}
+        ]</script>
+        <a-button type="primary" danger data-vue-submit="1">{% trans "Yes, I’m sure" %}</a-button>
         {% url opts|admin_urlname:'change' object.pk|admin_urlquote as change_url %}
         <a-button href="{% add_preserved_filters change_url %}">{% trans "No, take me back" %}</a-button>
-      </form>
+      </vue-admin-form>
     {% endif %}
   </div>
 {% endblock %}

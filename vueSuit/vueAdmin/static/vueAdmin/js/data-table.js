@@ -1,17 +1,15 @@
 (function () {
-  var cellCache = {};
-
   var payloadCache = {};
 
   function readPayload(id) {
     if (payloadCache[id]) return payloadCache[id];
     var node = document.getElementById(id);
-    if (!node) return { columns: [], rows: [], emptyRow: null };
+    if (!node) return { columns: [], rows: [], emptyRow: null, hiddenFields: [], management: [] };
     try {
       payloadCache[id] = JSON.parse(node.textContent);
       return payloadCache[id];
     } catch (err) {
-      return { columns: [], rows: [], emptyRow: null };
+      return { columns: [], rows: [], emptyRow: null, hiddenFields: [], management: [] };
     }
   }
 
@@ -19,71 +17,43 @@
     readPayload(node.id);
   });
 
-  function cacheKey(tableId, rowKey, columnKey) {
-    return tableId + '::' + rowKey + '::' + columnKey;
-  }
-
-  function needsMount(node) {
-    return /<(vue-admin-|a-)/.test(node.innerHTML || '');
-  }
-
-  function mountCell(node) {
-    if (!node || node.getAttribute('data-vue-mounted') === '1') return;
-    if (needsMount(node) && window.mountVueAdmin) {
-      window.mountVueAdmin(node);
+  function replacePrefix(value, index) {
+    if (typeof value === 'string') {
+      return value.replace(/__prefix__/g, String(index)).replace(/-empty/g, '-' + index);
     }
-    node.setAttribute('data-vue-mounted', '1');
-  }
-
-  function hydrateTable(root, tableId, rows) {
-    if (!root) return;
-    var byKey = {};
-    (rows || []).forEach(function (row) {
-      byKey[String(row.key)] = row;
-    });
-    root.querySelectorAll('.vue-admin-table-cell').forEach(function (placeholder) {
-      var rowKey = placeholder.getAttribute('data-row-key');
-      var columnKey = placeholder.getAttribute('data-column-key');
-      var key = cacheKey(tableId, rowKey, columnKey);
-      var cached = cellCache[key];
-      if (cached) {
-        if (cached.parentNode !== placeholder) {
-          placeholder.appendChild(cached);
-        }
-        return;
-      }
-      var record = byKey[String(rowKey)] || {};
-      var html = record[columnKey];
-      var holder = document.createElement('div');
-      holder.className = 'vue-admin-table-cell-body';
-      holder.innerHTML = html == null ? '' : String(html);
-      placeholder.appendChild(holder);
-      mountCell(holder);
-      cellCache[key] = holder;
-    });
+    if (Array.isArray(value)) {
+      return value.map(function (item) { return replacePrefix(item, index); });
+    }
+    if (value && typeof value === 'object') {
+      var next = {};
+      Object.keys(value).forEach(function (key) {
+        next[key] = replacePrefix(value[key], index);
+      });
+      return next;
+    }
+    return value;
   }
 
   function cloneRow(row, index) {
-    var next = {};
-    Object.keys(row || {}).forEach(function (key) {
-      var value = row[key];
-      next[key] = typeof value === 'string'
-        ? value.replace(/__prefix__/g, String(index)).replace(/-empty/g, '-' + index)
-        : value;
-    });
-    next.key = String(row.key || '').replace(/__prefix__/g, String(index)).replace(/-empty/g, '-' + index);
+    var next = replacePrefix(row, index);
     if (!next.key) next.key = String(index);
     return next;
   }
 
-  window.VueAdminTables = window.VueAdminTables || {};
+  function hostForm(vm) {
+    return window.VueAdminFindForm ? window.VueAdminFindForm(vm.$el) : null;
+  }
 
-  window.VueAdminHydrateTables = function () {
-    Object.keys(window.VueAdminTables).forEach(function (id) {
-      var table = window.VueAdminTables[id];
-      if (table && table.hydrate) table.hydrate();
-    });
-  };
+  window.VueAdmin.component('vue-admin-table-cell', {
+    template: '#vue-admin-table-cell',
+    props: {
+      cell: { default: null },
+      errors: { default: null },
+      cellClass: { type: String, default: '' }
+    }
+  });
+
+  window.VueAdminTables = window.VueAdminTables || {};
 
   window.VueAdmin.component('vue-admin-table', {
     template: '#vue-admin-table',
@@ -101,6 +71,7 @@
         columns: payload.columns || [],
         rows: payload.rows || [],
         emptyRow: payload.emptyRow || null,
+        management: payload.management || [],
         selectedKeys: [],
         selectAcross: false
       };
@@ -134,21 +105,17 @@
       recordKey: function (record) {
         return record.key;
       },
-      hydrate: function () {
-        var root = this.$el;
-        hydrateTable(root, this.tableId || this.payloadId, this.rows);
-      },
       addRow: function () {
         if (!this.emptyRow) return;
+        var form = hostForm(this);
         var prefix = this.inlinePrefix;
-        var total = prefix ? document.getElementById('id_' + prefix + '-TOTAL_FORMS') : null;
-        var index = total ? (parseInt(total.value, 10) || 0) : this.rows.length;
+        var totalName = prefix ? prefix + '-TOTAL_FORMS' : '';
+        var index = this.rows.length;
+        if (form && totalName) {
+          index = parseInt(form.hiddenValue(totalName), 10) || 0;
+        }
         this.rows = this.rows.concat([cloneRow(this.emptyRow, index)]);
-        if (total) total.value = String(index + 1);
-        var self = this;
-        this.$nextTick(function () {
-          self.hydrate();
-        });
+        if (form && totalName) form.setHidden(totalName, String(index + 1));
       },
       selectAllVisible: function () {
         this.selectedKeys = this.rows.map(function (row) { return String(row.key); });
@@ -164,24 +131,83 @@
         this.syncSelectAcross();
       },
       syncSelectAcross: function () {
-        var input = document.querySelector('#changelist-form input[name="select_across"]');
-        if (input) input.value = this.selectAcross ? '1' : '0';
+        var value = this.selectAcross ? '1' : '0';
+        var form = hostForm(this);
+        if (form) form.setHidden('select_across', value);
+        if (window.VueAdminSetFieldValue) {
+          window.VueAdminSetFieldValue('id_select_across', value);
+        }
+      },
+      registerSelection: function () {
+        var self = this;
+        var form = hostForm(this);
+        if (!form || !this.isSelectable) return;
+        this._selectionEntry = {
+          name: '_selected_action',
+          getValue: function () { return self.selectedKeys.slice(); },
+          setValue: function () {}
+        };
+        form.register(this._selectionEntry);
       }
     },
     mounted: function () {
       var id = this.tableId || this.payloadId;
       window.VueAdminTables[id] = this;
       if (this.inlinePrefix) window.VueAdminTables[this.inlinePrefix] = this;
+      var form = hostForm(this);
       var self = this;
-      this.$nextTick(function () {
-        self.hydrate();
+      (this.management || []).forEach(function (field) {
+        if (form) form.setHidden(field.name, field.value);
       });
+      this.registerSelection();
+      this._form = form;
     },
-    updated: function () {
+    beforeUnmount: function () {
+      if (this._form && this._selectionEntry) this._form.unregister(this._selectionEntry);
+    }
+  });
+
+  window.VueAdmin.component('vue-admin-stacked-inline', {
+    template: '#vue-admin-stacked-inline',
+    props: {
+      payloadId: { type: String, required: true },
+      buttonType: { type: String, default: 'default' },
+      buttonSize: { type: String, default: 'middle' }
+    },
+    data: function () {
+      var payload = readPayload(this.payloadId);
+      return {
+        prefix: payload.prefix || '',
+        title: payload.title || '',
+        verboseName: payload.verboseName || '',
+        canAdd: !!payload.canAdd,
+        rows: payload.rows || [],
+        emptyRow: payload.emptyRow || null,
+        management: payload.management || [],
+        nonFormErrors: payload.nonFormErrors || [],
+        formsetData: payload.formsetData || ''
+      };
+    },
+    methods: {
+      addRow: function () {
+        if (!this.emptyRow) return;
+        var form = window.VueAdminFindForm ? window.VueAdminFindForm(this.$el) : null;
+        var totalName = this.prefix + '-TOTAL_FORMS';
+        var index = form ? (parseInt(form.hiddenValue(totalName), 10) || 0) : this.rows.length;
+        var next = cloneRow(this.emptyRow, index);
+        next.number = index + 1;
+        this.rows = this.rows.concat([next]);
+        if (form) form.setHidden(totalName, String(index + 1));
+      }
+    },
+    mounted: function () {
+      var form = window.VueAdminFindForm ? window.VueAdminFindForm(this.$el) : null;
       var self = this;
-      this.$nextTick(function () {
-        self.hydrate();
+      (this.management || []).forEach(function (field) {
+        if (form) form.setHidden(field.name, field.value);
       });
+      window.VueAdminStacked = window.VueAdminStacked || {};
+      window.VueAdminStacked[this.prefix] = this;
     }
   });
 })();

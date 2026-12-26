@@ -62,7 +62,6 @@
       }
     }
   });
-  // Vue 3's HTML parser cannot treat <% %> as interpolation because < starts a tag.
   app.config.compilerOptions.delimiters = ['[[', ']]'];
   app.config.globalProperties.$http = axios;
   app.use(store);
@@ -83,36 +82,5 @@
   if (window.VueAdminFormWidgets) {
     window.VueAdminFormWidgets(app);
   }
-  window.VueAdminInlineSnapshots = {};
-  document.querySelectorAll('.js-inline-admin-formset[data-inline-type="stacked"] .empty-form').forEach(function (node) {
-    var group = node.closest('.js-inline-admin-formset');
-    if (group) window.VueAdminInlineSnapshots[group.id] = node.outerHTML;
-  });
-  function registerAdmin(target) {
-    target.component('a-icon', {
-      props: ['type'],
-      computed: {
-        paths: function () {
-          var icons = window.VueAdminIcons || {};
-          return icons[this.type] || [];
-        }
-      },
-      template: '<span class="vue-admin-icon anticon" :data-icon="type" aria-hidden="true"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor" focusable="false"><path v-for="(d, index) in paths" :key="index" :d="d"></path></svg></span>'
-    });
-    Object.keys(window.VueAdmin.components).forEach(function (name) {
-      target.component(name, window.VueAdmin.components[name]);
-    });
-    if (window.VueAdminFormWidgets) {
-      window.VueAdminFormWidgets(target);
-    }
-    target.use(antd);
-  }
-  window.mountVueAdmin = function (el) {
-    var nested = Vue.createApp({});
-    nested.config.compilerOptions.delimiters = ['[[', ']]'];
-    registerAdmin(nested);
-    nested.mount(el);
-  };
   app.mount('#app');
 })();
-

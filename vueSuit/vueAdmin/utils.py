@@ -380,14 +380,12 @@ def help_text_for_field(name, model):
 
 
 def display_for_field(value, field, empty_value_display):
-    from .templatetags.vueAdmin_list import _boolean_icon
-
     if getattr(field, 'flatchoices', None):
         return dict(field.flatchoices).get(value, empty_value_display)
     # BooleanField needs special-case null-handling, so it comes before the
     # general null test.
     elif isinstance(field, models.BooleanField):
-        return _boolean_icon(value)
+        return value
     elif value is None:
         return empty_value_display
     elif isinstance(field, models.DateTimeField):
@@ -405,10 +403,8 @@ def display_for_field(value, field, empty_value_display):
 
 
 def display_for_value(value, empty_value_display, boolean=False):
-    from .templatetags.vueAdmin_list import _boolean_icon
-
     if boolean:
-        return _boolean_icon(value)
+        return value
     elif value is None:
         return empty_value_display
     elif isinstance(value, bool):

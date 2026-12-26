@@ -1,14 +1,5 @@
 <script type="text/x-template" id="vue-admin-table">
   <div :class="wrapperClass" :style="wrapperStyle" :data-table-id="tableId || payloadId">
-    <div v-if="selectable" class="vue-admin-selection-fields">
-      <input
-        v-for="key in selectedKeys"
-        :key="key"
-        type="hidden"
-        name="_selected_action"
-        :value="key"
-      >
-    </div>
     <a-table
       :columns="columns"
       :data-source="rows"
@@ -37,18 +28,11 @@
         <span v-else>[[ column.title ]]</span>
       </template>
       <template #bodyCell="{ column, record }">
-        <div
-          v-if="record.__errors__ && (column.key || column.dataIndex) === (columns[0].key || columns[0].dataIndex)"
-          class="vue-admin-table-cell vue-admin-row-errors"
-          :data-row-key="record.key"
-          data-column-key="__errors__"
-        ></div>
-        <div
-          class="vue-admin-table-cell"
-          :class="column.className"
-          :data-row-key="record.key"
-          :data-column-key="column.key || column.dataIndex"
-        ></div>
+        <vue-admin-table-cell
+          :cell="record[column.key || column.dataIndex]"
+          :errors="(column.key || column.dataIndex) === (columns[0].key || columns[0].dataIndex) ? record.__errors__ : null"
+          :cell-class="column.className"
+        ></vue-admin-table-cell>
       </template>
     </a-table>
   </div>

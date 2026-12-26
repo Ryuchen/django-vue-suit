@@ -1,4 +1,6 @@
 (function () {
+  var registry = {};
+
   function readJson(id, fallback) {
     var node = document.getElementById(id);
     if (!node) return fallback;
@@ -29,6 +31,10 @@
     }
   }
 
+  function asBool(value) {
+    return value === true || value === 'true' || value === '';
+  }
+
   var styleProps = {
     size: String,
     buttonType: String,
@@ -48,8 +54,73 @@
     };
   }
 
+  function hostForm(vm) {
+    var node = vm.$el;
+    if (node && node.nodeType !== 1) node = node.parentElement;
+    return window.VueAdminFindForm ? window.VueAdminFindForm(node) : null;
+  }
+
+  function bindField(vm, getter) {
+    var entry = {
+      name: vm.name,
+      id: vm.inputId || '',
+      getValue: getter,
+      setValue: function (value, label) {
+        if (typeof vm.applyValue === 'function') vm.applyValue(value, label);
+      }
+    };
+    vm._vueAdminEntry = entry;
+    var form = hostForm(vm);
+    vm._vueAdminForm = form;
+    if (form) form.register(entry);
+    if (entry.id) registry[entry.id] = entry;
+    if (vm.name) registry[vm.name] = entry;
+  }
+
+  function unbindField(vm) {
+    var entry = vm._vueAdminEntry;
+    if (!entry) return;
+    if (vm._vueAdminForm) vm._vueAdminForm.unregister(entry);
+    if (entry.id && registry[entry.id] === entry) delete registry[entry.id];
+    if (entry.name && registry[entry.name] === entry) delete registry[entry.name];
+  }
+
+  var fieldMixin = {
+    mounted: function () {
+      var self = this;
+      bindField(this, function () { return self.submitValue(); });
+    },
+    beforeUnmount: function () {
+      unbindField(this);
+    }
+  };
+
+  window.VueAdminFieldRegistry = registry;
+
   window.VueAdminFormWidgets = function (app) {
+    app.component('vue-admin-hidden', {
+      mixins: [fieldMixin],
+      props: {
+        name: String,
+        value: { default: '' },
+        inputId: String
+      },
+      data: function () {
+        return { current: this.value };
+      },
+      methods: {
+        submitValue: function () {
+          return this.current;
+        },
+        applyValue: function (value) {
+          this.current = value;
+        }
+      },
+      template: '<span class="vue-admin-hidden" :id="inputId || undefined" hidden></span>'
+    });
+
     app.component('vue-admin-input', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         value: { default: '' },
@@ -61,14 +132,22 @@
         return { current: this.value == null ? '' : String(this.value) };
       },
       computed: styleComputed(),
+      methods: {
+        submitValue: function () {
+          return this.current;
+        },
+        applyValue: function (value) {
+          this.current = value == null ? '' : String(value);
+        }
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input type="hidden" :name="name" :value="current">' +
           '<a-input v-model:value="current" :id="inputId" :type="inputType" :autocomplete="autocomplete" :size="size || undefined" :style="resolvedStyle" :allow-clear="clearable"></a-input>' +
         '</span>'
     });
 
     app.component('vue-admin-textarea', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         value: { default: '' },
@@ -78,14 +157,22 @@
         return { current: this.value == null ? '' : String(this.value) };
       },
       computed: styleComputed(),
+      methods: {
+        submitValue: function () {
+          return this.current;
+        },
+        applyValue: function (value) {
+          this.current = value == null ? '' : String(value);
+        }
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input type="hidden" :name="name" :value="current">' +
           '<a-textarea v-model:value="current" :id="inputId" :style="resolvedStyle"></a-textarea>' +
         '</span>'
     });
 
     app.component('vue-admin-number', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         value: { default: '' },
@@ -95,19 +182,23 @@
         var parsed = this.value === '' || this.value == null ? null : Number(this.value);
         return { current: parsed };
       },
-      computed: Object.assign({
-        posted: function () {
+      computed: styleComputed(),
+      methods: {
+        submitValue: function () {
           return this.current == null || this.current === '' ? '' : String(this.current);
+        },
+        applyValue: function (value) {
+          this.current = value === '' || value == null ? null : Number(value);
         }
-      }, styleComputed()),
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input type="hidden" :name="name" :value="posted">' +
           '<a-input-number v-model:value="current" :id="inputId" :size="size || undefined" :style="resolvedStyle"></a-input-number>' +
         '</span>'
     });
 
     app.component('vue-admin-checkbox', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         inputId: String,
@@ -115,21 +206,26 @@
         checked: { default: false }
       }, styleProps),
       data: function () {
-        return { current: this.checked === true || this.checked === 'true' || this.checked === '' };
+        return { current: asBool(this.checked) };
       },
-      computed: Object.assign({
-        posted: function () {
+      computed: styleComputed(),
+      methods: {
+        submitValue: function () {
+          if (!this.current) return undefined;
           return this.value == null || this.value === '' ? 'on' : String(this.value);
+        },
+        applyValue: function (value) {
+          this.current = !!value && value !== 'false' && value !== '0';
         }
-      }, styleComputed()),
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input v-if="current" type="hidden" :name="name" :value="posted">' +
           '<a-checkbox v-model:checked="current" :id="inputId"></a-checkbox>' +
         '</span>'
     });
 
     app.component('vue-admin-date', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         value: { default: '' },
@@ -142,18 +238,27 @@
         return { current: parsed && parsed.isValid() ? parsed : null };
       },
       computed: Object.assign({
-        posted: function () {
-          return this.current ? this.current.format(this.format) : '';
+        timed: function () {
+          return this.showTime === true || this.showTime === 'true';
         }
       }, styleComputed()),
+      methods: {
+        submitValue: function () {
+          return this.current ? this.current.format(this.format) : '';
+        },
+        applyValue: function (value) {
+          var parsed = value ? dayjs(value) : null;
+          this.current = parsed && parsed.isValid() ? parsed : null;
+        }
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input type="hidden" :name="name" :value="posted">' +
-          '<a-date-picker v-model:value="current" :id="inputId" :format="format" :show-time="showTime" :size="size || undefined" :style="resolvedStyle" :allow-clear="clearable"></a-date-picker>' +
+          '<a-date-picker v-model:value="current" :id="inputId" :format="format" :show-time="timed" :size="size || undefined" :style="resolvedStyle" :allow-clear="clearable"></a-date-picker>' +
         '</span>'
     });
 
     app.component('vue-admin-time', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         value: { default: '' },
@@ -163,114 +268,155 @@
         var parsed = this.value ? dayjs(this.value, 'HH:mm:ss') : null;
         return { current: parsed && parsed.isValid() ? parsed : null };
       },
-      computed: Object.assign({
-        posted: function () {
+      computed: styleComputed(),
+      methods: {
+        submitValue: function () {
           return this.current ? this.current.format('HH:mm:ss') : '';
+        },
+        applyValue: function (value) {
+          var parsed = value ? dayjs(value, 'HH:mm:ss') : null;
+          this.current = parsed && parsed.isValid() ? parsed : null;
         }
-      }, styleComputed()),
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input type="hidden" :name="name" :value="posted">' +
           '<a-time-picker v-model:value="current" :id="inputId" format="HH:mm:ss" :size="size || undefined" :style="resolvedStyle" :allow-clear="clearable"></a-time-picker>' +
         '</span>'
     });
 
     app.component('vue-admin-select', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         inputId: String,
         optionsId: String,
         selectedId: String,
-        optionsJson: String,
-        selectedJson: String,
+        optionsJson: [String, Array],
+        selectedJson: [String, Array],
+        options: { default: null },
+        selected: { default: null },
         multiple: { default: false }
       }, styleProps),
       data: function () {
-        var current = this.selectedJson ? parseJson(this.selectedJson, this.multiple ? [] : '') : readJson(this.selectedId, this.multiple ? [] : '');
-        if (this.multiple && !Array.isArray(current)) current = current ? [current] : [];
-        return {
-          options: this.optionsJson ? parseJson(this.optionsJson, []) : readJson(this.optionsId, []),
-          current: current
-        };
+        var multiple = this.multiple === true || this.multiple === 'true';
+        var current = this.selected != null ? this.selected : (this.selectedJson ? parseJson(this.selectedJson, multiple ? [] : '') : readJson(this.selectedId, multiple ? [] : ''));
+        if (multiple && !Array.isArray(current)) current = current ? [current] : [];
+        var options = this.options != null ? this.options : (this.optionsJson ? parseJson(this.optionsJson, []) : readJson(this.optionsId, []));
+        if (typeof options === 'string') options = parseJson(options, []);
+        return { optionList: options || [], current: current };
       },
       mounted: function () {
         var self = this;
         window.VueAdminSelectRegistry = window.VueAdminSelectRegistry || {};
         if (this.inputId) {
           window.VueAdminSelectRegistry[this.inputId] = function (value, label) {
-            var text = label || String(value);
-            if (!self.options.some(function (option) { return String(option.value) === String(value); })) {
-              self.options = self.options.concat([{ value: String(value), label: text }]);
-            }
-            if (self.multiple) {
-              var next = Array.isArray(self.current) ? self.current.slice() : [];
-              if (next.indexOf(String(value)) === -1) next.push(String(value));
-              self.current = next;
-            } else {
-              self.current = String(value);
-            }
+            self.applyValue(value, label);
           };
         }
       },
       computed: Object.assign({
-        posted: function () {
-          if (this.multiple) return '';
-          return this.current == null ? '' : String(this.current);
+        isMultiple: function () {
+          return this.multiple === true || this.multiple === 'true';
         }
       }, styleComputed()),
+      methods: {
+        submitValue: function () {
+          if (this.isMultiple) return Array.isArray(this.current) ? this.current : [];
+          return this.current == null ? '' : String(this.current);
+        },
+        applyValue: function (value, label) {
+          var text = label || String(value);
+          if (value !== '' && value != null && !this.optionList.some(function (option) { return String(option.value) === String(value); })) {
+            this.optionList = this.optionList.concat([{ value: String(value), label: text }]);
+          }
+          if (this.isMultiple) {
+            var next = Array.isArray(this.current) ? this.current.slice() : [];
+            if (value !== '' && value != null && next.indexOf(String(value)) === -1) next.push(String(value));
+            if (value === '' || value == null) next = [];
+            this.current = next;
+          } else {
+            this.current = value == null ? '' : String(value);
+          }
+        }
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input v-if="!multiple" type="hidden" :name="name" :value="posted">' +
-          '<template v-if="multiple"><input v-for="item in current" :key="item" type="hidden" :name="name" :value="item"></template>' +
-          '<a-select v-model:value="current" :id="inputId" :options="options" :mode="multiple ? \'multiple\' : undefined" :size="size || undefined" :style="resolvedStyle || { minWidth: \'180px\' }" :allow-clear="clearable"></a-select>' +
+          '<a-select v-model:value="current" :id="inputId" :options="optionList" :mode="isMultiple ? \'multiple\' : undefined" :size="size || undefined" :style="resolvedStyle || { minWidth: \'180px\' }" :allow-clear="clearable"></a-select>' +
         '</span>'
     });
 
     app.component('vue-admin-radio', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         inputId: String,
         optionsId: String,
-        selectedId: String
+        selectedId: String,
+        optionsJson: [String, Array],
+        selectedJson: [String, Array],
+        options: { default: null },
+        selected: { default: null }
       }, styleProps),
       data: function () {
         return {
-          options: readJson(this.optionsId, []),
-          current: readJson(this.selectedId, '')
+          optionList: this.options != null ? this.options : (this.optionsJson ? parseJson(this.optionsJson, []) : readJson(this.optionsId, [])),
+          current: this.selected != null ? this.selected : (this.selectedJson ? parseJson(this.selectedJson, '') : readJson(this.selectedId, ''))
         };
       },
       computed: styleComputed(),
+      methods: {
+        submitValue: function () {
+          return this.current == null ? '' : String(this.current);
+        },
+        applyValue: function (value) {
+          this.current = value == null ? '' : String(value);
+        }
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input type="hidden" :name="name" :value="current">' +
           '<a-radio-group v-model:value="current" :id="inputId" :size="size || undefined">' +
-            '<a-radio v-for="option in options" :key="option.value" :value="option.value">[[ option.label ]]</a-radio>' +
+            '<a-radio v-for="option in optionList" :key="option.value" :value="option.value">[[ option.label ]]</a-radio>' +
           '</a-radio-group>' +
         '</span>'
     });
 
     app.component('vue-admin-checkbox-group', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         inputId: String,
         optionsId: String,
-        selectedId: String
+        selectedId: String,
+        optionsJson: [String, Array],
+        selectedJson: [String, Array],
+        options: { default: null },
+        selected: { default: null }
       }, styleProps),
       data: function () {
+        var current = this.selected != null ? this.selected : (this.selectedJson ? parseJson(this.selectedJson, []) : readJson(this.selectedId, []));
+        if (!Array.isArray(current)) current = current ? [current] : [];
         return {
-          options: readJson(this.optionsId, []),
-          current: readJson(this.selectedId, [])
+          optionList: this.options != null ? this.options : (this.optionsJson ? parseJson(this.optionsJson, []) : readJson(this.optionsId, [])),
+          current: current
         };
       },
       computed: styleComputed(),
+      methods: {
+        submitValue: function () {
+          return Array.isArray(this.current) ? this.current : [];
+        },
+        applyValue: function (value) {
+          this.current = Array.isArray(value) ? value : (value ? [String(value)] : []);
+        }
+      },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input v-for="item in current" :key="item" type="hidden" :name="name" :value="item">' +
-          '<a-checkbox-group v-model:value="current" :id="inputId" :options="options"></a-checkbox-group>' +
+          '<a-checkbox-group v-model:value="current" :id="inputId" :options="optionList"></a-checkbox-group>' +
         '</span>'
     });
 
     app.component('vue-admin-file', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         inputId: String,
@@ -281,7 +427,7 @@
         clearLabel: { default: 'Clear' }
       }, styleProps),
       data: function () {
-        return { fileName: '', clear: false };
+        return { fileName: '', clear: false, file: null };
       },
       computed: styleComputed(),
       methods: {
@@ -290,37 +436,53 @@
         },
         onChange: function (event) {
           var file = event.target.files && event.target.files[0];
+          this.file = file || null;
           this.fileName = file ? file.name : '';
-        }
+        },
+        submitValue: function () {
+          return this.file || undefined;
+        },
+        applyValue: function () {}
       },
       template:
         '<span class="vue-admin-field vue-admin-file" :class="componentClass">' +
           '<span v-if="currentUrl">[[ currentLabel ]]: <a :href="currentUrl">[[ currentLabel ]]</a></span>' +
-          '<input ref="file" class="vue-admin-file-input" type="file" :name="name" :id="inputId" @change="onChange">' +
+          '<input ref="file" class="vue-admin-file-input" type="file" :id="inputId" @change="onChange">' +
           '<a-button :size="size || undefined" :type="buttonType || \'default\'" @click="pick"><a-icon type="upload"></a-icon> 选择文件</a-button>' +
           '<span v-if="fileName">[[ fileName ]]</span>' +
           '<a-checkbox v-if="clearName" v-model:checked="clear" :id="clearId">[[ clearLabel ]]</a-checkbox>' +
-          '<input v-if="clearName && clear" type="hidden" :name="clearName" value="on">' +
+          '<vue-admin-hidden v-if="clearName && clear" :name="clearName" value="on" :input-id="clearId"></vue-admin-hidden>' +
         '</span>'
     });
 
     app.component('vue-admin-autocomplete', {
+      mixins: [fieldMixin],
       props: Object.assign({
         name: String,
         inputId: String,
         optionsId: String,
         selectedId: String,
+        optionsJson: [String, Array],
+        selectedJson: [String, Array],
+        options: { default: null },
+        selected: { default: null },
         ajaxUrl: String,
         multiple: { default: false }
       }, styleProps),
       data: function () {
+        var multiple = this.multiple === true || this.multiple === 'true';
+        var current = this.selected != null ? this.selected : (this.selectedJson ? parseJson(this.selectedJson, multiple ? [] : '') : readJson(this.selectedId, multiple ? [] : ''));
         return {
-          options: readJson(this.optionsId, []),
-          current: readJson(this.selectedId, this.multiple ? [] : ''),
+          optionList: this.options != null ? this.options : (this.optionsJson ? parseJson(this.optionsJson, []) : readJson(this.optionsId, [])),
+          current: current,
           fetching: false
         };
       },
-      computed: styleComputed(),
+      computed: Object.assign({
+        isMultiple: function () {
+          return this.multiple === true || this.multiple === 'true';
+        }
+      }, styleComputed()),
       methods: {
         search: function (term) {
           var self = this;
@@ -329,31 +491,58 @@
           fetch(this.ajaxUrl + '?term=' + encodeURIComponent(term || ''), { credentials: 'same-origin' })
             .then(function (response) { return response.json(); })
             .then(function (payload) {
-              var next = (payload.results || []).map(function (item) {
+              self.optionList = (payload.results || []).map(function (item) {
                 return { value: String(item.id), label: item.text };
               });
-              self.options = next;
             })
             .finally(function () { self.fetching = false; });
+        },
+        submitValue: function () {
+          if (this.isMultiple) return Array.isArray(this.current) ? this.current : [];
+          return this.current == null ? '' : String(this.current);
+        },
+        applyValue: function (value, label) {
+          if (label && value != null && value !== '') {
+            var exists = this.optionList.some(function (option) { return String(option.value) === String(value); });
+            if (!exists) this.optionList = this.optionList.concat([{ value: String(value), label: label }]);
+          }
+          this.current = this.isMultiple ? (Array.isArray(value) ? value : (value ? [String(value)] : [])) : (value == null ? '' : String(value));
         }
       },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<input v-if="!multiple" type="hidden" :name="name" :value="current == null ? \'\' : current">' +
-          '<template v-if="multiple"><input v-for="item in current" :key="item" type="hidden" :name="name" :value="item"></template>' +
-          '<a-select v-model:value="current" :id="inputId" show-search :filter-option="false" :allow-clear="clearable" :options="options" :mode="multiple ? \'multiple\' : undefined" :size="size || undefined" :style="resolvedStyle || { minWidth: \'220px\' }" @search="search" @focus="search(\'\')"></a-select>' +
+          '<a-select v-model:value="current" :id="inputId" show-search :filter-option="false" :allow-clear="clearable" :options="optionList" :mode="isMultiple ? \'multiple\' : undefined" :size="size || undefined" :style="resolvedStyle || { minWidth: \'220px\' }" @search="search" @focus="search(\'\')"></a-select>' +
         '</span>'
     });
 
+    app.component('vue-admin-field', {
+      props: {
+        field: { type: Object, required: true }
+      },
+      computed: {
+        styleProps: function () {
+          return (this.field && this.field.style) || {};
+        }
+      },
+      template: '#vue-admin-field'
+    });
+
     window.VueAdminSetFieldValue = function (fieldId, value, label) {
-      var hidden = document.getElementById(fieldId);
-      if (hidden && hidden.tagName === 'INPUT') {
-        hidden.value = value;
-        hidden.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+      var entry = registry[fieldId];
+      if (!entry && fieldId && fieldId.indexOf('id_') === 0) entry = registry[fieldId.slice(3)];
+      if (entry && entry.setValue) entry.setValue(value, label);
       if (window.VueAdminSelectRegistry && window.VueAdminSelectRegistry[fieldId]) {
         window.VueAdminSelectRegistry[fieldId](value, label);
       }
+    };
+
+    window.VueAdminGetFieldValue = function (fieldId) {
+      var entry = registry[fieldId];
+      if (!entry && fieldId && fieldId.indexOf('id_') === 0) entry = registry[fieldId.slice(3)];
+      if (!entry) return '';
+      var value = entry.getValue();
+      if (Array.isArray(value)) return value.join(',');
+      return value == null ? '' : String(value);
     };
   };
 })();

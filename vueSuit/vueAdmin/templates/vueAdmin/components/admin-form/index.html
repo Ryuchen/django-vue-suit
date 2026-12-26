@@ -1,0 +1,184 @@
+<script type="text/x-template" id="vue-admin-form">
+  <div
+    class="vue-admin-form-host"
+    :class="extraClass"
+    :data-vue-admin-form="formId || hiddenId"
+  >
+    <slot></slot>
+  </div>
+</script>
+
+<script type="text/x-template" id="vue-admin-search">
+  <div class="vue-admin-search">
+    <a-input
+      v-model:value="current"
+      :size="size || 'middle'"
+      :style="inputStyle || undefined"
+      :placeholder="placeholder"
+      @pressEnter="search"
+    ></a-input>
+    <a-config-provider :auto-insert-space-in-button="false">
+      <a-button type="primary" :size="buttonSize || 'middle'" @click="search">搜索</a-button>
+    </a-config-provider>
+  </div>
+</script>
+
+<script type="text/x-template" id="vue-admin-field">
+  <span class="vue-admin-described-field">
+    <template v-if="field.type === 'hidden'">
+      <vue-admin-hidden
+        v-for="(item, index) in (field.values || [field.value])"
+        :key="field.name + '-' + index"
+        :name="field.name"
+        :value="item"
+        :input-id="index === 0 ? field.id : ''"
+      ></vue-admin-hidden>
+    </template>
+    <vue-admin-input
+      v-else-if="field.type === 'input' || field.type === 'raw_id'"
+      :name="field.name"
+      :value="field.value"
+      :input-id="field.id"
+      :input-type="field.inputType || 'text'"
+      :autocomplete="field.autocomplete || ''"
+      :size="styleProps.size"
+      :button-type="styleProps.buttonType"
+      :allow-clear="styleProps.allowClear"
+      :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
+    ></vue-admin-input>
+    <vue-admin-textarea
+      v-else-if="field.type === 'textarea'"
+      :name="field.name"
+      :value="field.value"
+      :input-id="field.id"
+      :size="styleProps.size"
+      :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
+    ></vue-admin-textarea>
+    <vue-admin-number
+      v-else-if="field.type === 'number'"
+      :name="field.name"
+      :value="field.value"
+      :input-id="field.id"
+      :size="styleProps.size"
+      :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
+    ></vue-admin-number>
+    <vue-admin-checkbox
+      v-else-if="field.type === 'checkbox'"
+      :name="field.name"
+      :input-id="field.id"
+      :value="field.value"
+      :checked="field.checked"
+      :component-class="styleProps.componentClass"
+    ></vue-admin-checkbox>
+    <vue-admin-date
+      v-else-if="field.type === 'date'"
+      :name="field.name"
+      :value="field.value"
+      :input-id="field.id"
+      :format="field.format"
+      :show-time="field.showTime"
+      :size="styleProps.size"
+      :allow-clear="styleProps.allowClear"
+      :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
+    ></vue-admin-date>
+    <vue-admin-time
+      v-else-if="field.type === 'time'"
+      :name="field.name"
+      :value="field.value"
+      :input-id="field.id"
+      :size="styleProps.size"
+      :allow-clear="styleProps.allowClear"
+      :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
+    ></vue-admin-time>
+    <vue-admin-select
+      v-else-if="field.type === 'select'"
+      :name="field.name"
+      :input-id="field.id"
+      :options="field.options"
+      :selected="field.value"
+      :multiple="field.multiple"
+      :size="styleProps.size"
+      :allow-clear="styleProps.allowClear"
+      :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
+    ></vue-admin-select>
+    <vue-admin-radio
+      v-else-if="field.type === 'radio'"
+      :name="field.name"
+      :input-id="field.id"
+      :options="field.options"
+      :selected="field.value"
+      :size="styleProps.size"
+      :component-class="styleProps.componentClass"
+    ></vue-admin-radio>
+    <vue-admin-checkbox-group
+      v-else-if="field.type === 'checkbox_group'"
+      :name="field.name"
+      :input-id="field.id"
+      :options="field.options"
+      :selected="field.value"
+      :component-class="styleProps.componentClass"
+    ></vue-admin-checkbox-group>
+    <vue-admin-autocomplete
+      v-else-if="field.type === 'autocomplete'"
+      :name="field.name"
+      :input-id="field.id"
+      :options="field.options"
+      :selected="field.value"
+      :ajax-url="field.ajaxUrl"
+      :multiple="field.multiple"
+      :allow-clear="field.allowClear || styleProps.allowClear"
+      :size="styleProps.size"
+      :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
+    ></vue-admin-autocomplete>
+    <vue-admin-file
+      v-else-if="field.type === 'file'"
+      :name="field.name"
+      :input-id="field.id"
+      :current-url="field.currentUrl"
+      :current-label="field.currentLabel"
+      :clear-name="field.clearName"
+      :clear-id="field.clearId"
+      :clear-label="field.clearLabel"
+      :size="styleProps.size"
+      :button-type="styleProps.buttonType"
+      :component-class="styleProps.componentClass"
+    ></vue-admin-file>
+    <span v-else-if="field.type === 'multi'" class="vue-admin-split-datetime">
+      <vue-admin-field v-for="(child, index) in field.widgets" :key="child.name + '-' + index" :field="child"></vue-admin-field>
+    </span>
+    <a-button
+      v-if="field.type === 'raw_id' && field.lookupUrl"
+      class="related-lookup"
+      :id="'lookup_id_' + field.name"
+      :href="field.lookupUrl"
+      data-popup="yes"
+      :title="field.lookupTitle"
+    >
+      <a-icon type="search"></a-icon>
+    </a-button>
+    <a-button v-if="field.type === 'raw_id' && field.linkUrl" type="link" :href="field.linkUrl">[[ field.linkLabel ]]</a-button>
+    <a-typography-text v-else-if="field.type === 'raw_id' && field.linkLabel">[[ field.linkLabel ]]</a-typography-text>
+    <span v-if="field.related && field.related.length" class="related-widget-wrapper">
+      <a-button
+        v-for="link in field.related"
+        :key="link.id"
+        class="related-widget-wrapper-link"
+        :class="link.action + '-related'"
+        :id="link.id"
+        :href="link.href || undefined"
+        :data-href-template="link.hrefTemplate || undefined"
+        :data-popup="link.popup ? 'yes' : undefined"
+        :title="link.title"
+      >
+        <a-icon :type="link.icon"></a-icon>
+      </a-button>
+    </span>
+  </span>
+</script>

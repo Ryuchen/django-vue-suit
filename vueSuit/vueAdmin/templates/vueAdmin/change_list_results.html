@@ -1,8 +1,10 @@
-{% load i18n static vueAdmin_sets %}
+{% load i18n static vueAdmin_sets vueAdmin_list %}
 
 {% if result_hidden_fields %}
   <div class="hiddenfields">
-    {% for item in result_hidden_fields %}{{ item }}{% endfor %}
+    {% for item in result_hidden_fields %}
+      <vue-admin-field :field="{{ item|table_cell_json|escape }}"></vue-admin-field>
+    {% endfor %}
   </div>
 {% endif %}
 

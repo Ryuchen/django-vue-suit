@@ -40,6 +40,9 @@
 <body>
   {# template load section #}
   {% block x-template %}
+    {% include 'vueAdmin/components/admin-form/index.html' %}
+    {% include 'vueAdmin/components/table-cell/index.html' %}
+    {% include 'vueAdmin/components/stacked-inline/index.html' %}
     {% include 'vueAdmin/components/data-table/index.html' %}
   {% endblock %}
   {# template load section #}
@@ -71,6 +74,7 @@
   {% endblock %}
   {# application javascript section #}
 
+  <script src="{% static 'vueAdmin/js/form-submit.js' %}"></script>
   <script src="{% static 'vueAdmin/js/data-table.js' %}"></script>
   <script src="{% static 'vueAdmin/js/index.js' %}"></script>
 </body>

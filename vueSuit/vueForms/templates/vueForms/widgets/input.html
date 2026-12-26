@@ -1,5 +1,9 @@
 {% if widget.type == "hidden" %}
-<input type="hidden" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}"{% endif %}{% include "vueForms/widgets/attrs.html" %}>
+<vue-admin-hidden
+  name="{{ widget.name }}"
+  value="{% if widget.value != None %}{{ widget.value|stringformat:'s' }}{% endif %}"
+  input-id="{{ widget.attrs.id }}"
+></vue-admin-hidden>
 {% else %}
 <vue-admin-input
   name="{{ widget.name }}"

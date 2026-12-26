@@ -1,0 +1,58 @@
+<script type="text/x-template" id="vue-admin-stacked-inline">
+  <div
+    class="js-inline-admin-formset inline-group vue-admin-inline"
+    :id="prefix + '-group'"
+    data-inline-type="stacked"
+    :data-inline-formset="formsetData"
+  >
+    <a-divider orientation="left">[[ title ]]</a-divider>
+    <div v-if="nonFormErrors && nonFormErrors.length" class="vue-admin-field-errors">
+      <div v-for="(message, index) in nonFormErrors" :key="index">[[ message ]]</div>
+    </div>
+    <div
+      v-for="row in rows"
+      :key="row.key"
+      class="inline-related vue-admin-panel"
+      :class="{ 'has_original': !!row.original }"
+      :id="row.key"
+    >
+      <a-typography-title :level="5">
+        [[ verboseName ]]:
+        <span v-if="row.original">[[ row.original ]]</span>
+        <span v-else>#[[ row.number ]]</span>
+        <a-button v-if="row.viewUrl" type="link" :href="row.viewUrl">View on site</a-button>
+        <span v-if="row.deleteField" class="delete">
+          <vue-admin-field :field="row.deleteField"></vue-admin-field>
+          <a-typography-text>Delete</a-typography-text>
+        </span>
+      </a-typography-title>
+      <div v-if="row.errors && row.errors.length" class="vue-admin-field-errors">
+        <div v-for="(message, index) in row.errors" :key="index">[[ message ]]</div>
+      </div>
+      <div class="vue-admin-form">
+        <div v-for="(fieldset, fieldsetIndex) in row.fieldsets" :key="fieldsetIndex">
+          <a-divider v-if="fieldset.name" orientation="left" dashed>[[ fieldset.name ]]</a-divider>
+          <div v-for="(line, lineIndex) in fieldset.lines" :key="lineIndex" class="vue-admin-form-line">
+            <a-form-item
+              v-for="item in line"
+              :key="item.name"
+              class="vue-admin-field-item"
+              :label="item.label"
+            >
+              <vue-admin-table-cell v-if="item.readonly" :cell="item.cell"></vue-admin-table-cell>
+              <vue-admin-field v-else :field="item.field"></vue-admin-field>
+              <div v-if="!item.readonly && item.errors && item.errors.length" class="vue-admin-field-errors">
+                <div v-for="(message, index) in item.errors" :key="index">[[ message ]]</div>
+              </div>
+              <a-typography-text v-if="item.helpText" type="secondary" class="help">[[ item.helpText ]]</a-typography-text>
+            </a-form-item>
+          </div>
+        </div>
+      </div>
+      <vue-admin-field v-for="(field, index) in row.hiddenFields" :key="'hidden-' + index" :field="field"></vue-admin-field>
+    </div>
+    <a-space v-if="canAdd" class="vue-admin-inline-actions">
+      <a-button class="vue-admin-inline-add" :type="buttonType" :size="buttonSize" :data-inline-prefix="prefix" @click="addRow">Add another</a-button>
+    </a-space>
+  </div>
+</script>

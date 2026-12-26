@@ -2,11 +2,8 @@
   var currentFieldId = null;
 
   function selectedValue(fieldId) {
-    var node = document.getElementById(fieldId);
-    if (!node) return '';
-    if (node.value) return node.value;
-    var hidden = document.querySelector('[name="' + fieldId.replace(/^id_/, '') + '"]');
-    return hidden ? hidden.value : '';
+    if (window.VueAdminGetFieldValue) return window.VueAdminGetFieldValue(fieldId);
+    return '';
   }
 
   function openPopup(url) {

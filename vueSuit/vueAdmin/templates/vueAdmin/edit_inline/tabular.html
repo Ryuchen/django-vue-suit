@@ -3,7 +3,6 @@
      id="{{ inline_admin_formset.formset.prefix }}-group"
      data-inline-type="tabular"
      data-inline-formset="{{ inline_admin_formset.inline_formset_data }}">
-  {% for hidden in inline_admin_formset.formset.management_form.hidden_fields %}{{ hidden }}{% endfor %}
   <a-divider orientation="left">
     {% if inline_admin_formset.formset.max_num == 1 %}
       {{ inline_admin_formset.opts.verbose_name|capfirst }}

@@ -32,9 +32,14 @@
         </template>
       </a-alert>
     {% endif %}
-    <form id="demo-login-from" class="login-form" method="post" action="{{ app_path }}">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ next }}">
+    <vue-admin-form
+      form-id="demo-login-from"
+      extra-class="login-form"
+      action="{{ app_path }}"
+      csrf-token="{{ csrf_token }}"
+      hidden-id="login-hidden"
+    >
+      <script type="application/json" id="login-hidden">[{"name": "next", "value": "{{ next|escapejs }}"}]</script>
       <a-form-item
         {% if form.username.errors %}
           has-feedback
@@ -56,10 +61,10 @@
         {{ form.password }}
       </a-form-item>
       <a-form-item>
-        <a-button type="primary" html-type="submit" class="login-form-button">
+        <a-button type="primary" data-vue-submit="1" class="login-form-button">
           {% trans 'Log in' %}
         </a-button>
       </a-form-item>
-    </form>
+    </vue-admin-form>
   </div>
 {% endblock %}

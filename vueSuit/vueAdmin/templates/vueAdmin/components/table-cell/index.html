@@ -1,0 +1,42 @@
+<script type="text/x-template" id="vue-admin-table-cell">
+  <div class="vue-admin-table-cell" :class="cellClass">
+    <div v-if="errors && errors.kind === 'errors'" class="vue-admin-row-errors">
+      <div v-for="(message, index) in errors.messages" :key="index">[[ message ]]</div>
+    </div>
+    <span v-if="!cell"></span>
+    <span v-else-if="cell.kind === 'text'">[[ cell.text ]]</span>
+    <span v-else-if="cell.kind === 'html'" v-html="cell.html"></span>
+    <a-tag v-else-if="cell.kind === 'boolean'" :color="cell.value === true ? 'success' : (cell.value === false ? 'error' : 'default')">
+      [[ cell.value === true ? '是' : (cell.value === false ? '否' : '未知') ]]
+    </a-tag>
+    <a
+      v-else-if="cell.kind === 'link'"
+      :href="cell.href"
+      :data-popup-opener="cell.popupOpener || undefined"
+    >
+      <vue-admin-table-cell v-if="cell.label && cell.label.kind" :cell="cell.label"></vue-admin-table-cell>
+      <span v-else>[[ cell.label ]]</span>
+    </a>
+    <span v-else-if="cell.kind === 'readonly'">
+      <a-tag v-if="cell.readonly && cell.readonly.type === 'boolean'" :color="cell.readonly.value === true ? 'success' : (cell.readonly.value === false ? 'error' : 'default')">
+        [[ cell.readonly.value === true ? '是' : (cell.readonly.value === false ? '否' : '未知') ]]
+      </a-tag>
+      <span v-else-if="cell.readonly && cell.readonly.type === 'html'" v-html="cell.readonly.html"></span>
+      <span v-else>[[ cell.readonly && cell.readonly.text ]]</span>
+    </span>
+    <span v-else-if="cell.kind === 'original'">
+      <span v-if="cell.text">[[ cell.text ]]</span>
+      <a-button v-for="(link, index) in cell.links" :key="index" type="link" :href="link.href">[[ link.label ]]</a-button>
+      <vue-admin-field v-for="(field, index) in cell.fields" :key="field.name + '-' + index" :field="field"></vue-admin-field>
+    </span>
+    <span v-else-if="cell.kind === 'field'">
+      <div v-if="cell.errors && cell.errors.length" class="vue-admin-field-errors">
+        <div v-for="(message, index) in cell.errors" :key="index">[[ message ]]</div>
+      </div>
+      <vue-admin-field :field="cell.field"></vue-admin-field>
+    </span>
+    <span v-else-if="cell.kind === 'errors'">
+      <div v-for="(message, index) in cell.messages" :key="index">[[ message ]]</div>
+    </span>
+  </div>
+</script>

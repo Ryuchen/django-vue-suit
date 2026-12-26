@@ -11,6 +11,7 @@ HTML Widget classes
 import re
 import copy
 import datetime
+import json
 import warnings
 
 from graphlib import CycleError, TopologicalSorter
@@ -799,6 +800,8 @@ class RadioSelect(ChoiceWidget):
                     selected = option_value
         context['widget']['options'] = options
         context['widget']['selected'] = selected
+        context['widget']['options_json'] = json.dumps(options)
+        context['widget']['selected_json'] = json.dumps(selected)
         return context
 
 
@@ -823,6 +826,8 @@ class CheckboxSelectMultiple(ChoiceWidget):
                     selected.append(option_value)
         context['widget']['options'] = options
         context['widget']['selected'] = selected
+        context['widget']['options_json'] = json.dumps(options)
+        context['widget']['selected_json'] = json.dumps(selected)
         return context
 
     def use_required_attribute(self, initial):

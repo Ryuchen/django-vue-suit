@@ -11,10 +11,9 @@
     <a-alert message="{% trans 'Log out' %}" type="info">
       <template #description>
         <a-typography-paragraph>{% trans 'Confirm that you want to log out.' %}</a-typography-paragraph>
-        <form method="post" action="{% url 'admin:logout' %}">
-          {% csrf_token %}
-          <a-button type="primary" html-type="submit">{% trans 'Log out' %}</a-button>
-        </form>
+        <vue-admin-form form-id="logout-confirm-form" action="{% url 'admin:logout' %}" csrf-token="{{ csrf_token }}">
+          <a-button type="primary" data-vue-submit="1">{% trans 'Log out' %}</a-button>
+        </vue-admin-form>
       </template>
     </a-alert>
   </div>

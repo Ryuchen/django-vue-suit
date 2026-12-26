@@ -90,12 +90,19 @@
         {% endif %}
       {% endblock %}
 
-      <form id="changelist-form" method="post" {% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data" {% endif %} novalidate>
-        {% csrf_token %}
-
-        {% if cl.formset %}
-          <div>{% for hidden in cl.formset.management_form.hidden_fields %}{{ hidden }}{% endfor %}</div>
-        {% endif %}
+      <vue-admin-form
+        form-id="changelist-form"
+        csrf-token="{{ csrf_token }}"
+        {% if cl.formset and cl.formset.is_multipart %}multipart="yes"{% endif %}
+        hidden-id="changelist-hidden"
+      >
+        <script type="application/json" id="changelist-hidden">[
+          {% if cl.formset %}
+            {% for field in cl.formset.management_form %}
+              {"name": "{{ field.html_name }}", "value": "{{ field.value|default_if_none:'' }}"}{% if not forloop.last %},{% endif %}
+            {% endfor %}
+          {% endif %}
+        ]</script>
 
         {% if action_form and cl.show_admin_actions %}
           {% admin_actions %}
@@ -112,9 +119,9 @@
         {% endblock %}
 
         {% if cl.formset %}
-          <a-button type="primary" html-type="submit" name="_save">{% trans "Save" %}</a-button>
+          <a-button type="primary" data-vue-submit="1" data-submit-name="_save">{% trans "Save" %}</a-button>
         {% endif %}
-      </form>
+      </vue-admin-form>
     </div>
   </div>
 

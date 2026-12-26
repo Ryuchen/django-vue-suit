@@ -1,11 +1,7 @@
-{% with oid=widget.attrs.id|add:"-options" sid=widget.attrs.id|add:"-selected" %}
-{{ widget.options|json_script:oid }}
-{{ widget.selected|json_script:sid }}
 <vue-admin-radio
   name="{{ widget.name }}"
   input-id="{{ widget.attrs.id }}"
-  options-id="{{ oid }}"
-  selected-id="{{ sid }}"
+  options-json="{{ widget.options_json|escape }}"
+  selected-json="{{ widget.selected_json|escape }}"
   {% include "vueForms/widgets/style_attrs.html" %}
 ></vue-admin-radio>
-{% endwith %}

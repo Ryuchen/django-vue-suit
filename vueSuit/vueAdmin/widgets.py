@@ -92,6 +92,8 @@ class AdminRadioSelect(forms.RadioSelect):
                     selected = option_value
         context['widget']['options'] = options
         context['widget']['selected'] = selected
+        context['widget']['options_json'] = json.dumps(options)
+        context['widget']['selected_json'] = json.dumps(selected)
         return context
 
 
@@ -460,6 +462,8 @@ class AutocompleteSelect(AutocompleteMixin, forms.Select):
         options, selected = self.vue_choice_context(name, value)
         context['widget']['options'] = options
         context['widget']['selected'] = selected[0] if selected else ''
+        context['widget']['options_json'] = json.dumps(options)
+        context['widget']['selected_json'] = json.dumps(context['widget']['selected'])
         context['widget']['ajax_url'] = self.get_url()
         context['widget']['allow_clear'] = not self.is_required
         context['widget']['vue_props'] = getattr(self, 'vue_props', {})
@@ -474,6 +478,8 @@ class AutocompleteSelectMultiple(AutocompleteMixin, forms.SelectMultiple):
         options, selected = self.vue_choice_context(name, value or [])
         context['widget']['options'] = options
         context['widget']['selected'] = selected
+        context['widget']['options_json'] = json.dumps(options)
+        context['widget']['selected_json'] = json.dumps(selected)
         context['widget']['ajax_url'] = self.get_url()
         context['widget']['allow_clear'] = True
         context['widget']['attrs']['multiple'] = True
