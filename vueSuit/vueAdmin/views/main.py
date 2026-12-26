@@ -55,6 +55,7 @@ class ChangeList:
         self.list_per_page = list_per_page
         self.list_max_show_all = list_max_show_all
         self.model_admin = model_admin
+        self.request = request
         self.preserved_filters = model_admin.get_preserved_filters(request)
         self.sortable_by = sortable_by
 

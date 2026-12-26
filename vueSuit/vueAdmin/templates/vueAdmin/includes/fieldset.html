@@ -1,6 +1,6 @@
 {% load i18n vueAdmin_sets %}
 
-<fieldset class="vue-admin-form"{% if vue_style.form.labelWidth %} style="--vue-admin-label-width: {{ vue_style.form.labelWidth }}px"{% endif %}>
+<div class="vue-admin-form"{% if vue_style.form.labelWidth %} style="--vue-admin-label-width: {{ vue_style.form.labelWidth }}px"{% endif %}>
   {% if fieldset.name %}
     <a-divider orientation="left" dashed>{{ fieldset.name }}</a-divider>
   {% endif %}
@@ -28,10 +28,10 @@
             <div class="vue-admin-field-errors">{{ field.field.errors }}</div>
           {% endif %}
           {% if field.field.help_text %}
-            <div class="help">{{ field.field.help_text|safe }}</div>
+            <a-typography-text type="secondary" class="help">{{ field.field.help_text|safe }}</a-typography-text>
           {% endif %}
         </a-form-item>
       {% endfor %}
     </div>
   {% endfor %}
-</fieldset>
+</div>

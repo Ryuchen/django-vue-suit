@@ -84,7 +84,7 @@
     window.VueAdminFormWidgets(app);
   }
   window.VueAdminInlineSnapshots = {};
-  document.querySelectorAll('.js-inline-admin-formset .empty-form').forEach(function (node) {
+  document.querySelectorAll('.js-inline-admin-formset[data-inline-type="stacked"] .empty-form').forEach(function (node) {
     var group = node.closest('.js-inline-admin-formset');
     if (group) window.VueAdminInlineSnapshots[group.id] = node.outerHTML;
   });

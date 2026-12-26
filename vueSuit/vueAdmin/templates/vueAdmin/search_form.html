@@ -5,23 +5,21 @@
     <form id="changelist-search" method="get">
       <div>
         <a-divider dashed>
-          <span>
+          <a-typography-text>
             {% blocktrans with counter=cl.result_count %}
               Result: {{ counter }}
             {% endblocktrans %}
-          </span>
+          </a-typography-text>
           <a-divider type="vertical"></a-divider>
-          <span>
-            <a href="">
-              {% if cl.show_full_result_count %}
-                {% blocktrans with full_result_count=cl.full_result_count %}
-                  Total: {{ full_result_count }}
-                {% endblocktrans %}
-              {% else %}
-                {% trans "Show all" %}
-              {% endif %}
-            </a>
-          </span>
+          <a-button type="link" href="">
+            {% if cl.show_full_result_count %}
+              {% blocktrans with full_result_count=cl.full_result_count %}
+                Total: {{ full_result_count }}
+              {% endblocktrans %}
+            {% else %}
+              {% trans "Show all" %}
+            {% endif %}
+          </a-button>
         </a-divider>
 
         <a-input-search size="{{ vue_style.input.size|default:'middle' }}"{% if vue_style.input.style %} style="{{ vue_style.input.style|vue_style_css }}"{% endif %} placeholder="{{ search_placeholder }}" name="{{ search_var }}" value="{{ search_value }}">

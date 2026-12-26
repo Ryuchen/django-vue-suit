@@ -3,10 +3,8 @@
 {% block object-tools-items %}
   {% if has_add_permission %}
     {% url cl.opts|admin_urlname:'add' as add_url %}
-    <a-button type="primary" size="{{ vue_style.button.size|default:'middle' }}">
-      <a href="{% add_preserved_filters add_url is_popup to_field %}">
-        {% blocktrans with cl.opts.verbose_name as name %}Add {{ name }}{% endblocktrans %}
-      </a>
+    <a-button type="primary" size="{{ vue_style.button.size|default:'middle' }}" href="{% add_preserved_filters add_url is_popup to_field %}">
+      {% blocktrans with cl.opts.verbose_name as name %}Add {{ name }}{% endblocktrans %}
     </a-button>
   {% endif %}
 {% endblock %}

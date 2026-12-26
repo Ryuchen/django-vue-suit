@@ -1,29 +1,55 @@
 <script type="text/x-template" id="vue-admin-table">
-  <div :class="wrapperClass" :style="wrapperStyle">
-    <div class="ant-table ant-table-middle">
-      <div class="ant-table-container">
-        <div class="ant-table-content">
-          <slot></slot>
-        </div>
-      </div>
+  <div :class="wrapperClass" :style="wrapperStyle" :data-table-id="tableId || payloadId">
+    <div v-if="selectable" class="vue-admin-selection-fields">
+      <input
+        v-for="key in selectedKeys"
+        :key="key"
+        type="hidden"
+        name="_selected_action"
+        :value="key"
+      >
     </div>
+    <a-table
+      :columns="columns"
+      :data-source="rows"
+      :pagination="false"
+      :row-key="recordKey"
+      :row-selection="selection"
+      size="middle"
+    >
+      <template #headerCell="{ column }">
+        <span v-if="column.sortable" class="vue-admin-sort-header">
+          <a :href="column.url_primary">[[ column.title ]]</a>
+          <a
+            v-if="column.sort_priority > 0"
+            :href="column.url_toggle"
+            class="toggle"
+            :class="column.ascending ? 'ascending' : 'descending'"
+          >[[ column.ascending ? '▲' : '▼' ]]</a>
+          <a
+            v-if="column.sort_priority > 0"
+            :href="column.url_remove"
+            class="sortremove"
+            title="Remove from sorting"
+          >×</a>
+          <span v-if="column.sort_priority > 1" class="sortpriority">[[ column.sort_priority ]]</span>
+        </span>
+        <span v-else>[[ column.title ]]</span>
+      </template>
+      <template #bodyCell="{ column, record }">
+        <div
+          v-if="record.__errors__ && (column.key || column.dataIndex) === (columns[0].key || columns[0].dataIndex)"
+          class="vue-admin-table-cell vue-admin-row-errors"
+          :data-row-key="record.key"
+          data-column-key="__errors__"
+        ></div>
+        <div
+          class="vue-admin-table-cell"
+          :class="column.className"
+          :data-row-key="record.key"
+          :data-column-key="column.key || column.dataIndex"
+        ></div>
+      </template>
+    </a-table>
   </div>
-</script>
-
-<script type="text/javascript">
-  VueAdmin.component('vue-admin-table', {
-    template: '#vue-admin-table',
-    props: {
-      extraClass: { type: String, default: '' },
-      extraStyle: { type: String, default: '' }
-    },
-    computed: {
-      wrapperClass: function () {
-        return this.extraClass ? ('vue-admin-table ant-table-wrapper ' + this.extraClass) : 'vue-admin-table ant-table-wrapper'
-      },
-      wrapperStyle: function () {
-        return this.extraStyle || null
-      }
-    }
-  })
 </script>

@@ -10,7 +10,7 @@
   <div id="passport-container">
     <a-alert message="{% trans 'Log out' %}" type="info">
       <template #description>
-        <p>{% trans 'Confirm that you want to log out.' %}</p>
+        <a-typography-paragraph>{% trans 'Confirm that you want to log out.' %}</a-typography-paragraph>
         <form method="post" action="{% url 'admin:logout' %}">
           {% csrf_token %}
           <a-button type="primary" html-type="submit">{% trans 'Log out' %}</a-button>

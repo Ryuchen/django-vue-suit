@@ -7,46 +7,20 @@
 {% endif %}
 
 {% if results %}
+  {% include "vueAdmin/includes/table_payload.html" with payload_id=table_payload_id payload_json=table_payload_json %}
   <vue-admin-table
+    payload-id="{{ table_payload_id }}"
+    table-id="result_list"
+    selectable="{% if selectable %}yes{% endif %}"
     extra-class="{% if vue_style.list.class %}{{ vue_style.list.class }}{% endif %}"
     extra-style="{% if vue_style.list.style %}{{ vue_style.list.style|vue_style_css }}{% endif %}"
-  >
-    <table id="result_list" class="vue-admin-list-table">
-      <thead class="ant-table-thead">
-        <tr>
-          {% for header in result_headers %}
-            <th scope="col" class="ant-table-cell{% if header.class_attrib %}{% endif %}" {{ header.class_attrib }}>
-               {% if header.sortable %}
-                 {% if header.sort_priority > 0 %}
-                   <div class="sortoptions">
-                     <a class="sortremove" href="{{ header.url_remove }}" title="{% trans "Remove from sorting" %}"></a>
-                     {% if num_sorted_fields > 1 %}<span class="sortpriority" title="{% blocktrans with priority_number=header.sort_priority %}Sorting priority: {{ priority_number }}{% endblocktrans %}">{{ header.sort_priority }}</span>{% endif %}
-                     <a href="{{ header.url_toggle }}" class="toggle {% if header.ascending %}ascending{% else %}descending{% endif %}" title="{% trans "Toggle sorting" %}"></a>
-                   </div>
-                 {% endif %}
-               {% endif %}
-               <div class="text">{% if header.sortable %}<a href="{{ header.url_primary }}">{{ header.text|capfirst }}</a>{% else %}<span>{{ header.text|capfirst }}</span>{% endif %}</div>
-               <div class="clear"></div>
-            </th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody class="ant-table-tbody">
-        {% for result in results %}
-          {% if result.form and result.form.non_field_errors %}
-            <tr class="ant-table-row ant-table-row-level-0"><td class="ant-table-cell" colspan="{{ result|length }}">{{ result.form.non_field_errors }}</td></tr>
-          {% endif %}
-          <tr class="ant-table-row ant-table-row-level-0">{% for item in result %}{{ item }}{% endfor %}</tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </vue-admin-table>
+  ></vue-admin-table>
 {% else %}
   <a-alert type="info" :show-icon="true">
     <template #message>{% trans 'No Result Found' %}</template>
     <template #description>
-      <p>{% trans 'Please check your search & filter conditions' %}</p>
-      <p><a href="">{% trans 'Reset' %}</a></p>
+      <a-typography-paragraph>{% trans 'Please check your search & filter conditions' %}</a-typography-paragraph>
+      <a-button type="link" href="">{% trans 'Reset' %}</a-button>
     </template>
   </a-alert>
 {% endif %}

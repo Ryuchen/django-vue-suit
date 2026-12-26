@@ -34,12 +34,12 @@ fieldset,
 #changelist-filter .ant-form-item,
 #changelist-filter .ant-select,
 #toolbar .ant-input-search,
-#changelist table,
+#changelist .ant-table,
 #changelist .ant-table-body,
 #changelist .vue-admin-table,
 #changelist vue-admin-table,
 #changelist .ant-pagination,
-.vue-admin-inline table,
+.vue-admin-inline .ant-table,
 .vue-admin-inline .ant-table-body,
 .vue-admin-inline .vue-admin-table,
 .vue-admin-inline vue-admin-table,
@@ -57,11 +57,7 @@ fieldset,
 }
 
 .ant-table-thead > tr > th,
-.ant-table-tbody > tr > td,
-.vue-admin-inline th,
-.vue-admin-inline td,
-table th,
-table td {
+.ant-table-tbody > tr > td {
   padding: 8px;
 }
 

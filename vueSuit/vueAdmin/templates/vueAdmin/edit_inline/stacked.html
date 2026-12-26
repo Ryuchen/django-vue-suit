@@ -16,14 +16,16 @@
   {% for inline_admin_form in inline_admin_formset %}
     <div class="inline-related vue-admin-panel{% if inline_admin_form.original or inline_admin_form.show_url %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} empty-form last-related{% endif %}"
          id="{{ inline_admin_formset.formset.prefix }}-{% if forloop.last and inline_admin_formset.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
-      <h3>
+      <a-typography-title :level="5">
         {{ inline_admin_formset.opts.verbose_name|capfirst }}:
         {% if inline_admin_form.original %}{{ inline_admin_form.original }}{% else %}#{{ forloop.counter }}{% endif %}
-        {% if inline_admin_form.show_url %}<a href="{{ inline_admin_form.absolute_url }}">{% trans "View on site" %}</a>{% endif %}
-        {% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and inline_admin_form.original %}
-          <span class="delete">{{ inline_admin_form.deletion_field.field }} {% trans "Delete" %}</span>
+        {% if inline_admin_form.show_url %}
+          <a-button type="link" href="{{ inline_admin_form.absolute_url }}">{% trans "View on site" %}</a-button>
         {% endif %}
-      </h3>
+        {% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and inline_admin_form.original %}
+          <span class="delete">{{ inline_admin_form.deletion_field.field }} <a-typography-text>{% trans "Delete" %}</a-typography-text></span>
+        {% endif %}
+      </a-typography-title>
       {% if inline_admin_form.form.non_field_errors %}{{ inline_admin_form.form.non_field_errors }}{% endif %}
       {% for fieldset in inline_admin_form %}
         {% include "vueAdmin/includes/fieldset.html" %}

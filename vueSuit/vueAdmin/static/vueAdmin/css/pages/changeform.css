@@ -48,17 +48,14 @@
   margin-top: 16px;
 }
 
-.vue-admin-inline table,
-.vue-admin-list-table {
+.vue-admin-table.ant-table-wrapper,
+.vue-admin-table .ant-table {
   width: 100%;
   margin-bottom: 12px;
-  border-collapse: separate;
-  border-spacing: 0;
   background: #fff;
 }
 
-.vue-admin-list-table .ant-table-thead > tr > th,
-.vue-admin-list-table thead > tr > th {
+.vue-admin-table .ant-table-thead > tr > th {
   background: #fafafa;
   color: rgba(0, 0, 0, 0.88);
   font-weight: 600;
@@ -66,16 +63,14 @@
   text-align: left;
 }
 
-.vue-admin-list-table .ant-table-tbody > tr > td,
-.vue-admin-list-table .ant-table-tbody > tr > th,
-.vue-admin-list-table tbody > tr > td,
-.vue-admin-list-table tbody > tr > th {
+.vue-admin-table .ant-table-tbody > tr > td {
   border-bottom: 1px solid #f0f0f0;
   background: #fff;
 }
 
-.vue-admin-table.ant-table-wrapper {
-  background: #fff;
+.vue-admin-table .hidden,
+.vue-admin-table .ant-table-cell.hidden {
+  display: none;
 }
 
 .vue-admin-inline .hidden,

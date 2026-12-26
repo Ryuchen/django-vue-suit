@@ -11,7 +11,7 @@
         <a-avatar :size="collapsed ? 32 : 64"></a-avatar>
       </div>
       <div class="demo-user-info">
-        <div><strong>{{ user.get_full_name }}</strong></div>
+        <div><a-typography-text strong>{{ user.get_full_name }}</a-typography-text></div>
         <div v-show="!collapsed">{{ user.email }}</div>
         <div v-show="!collapsed">{{ user.last_login }}</div>
       </div>

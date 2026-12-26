@@ -110,6 +110,10 @@
             <demo-component-pagination></demo-component-pagination>
           </div>
         {% endblock %}
+
+        {% if cl.formset %}
+          <a-button type="primary" html-type="submit" name="_save">{% trans "Save" %}</a-button>
+        {% endif %}
       </form>
     </div>
   </div>

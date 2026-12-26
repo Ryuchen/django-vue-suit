@@ -14,3 +14,4 @@
 - Replace remaining admin tables, delete lists, messages, field errors, and readonly labels with Vue components.
 - Add the app index, bulk delete confirmation, password reset confirm and complete pages, reset email templates, and view_on_site.
 - Render 403, 404, 500, 400, and CSRF failures with Vue admin error pages, and fix the password reset done template and readonly boolean import.
+- Render changelist, history, and tabular inline tables with Ant Design Vue `a-table`, keeping the existing form field names and native form posts.

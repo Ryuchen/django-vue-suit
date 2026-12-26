@@ -121,6 +121,8 @@ class ThesisAdmin(vueAdmin.ModelAdmin):
 | [vueForms](vueSuit/vueForms/) | 把字段约束转换成前端表单配置 |
 | [vuePacks](vueSuit/vuePacks/) | 展示模块，当前管理页面不依赖它 |
 
+列表、历史和表格内联由 `a-table` 按数据渲染。排序仍使用查询参数 `o`，行选择仍提交 `_selected_action`，可编辑单元格和内联字段名保持不变。保存、删除和登录继续用原来的表单提交。
+
 前端提示不能替代服务端字段校验和权限检查。试验时请使用独立数据库。
 
 [变更记录](CHANGELOG.md) · [BSD 许可与贡献者声明](LICENSE)

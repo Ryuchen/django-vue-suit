@@ -842,9 +842,6 @@ class ModelAdmin(BaseModelAdmin):
         """
         list_display = self.get_list_display(request)
         list_display_links = self.get_list_display_links(request, list_display)
-        # Add the action checkboxes if any actions are available.
-        if self.get_actions(request):
-            list_display = ['action_checkbox', *list_display]
         sortable_by = self.get_sortable_by(request)
         ChangeList = self.get_changelist(request)
         return ChangeList(
@@ -974,15 +971,6 @@ class ModelAdmin(BaseModelAdmin):
             object_repr=object_repr,
             action_flag=DELETION,
         )
-
-    def action_checkbox(self, obj):
-        """
-        A list_display column containing a checkbox widget.
-        """
-        return helpers.checkbox.render(helpers.ACTION_CHECKBOX_NAME, str(obj.pk))
-    action_checkbox.short_description = mark_safe(
-        '<vue-admin-checkbox input-id="action-toggle"></vue-admin-checkbox>'
-    )
 
     def _get_base_actions(self):
         """Return the list of actions, prior to any request-based filtering."""

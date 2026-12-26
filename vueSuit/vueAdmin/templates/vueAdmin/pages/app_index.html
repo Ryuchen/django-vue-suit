@@ -9,7 +9,7 @@
 {% block content %}
   <div class="vue-content-header">
     <a-breadcrumb style="font-size: 1.2em;">
-      <a-breadcrumb-item><a href="{% url 'admin:index' %}">{% trans "Home" %}</a></a-breadcrumb-item>
+      <a-breadcrumb-item><a-button type="link" href="{% url 'admin:index' %}">{% trans "Home" %}</a-button></a-breadcrumb-item>
       <a-breadcrumb-item>{{ app.name }}</a-breadcrumb-item>
     </a-breadcrumb>
   </div>
@@ -18,7 +18,7 @@
     <a-list bordered>
       {% for model in app.models %}
         <a-list-item>
-          <span>{{ model.name }}</span>
+          <a-typography-text>{{ model.name }}</a-typography-text>
           <template #actions>
             {% if model.admin_url %}
               <a-button type="link" href="{{ model.admin_url }}">{% trans "Change" %}</a-button>

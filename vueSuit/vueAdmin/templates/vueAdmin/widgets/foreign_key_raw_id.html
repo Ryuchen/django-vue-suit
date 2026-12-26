@@ -10,6 +10,10 @@
     </a-button>
   {% endif %}
   {% if link_label %}
-    <span>{% if link_url %}<a href="{{ link_url }}">{{ link_label }}</a>{% else %}{{ link_label }}{% endif %}</span>
+    {% if link_url %}
+      <a-button type="link" href="{{ link_url }}">{{ link_label }}</a-button>
+    {% else %}
+      <a-typography-text>{{ link_label }}</a-typography-text>
+    {% endif %}
   {% endif %}
 </span>
