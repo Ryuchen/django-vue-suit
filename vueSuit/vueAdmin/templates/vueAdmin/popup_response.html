@@ -1,0 +1,13 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>{% trans "Popup closing…" %}</title>
+  </head>
+  <body>
+    <script id="vue-admin-popup-response-constants"
+            src="{% static "vueAdmin/js/popup-response.js" %}"
+            data-popup-response="{{ popup_response_data }}">
+    </script>
+  </body>
+</html>

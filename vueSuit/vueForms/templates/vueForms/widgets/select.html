@@ -1,5 +1,12 @@
-<select name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>{% for group_name, group_choices, group_index in widget.optgroups %}{% if group_name %}
-  <optgroup label="{{ group_name }}">{% endif %}{% for option in group_choices %}
-  {% include option.template_name with widget=option %}{% endfor %}{% if group_name %}
-  </optgroup>{% endif %}{% endfor %}
-</select>
+{% with oid=widget.attrs.id|add:"-options" sid=widget.attrs.id|add:"-selected" %}
+{{ widget.options|json_script:oid }}
+{{ widget.selected|json_script:sid }}
+<vue-admin-select
+  name="{{ widget.name }}"
+  input-id="{{ widget.attrs.id }}"
+  options-id="{{ oid }}"
+  selected-id="{{ sid }}"
+  {% if widget.attrs.multiple %}multiple{% endif %}
+  {% include "vueForms/widgets/style_attrs.html" %}
+></vue-admin-select>
+{% endwith %}

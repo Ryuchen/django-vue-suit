@@ -1,0 +1,52 @@
+{% extends "vueAdmin/base_site.html" %}
+{% load i18n static vueAdmin_urls %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/changeform.css" %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/pages/content-spacing.css" %}">
+{% endblock %}
+
+{% block content %}
+  <div class="vue-content-header">
+    <a-breadcrumb style="font-size: 1.2em;">
+      <a-breadcrumb-item>{{ opts.app_config.verbose_name }}</a-breadcrumb-item>
+      <a-breadcrumb-item>{{ module_name }}</a-breadcrumb-item>
+      <a-breadcrumb-item>{{ object }}</a-breadcrumb-item>
+      <a-breadcrumb-item>{% trans "History" %}</a-breadcrumb-item>
+    </a-breadcrumb>
+    <div class="object-tools">
+      {% url opts|admin_urlname:'change' object.pk|admin_urlquote as change_url %}
+      <a-button href="{% add_preserved_filters change_url %}">{% trans "Back" %}</a-button>
+    </div>
+  </div>
+
+  <div id="content-main" class="vue-admin-panel">
+    {% if action_list %}
+      <div class="ant-table-body">
+        <table>
+          <thead class="ant-table-thead">
+            <tr>
+              <th>{% trans "Date/time" %}</th>
+              <th>{% trans "Action" %}</th>
+            </tr>
+          </thead>
+          <tbody class="ant-table-tbody">
+            {% for action in action_list %}
+              <tr class="ant-table-row">
+                <td>{{ action.action_time|date:"DATETIME_FORMAT" }}</td>
+                <td>{{ action.get_change_message }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <a-alert type="info" show-icon message="{% trans "This object doesn’t have a change history. It probably wasn’t added via this admin site." %}"></a-alert>
+    {% endif %}
+  </div>
+{% endblock %}

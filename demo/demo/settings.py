@@ -30,7 +30,6 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -39,7 +38,7 @@ INSTALLED_APPS = [
     'vueSuit.vueAdmin',
     'vueSuit.vueForms',
     'vueSuit.vuePacks',
-    'app'
+    'app.apps.CultivateConfig'
 ]
 
 MIDDLEWARE = [
@@ -112,9 +111,12 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
+
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+
+# The admin shell opens pages in same-origin iframes.
+X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 
 # Static files (CSS, JavaScript, Images)

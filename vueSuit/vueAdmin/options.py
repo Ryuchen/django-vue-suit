@@ -16,6 +16,7 @@ from urllib.parse import quote as urlquote
 from django import forms
 from django.conf import settings
 from django.contrib import messages
+from vueSuit import vueForms
 from . import helpers, widgets
 from .checks import (
     BaseModelAdminChecks, InlineModelAdminChecks, ModelAdminChecks,
@@ -88,24 +89,24 @@ class IncorrectLookupParameters(Exception):
 
 FORMFIELD_FOR_DBFIELD_DEFAULTS = {
     models.DateTimeField: {
-        'form_class': forms.SplitDateTimeField,
-        'widget': widgets.AdminSplitDateTime
+        'widget': vueForms.DateTimeInput
     },
     models.DateField: {
-        'widget': widgets.AdminDateWidget
+        'widget': vueForms.DateInput
     },
     models.TimeField: {
-        'widget': widgets.AdminTimeWidget
+        'widget': vueForms.TimeInput
     },
-    models.TextField: {'widget': widgets.AdminTextareaWidget},
-    models.URLField: {'widget': widgets.AdminURLFieldWidget},
-    models.IntegerField: {'widget': widgets.AdminIntegerFieldWidget},
-    models.BigIntegerField: {'widget': widgets.AdminBigIntegerFieldWidget},
-    models.CharField: {'widget': widgets.AdminTextInputWidget},
-    models.ImageField: {'widget': widgets.AdminFileWidget},
-    models.FileField: {'widget': widgets.AdminFileWidget},
-    models.EmailField: {'widget': widgets.AdminEmailInputWidget},
-    models.UUIDField: {'widget': widgets.AdminUUIDInputWidget},
+    models.TextField: {'widget': vueForms.Textarea},
+    models.URLField: {'widget': vueForms.URLInput},
+    models.IntegerField: {'widget': vueForms.NumberInput},
+    models.BigIntegerField: {'widget': vueForms.NumberInput},
+    models.CharField: {'widget': vueForms.TextInput},
+    models.BooleanField: {'widget': vueForms.CheckboxInput},
+    models.ImageField: {'widget': vueForms.ClearableFileInput},
+    models.FileField: {'widget': vueForms.ClearableFileInput},
+    models.EmailField: {'widget': vueForms.EmailInput},
+    models.UUIDField: {'widget': vueForms.TextInput},
 }
 
 csrf_protect_m = method_decorator(csrf_protect)
@@ -125,6 +126,7 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
     radio_fields = {}
     prepopulated_fields = {}
     formfield_overrides = {}
+    vue_style = {}
     readonly_fields = ()
     ordering = None
     sortable_by = None
@@ -150,10 +152,16 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
 
         If kwargs are given, they're passed to the form Field's constructor.
         """
+        extra_vttrs = kwargs.pop('vttrs', None)
+
         # If the field specifies choices, we don't need to look for special
         # admin widgets - we just need to use a select widget of some kind.
         if db_field.choices:
-            return self.formfield_for_choice_field(db_field, request, **kwargs)
+            return self._apply_field_style(
+                db_field,
+                self.formfield_for_choice_field(db_field, request, **kwargs),
+                extra_vttrs,
+            )
 
         # ForeignKey or ManyToManyFields
         if isinstance(db_field, (models.ForeignKey, models.ManyToManyField)):
@@ -188,17 +196,95 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
                     formfield.widget, db_field.remote_field, self.admin_site, **wrapper_kwargs
                 )
 
-            return formfield
+            return self._apply_field_style(db_field, formfield, extra_vttrs)
 
         # If we've got overrides for the formfield defined, use 'em. **kwargs
         # passed to formfield_for_dbfield override the defaults.
         for klass in db_field.__class__.mro():
             if klass in self.formfield_overrides:
                 kwargs = {**copy.deepcopy(self.formfield_overrides[klass]), **kwargs}
-                return db_field.formfield(**kwargs)
+                return self._apply_field_style(
+                    db_field,
+                    self._with_vue_widget(db_field, db_field.formfield(**kwargs)),
+                    extra_vttrs,
+                )
 
         # For any other type of field, just call its formfield() method.
-        return db_field.formfield(**kwargs)
+        formfield = db_field.formfield(**kwargs)
+        return self._apply_field_style(
+            db_field, self._with_vue_widget(db_field, formfield), extra_vttrs
+        )
+
+    def _with_vue_widget(self, db_field, formfield):
+        """Render ModelAdmin fields with vueForms widgets."""
+        if formfield is None:
+            return None
+        widget = formfield.widget
+        formfield.widget = self._vue_widget_for(widget, formfield)
+        return formfield
+
+    def _apply_field_style(self, db_field, formfield, extra_vttrs=None):
+        if formfield is None:
+            return None
+        from .style import apply_widget_style
+        field_name = getattr(db_field, 'name', '') or ''
+        widget = formfield.widget
+        if extra_vttrs:
+            current = dict(getattr(widget, 'vttrs', None) or {})
+            current.update(extra_vttrs)
+            widget.vttrs = current
+        apply_widget_style(widget, self, field_name)
+        return formfield
+
+    def _vue_widget_for(self, widget, formfield):
+        """Return a widget that renders with Vue / Ant Design Vue."""
+        if isinstance(widget, vueForms.Widget):
+            return widget
+        if isinstance(widget, (
+            widgets.ForeignKeyRawIdWidget,
+            widgets.ManyToManyRawIdWidget,
+            AutocompleteSelect,
+            AutocompleteSelectMultiple,
+            widgets.RelatedFieldWidgetWrapper,
+        )):
+            return widget
+        if isinstance(widget, forms.RadioSelect):
+            replacement = vueForms.RadioSelect(attrs=widget.attrs)
+            replacement.choices = formfield.choices
+            return replacement
+        if isinstance(widget, forms.CheckboxSelectMultiple):
+            replacement = vueForms.CheckboxSelectMultiple(attrs=widget.attrs)
+            replacement.choices = formfield.choices
+            return replacement
+        if isinstance(widget, forms.SelectMultiple):
+            replacement = vueForms.SelectMultiple(attrs=widget.attrs)
+            replacement.choices = formfield.choices
+            return replacement
+        if isinstance(widget, forms.Select):
+            replacement = vueForms.Select(attrs=widget.attrs)
+            replacement.choices = formfield.choices
+            return replacement
+        if isinstance(widget, forms.CheckboxInput):
+            return vueForms.CheckboxInput(attrs=widget.attrs)
+        if isinstance(widget, forms.Textarea):
+            return vueForms.Textarea(attrs=widget.attrs)
+        if isinstance(widget, forms.ClearableFileInput):
+            return vueForms.ClearableFileInput(attrs=widget.attrs)
+        if isinstance(widget, forms.FileInput):
+            return vueForms.FileInput(attrs=widget.attrs)
+        if isinstance(widget, forms.SplitDateTimeWidget):
+            return vueForms.SplitDateTimeWidget(attrs=widget.attrs)
+        if isinstance(widget, forms.DateTimeInput):
+            return vueForms.DateTimeInput(attrs=widget.attrs)
+        if isinstance(widget, forms.DateInput):
+            return vueForms.DateInput(attrs=widget.attrs)
+        if isinstance(widget, forms.TimeInput):
+            return vueForms.TimeInput(attrs=widget.attrs)
+        if isinstance(widget, forms.NumberInput):
+            return vueForms.NumberInput(attrs=widget.attrs)
+        if isinstance(widget, (forms.TextInput, forms.EmailInput, forms.URLInput, forms.PasswordInput)):
+            return vueForms.TextInput(attrs=widget.attrs)
+        return widget
 
     def formfield_for_choice_field(self, db_field, request, **kwargs):
         """
@@ -216,7 +302,7 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
                     include_blank=db_field.blank,
                     blank_choice=[('', _('None'))]
                 )
-        return db_field.formfield(**kwargs)
+        return self._with_vue_widget(db_field, db_field.formfield(**kwargs))
 
     def get_field_queryset(self, db, db_field, request):
         """
@@ -253,7 +339,9 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
             if queryset is not None:
                 kwargs['queryset'] = queryset
 
-        return db_field.formfield(**kwargs)
+        if 'widget' not in kwargs:
+            kwargs['widget'] = vueForms.Select()
+        return self._with_vue_widget(db_field, db_field.formfield(**kwargs))
 
     def formfield_for_manytomany(self, db_field, request, **kwargs):
         """
@@ -284,10 +372,10 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
         form_field = db_field.formfield(**kwargs)
         if (isinstance(form_field.widget, SelectMultiple) and
                 not isinstance(form_field.widget, (CheckboxSelectMultiple, AutocompleteSelectMultiple))):
-            msg = _('Hold down "Control", or "Command" on a Mac, to select more than one.')
+            msg = _('Choose one or more options.')
             help_text = form_field.help_text
             form_field.help_text = format_lazy('{} {}', help_text, msg) if help_text else msg
-        return form_field
+        return self._with_vue_widget(db_field, form_field)
 
     def get_autocomplete_fields(self, request):
         """
@@ -642,18 +730,11 @@ class ModelAdmin(BaseModelAdmin):
 
     @property
     def media(self):
-        extra = '' if settings.DEBUG else '.min'
-        js = [
-            'vendor/jquery/jquery%s.js' % extra,
-            'jquery.init.js',
-            'core.js',
-            'admin/RelatedObjectLookups.js',
-            'actions%s.js' % extra,
-            'urlify.js',
-            'prepopulate%s.js' % extra,
-            'vendor/xregexp/xregexp%s.js' % extra,
-        ]
-        return forms.Media(js=['admin/js/%s' % url for url in js])
+        return forms.Media(js=[
+            'vueAdmin/js/related-lookups.js',
+            'vueAdmin/js/actions.js',
+            'vueAdmin/js/prepopulate.js',
+        ])
 
     def get_model_perms(self, request):
         """
@@ -670,6 +751,10 @@ class ModelAdmin(BaseModelAdmin):
 
     def _get_form_for_get_fields(self, request, obj):
         return self.get_form(request, obj, fields=None)
+
+    def get_vue_style(self):
+        from .style import merged_admin_style
+        return merged_admin_style(self)
 
     def get_form(self, request, obj=None, change=False, **kwargs):
         """
@@ -862,7 +947,9 @@ class ModelAdmin(BaseModelAdmin):
         A list_display column containing a checkbox widget.
         """
         return helpers.checkbox.render(helpers.ACTION_CHECKBOX_NAME, str(obj.pk))
-    action_checkbox.short_description = mark_safe('<input type="checkbox" id="action-toggle">')
+    action_checkbox.short_description = mark_safe(
+        '<vue-admin-checkbox input-id="action-toggle"></vue-admin-checkbox>'
+    )
 
     def _get_base_actions(self):
         """Return the list of actions, prior to any request-based filtering."""
@@ -1170,9 +1257,9 @@ class ModelAdmin(BaseModelAdmin):
         request.current_app = self.admin_site.name
 
         return TemplateResponse(request, form_template or [
-            "admin/%s/%s/change_form.html" % (app_label, opts.model_name),
-            "admin/%s/change_form.html" % app_label,
-            "admin/change_form.html"
+            "vueAdmin/%s/%s/change_form.html" % (app_label, opts.model_name),
+            "vueAdmin/%s/change_form.html" % app_label,
+            "vueAdmin/change_form.html"
         ], context)
 
     def response_add(self, request, obj, post_url_continue=None):
@@ -1210,9 +1297,9 @@ class ModelAdmin(BaseModelAdmin):
                 'obj': str(obj),
             })
             return TemplateResponse(request, self.popup_response_template or [
-                'admin/%s/%s/popup_response.html' % (opts.app_label, opts.model_name),
-                'admin/%s/popup_response.html' % opts.app_label,
-                'admin/popup_response.html',
+                'vueAdmin/%s/%s/popup_response.html' % (opts.app_label, opts.model_name),
+                'vueAdmin/%s/popup_response.html' % opts.app_label,
+                'vueAdmin/popup_response.html',
             ], {
                 'popup_response_data': popup_response_data,
             })
@@ -1270,9 +1357,9 @@ class ModelAdmin(BaseModelAdmin):
                 'new_value': str(new_value),
             })
             return TemplateResponse(request, self.popup_response_template or [
-                'admin/%s/%s/popup_response.html' % (opts.app_label, opts.model_name),
-                'admin/%s/popup_response.html' % opts.app_label,
-                'admin/popup_response.html',
+                'vueAdmin/%s/%s/popup_response.html' % (opts.app_label, opts.model_name),
+                'vueAdmin/%s/popup_response.html' % opts.app_label,
+                'vueAdmin/popup_response.html',
             ], {
                 'popup_response_data': popup_response_data,
             })
@@ -1433,9 +1520,9 @@ class ModelAdmin(BaseModelAdmin):
                 'value': str(obj_id),
             })
             return TemplateResponse(request, self.popup_response_template or [
-                'admin/%s/%s/popup_response.html' % (opts.app_label, opts.model_name),
-                'admin/%s/popup_response.html' % opts.app_label,
-                'admin/popup_response.html',
+                'vueAdmin/%s/%s/popup_response.html' % (opts.app_label, opts.model_name),
+                'vueAdmin/%s/popup_response.html' % opts.app_label,
+                'vueAdmin/popup_response.html',
             ], {
                 'popup_response_data': popup_response_data,
             })
@@ -1476,9 +1563,9 @@ class ModelAdmin(BaseModelAdmin):
         return TemplateResponse(
             request,
             self.delete_confirmation_template or [
-                "admin/{}/{}/delete_confirmation.html".format(app_label, opts.model_name),
-                "admin/{}/delete_confirmation.html".format(app_label),
-                "admin/delete_confirmation.html",
+                "vueAdmin/{}/{}/delete_confirmation.html".format(app_label, opts.model_name),
+                "vueAdmin/{}/delete_confirmation.html".format(app_label),
+                "vueAdmin/delete_confirmation.html",
             ],
             context,
         )
@@ -1626,6 +1713,7 @@ class ModelAdmin(BaseModelAdmin):
             'inline_admin_formsets': inline_formsets,
             'errors': helpers.AdminErrorList(form, formsets),
             'preserved_filters': self.get_preserved_filters(request),
+            'vue_style': self.get_vue_style(),
         }
 
         # Hide the "Save" and "Save and continue" buttons if "Save as New" was
@@ -1814,6 +1902,7 @@ class ModelAdmin(BaseModelAdmin):
             'actions_on_bottom': self.actions_on_bottom,
             'actions_selection_counter': self.actions_selection_counter,
             'preserved_filters': self.get_preserved_filters(request),
+            'vue_style': self.get_vue_style(),
             **(extra_context or {}),
         }
 
@@ -1881,6 +1970,7 @@ class ModelAdmin(BaseModelAdmin):
             'title': title,
             'object_name': object_name,
             'object': obj,
+            'escaped_object': str(obj),
             'deleted_objects': deleted_objects,
             'model_count': dict(model_count).items(),
             'perms_lacking': perms_needed,
@@ -1910,10 +2000,10 @@ class ModelAdmin(BaseModelAdmin):
         # Then get the history for this object.
         opts = model._meta
         app_label = opts.app_label
-        action_list = LogEntry.objects.filter(
+        action_list = list(LogEntry.objects.filter(
             object_id=unquote(object_id),
-            content_type=get_content_type_for_model(model)
-        ).select_related().order_by('action_time')
+            content_type=get_content_type_for_model(model),
+        ).select_related('user', 'content_type').order_by('action_time'))
 
         context = {
             **self.admin_site.each_context(request),
@@ -1929,9 +2019,9 @@ class ModelAdmin(BaseModelAdmin):
         request.current_app = self.admin_site.name
 
         return TemplateResponse(request, self.object_history_template or [
-            "admin/%s/%s/object_history.html" % (app_label, opts.model_name),
-            "admin/%s/object_history.html" % app_label,
-            "admin/object_history.html"
+            "vueAdmin/%s/%s/object_history.html" % (app_label, opts.model_name),
+            "vueAdmin/%s/object_history.html" % app_label,
+            "vueAdmin/object_history.html"
         ], context)
 
     def _create_formsets(self, request, obj, change):
@@ -2015,14 +2105,7 @@ class InlineModelAdmin(BaseModelAdmin):
 
     @property
     def media(self):
-        extra = '' if settings.DEBUG else '.min'
-        js = ['vendor/jquery/jquery%s.js' % extra, 'jquery.init.js',
-              'inlines%s.js' % extra]
-        if self.filter_vertical or self.filter_horizontal:
-            js.extend(['SelectBox.js', 'SelectFilter2.js'])
-        if self.classes and 'collapse' in self.classes:
-            js.append('collapse%s.js' % extra)
-        return forms.Media(js=['admin/js/%s' % url for url in js])
+        return forms.Media(js=['vueAdmin/js/inlines.js'])
 
     def _has_add_permission(self, request, obj):
         # RemovedInDjango30Warning: obj will be a required argument.
@@ -2188,8 +2271,8 @@ class InlineModelAdmin(BaseModelAdmin):
 
 
 class StackedInline(InlineModelAdmin):
-    template = 'admin/edit_inline/stacked.html'
+    template = 'vueAdmin/edit_inline/stacked.html'
 
 
 class TabularInline(InlineModelAdmin):
-    template = 'admin/edit_inline/tabular.html'
+    template = 'vueAdmin/edit_inline/tabular.html'

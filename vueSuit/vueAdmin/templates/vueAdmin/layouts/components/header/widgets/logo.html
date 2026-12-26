@@ -12,8 +12,7 @@
 </script>
 
 <script type="application/javascript">
-  Vue.component('suit-header-logo', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('suit-header-logo', {
     template: '#suit-header-logo',
     data: function () {
       const logo = JSON.parse(`{% vue_logo %}`);

@@ -33,8 +33,8 @@ class ReadOnlyPasswordHashWidget(vueForms.Widget):
     template_name = 'auth/widgets/read_only_password_hash.html'
     read_only = True
 
-    def get_context(self, name, value, attrs):
-        context = super().get_context(name, value, attrs)
+    def get_context(self, name, value, attrs, vttrs=None):
+        context = super().get_context(name, value, attrs, vttrs)
         summary = []
         if not value or value.startswith(UNUSABLE_PASSWORD_PREFIX):
             summary.append({'label': gettext("No password set.")})
@@ -171,18 +171,14 @@ class AuthenticationForm(vueForms.Form):
         label=_("Username"),
         strip=False,
         widget=vueForms.TextInput(
-            vttrs={
-                'v-decorator': "['username', { rules: [{ required: true, message: 'Please input your username!' }] }]",
-            }
+            attrs={'autocomplete': 'username'},
         )
     )
     password = vueForms.CharField(
         label=_("Password"),
         strip=False,
         widget=vueForms.PasswordInput(
-            vttrs={
-                'v-decorator': "['password', {rules: [{required: true, message: 'Please input your Password!'}]}]"
-            }
+            attrs={'autocomplete': 'current-password'},
         ),
     )
 

@@ -12,7 +12,6 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 from django.template import Library
 from django.template.loader import get_template
-from django.templatetags.static import static
 from django.urls import NoReverseMatch
 from django.utils import formats
 from django.utils.html import format_html
@@ -193,8 +192,12 @@ def result_headers(cl):
 
 
 def _boolean_icon(field_val):
-    icon_url = static('admin/img/icon-%s.svg' % {True: 'yes', False: 'no', None: 'unknown'}[field_val])
-    return format_html('<img src="{}" alt="{}">', icon_url, field_val)
+    color, label = {
+        True: ('success', '是'),
+        False: ('error', '否'),
+        None: ('default', '未知'),
+    }[field_val]
+    return format_html('<a-tag color="{}">{}</a-tag>', color, label)
 
 
 def _coerce_field_name(field_name, field_index):
@@ -225,7 +228,7 @@ def items_for_result(cl, result, form):
     pk = cl.lookup_opts.pk.attname
     for field_index, field_name in enumerate(cl.list_display):
         empty_value_display = cl.model_admin.get_empty_value_display()
-        row_classes = ['field-%s' % _coerce_field_name(field_name, field_index)]
+        row_classes = ['ant-table-cell', 'field-%s' % _coerce_field_name(field_name, field_index)]
         try:
             f, attr, value = lookup_field(field_name, result, cl.model_admin)
         except ObjectDoesNotExist:
@@ -234,7 +237,7 @@ def items_for_result(cl, result, form):
             empty_value_display = getattr(attr, 'empty_value_display', empty_value_display)
             if f is None or f.auto_created:
                 if field_name == 'action_checkbox':
-                    row_classes = ['action-checkbox']
+                    row_classes = ['ant-table-cell', 'action-checkbox']
                 boolean = getattr(attr, 'boolean', False)
                 result_repr = display_for_value(value, empty_value_display, boolean)
                 if isinstance(value, (datetime.date, datetime.time)):
@@ -293,7 +296,7 @@ def items_for_result(cl, result, form):
                 result_repr = mark_safe(str(bf.errors) + str(bf))
             yield format_html('<td{}>{}</td>', row_class, result_repr)
     if form and not form[cl.model._meta.pk.name].is_hidden:
-        yield format_html('<td>{}</td>', form[cl.model._meta.pk.name])
+        yield format_html('<td class="ant-table-cell">{}</td>', form[cl.model._meta.pk.name])
 
 
 class ResultList(list):
@@ -338,6 +341,7 @@ def result_list(cl):
         'result_headers': headers,
         'num_sorted_fields': num_sorted_fields,
         'results': list(results(cl)),
+        'vue_style': cl.model_admin.get_vue_style(),
     }
 
 
@@ -647,7 +651,8 @@ def search_form(cl):
         'show_result_count': cl.result_count != cl.full_result_count,
         'search_var': SEARCH_VAR,
         'search_placeholder': search_placeholder(cl),
-        'search_value': cl.query
+        'search_value': cl.query,
+        'vue_style': cl.model_admin.get_vue_style(),
     }
 
 

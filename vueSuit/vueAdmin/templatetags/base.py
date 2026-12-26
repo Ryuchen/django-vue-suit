@@ -1,6 +1,6 @@
-from inspect import getfullargspec
-
+from django.template.exceptions import TemplateSyntaxError
 from django.template.library import InclusionNode, parse_bits
+from django.utils.inspect import getfullargspec
 
 
 class InclusionAdminNode(InclusionNode):
@@ -12,10 +12,18 @@ class InclusionAdminNode(InclusionNode):
     def __init__(self, parser, token, func, template_name, takes_context=True):
         self.template_name = template_name
         params, varargs, varkw, defaults, kwonly, kwonly_defaults, _ = getfullargspec(func)
+        if takes_context:
+            if params and params[0] == 'context':
+                del params[0]
+            else:
+                raise TemplateSyntaxError(
+                    "%r sets takes_context=True so %r must have a first argument of 'context'"
+                    % (token.split_contents()[0], func.__name__)
+                )
         bits = token.split_contents()
         args, kwargs = parse_bits(
             parser, bits[1:], params, varargs, varkw, defaults, kwonly,
-            kwonly_defaults, takes_context, bits[0],
+            kwonly_defaults, bits[0],
         )
         super().__init__(func, takes_context, args, kwargs, filename=None)
 

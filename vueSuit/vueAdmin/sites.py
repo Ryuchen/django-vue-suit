@@ -6,6 +6,7 @@ from weakref import WeakSet
 from django.apps import apps
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.core.exceptions import ImproperlyConfigured
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models.base import ModelBase
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
@@ -16,7 +17,9 @@ from django.utils.module_loading import import_string
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.csrf import csrf_protect
 from django.views.i18n import JavaScriptCatalog
 
@@ -68,8 +71,8 @@ class AdminSite:
     password_reset_template = None
     password_reset_done_template = None
     password_change_form = None
-    password_change_template = None
-    password_change_done_template = None
+    password_change_template = 'vueAdmin/pages/passport/password_change_form.html'
+    password_change_done_template = 'vueAdmin/pages/passport/password_change_done.html'
 
     def __init__(self, name='vueAdmin'):
         self.name = name
@@ -241,6 +244,9 @@ class AdminSite:
         # function for any view, without having to repeat 'csrf_protect'.
         if not getattr(view, 'csrf_exempt', False):
             inner = csrf_protect(inner)
+        # The admin shell opens these pages in same-origin iframes.
+        # Django's default X-Frame-Options is DENY, which blocks that shell.
+        inner = xframe_options_sameorigin(inner)
         return update_wrapper(inner, view)
 
     def get_urls(self):
@@ -266,6 +272,11 @@ class AdminSite:
             path('password_change/done/', wrap(self.password_change_done, cacheable=True), name='password_change_done'),
             path('jsi18n/', wrap(self.i18n_javascript, cacheable=True), name='jsi18n'),
             path('dashboard', wrap(self.dashboard, cacheable=True), name='dashboard'),
+            path(
+                'student-enroll-trending',
+                wrap(self.student_enroll_trending, cacheable=True),
+                name='student-enroll-trending',
+            ),
         ]
 
         # Add in each model's views, and create a list of valid URLS for the
@@ -368,8 +379,8 @@ class AdminSite:
                 app_dict[app_label] = {
                     'key': apps.get_app_config(app_label).name,
                     'name': apps.get_app_config(app_label).verbose_name,
-                    'icon': apps.get_app_config(app_label).vueAdmin_icon,
-                    'order': apps.get_app_config(app_label).vueAdmin_order,
+                    'icon': getattr(apps.get_app_config(app_label), 'vueAdmin_icon', ''),
+                    'order': getattr(apps.get_app_config(app_label), 'vueAdmin_order', 0),
                     'app_label': app_label,
                     'has_module_perms': has_module_perms,
                     'models': [model_dict],
@@ -449,8 +460,8 @@ class AdminSite:
                 statistic_dict[app_label] = {
                     'key': apps.get_app_config(app_label).name,
                     'name': apps.get_app_config(app_label).verbose_name,
-                    'icon': apps.get_app_config(app_label).vueAdmin_icon,
-                    'order': apps.get_app_config(app_label).vueAdmin_order,
+                    'icon': getattr(apps.get_app_config(app_label), 'vueAdmin_icon', ''),
+                    'order': getattr(apps.get_app_config(app_label), 'vueAdmin_order', 0),
                     'app_label': app_label,
                     'has_module_perms': has_module_perms,
                     'models': [model_dict],
@@ -472,7 +483,13 @@ class AdminSite:
 
         return app_list
 
+    def student_enroll_trending(self, request):
+        from django.http import JsonResponse
+        return JsonResponse({'statistic': []})
+
     def get_chart_source(self, request, chart):
+        statistic_dict = {}
+        label = None
         models = self._registry
         for model, model_admin in models.items():
             app_label = model._meta.app_label
@@ -507,8 +524,8 @@ class AdminSite:
                 statistic_dict[app_label] = {
                     'key': apps.get_app_config(app_label).name,
                     'name': apps.get_app_config(app_label).verbose_name,
-                    'icon': apps.get_app_config(app_label).vueAdmin_icon,
-                    'order': apps.get_app_config(app_label).vueAdmin_order,
+                    'icon': getattr(apps.get_app_config(app_label), 'vueAdmin_icon', ''),
+                    'order': getattr(apps.get_app_config(app_label), 'vueAdmin_order', 0),
                     'app_label': app_label,
                     'has_module_perms': has_module_perms,
                     'models': [model_dict],
@@ -519,7 +536,7 @@ class AdminSite:
         return statistic_dict
 
 
-    @never_cache
+    @method_decorator(never_cache)
     def login(self, request, extra_context=None):
         """
         Display the login form for the given HttpRequest.
@@ -549,7 +566,7 @@ class AdminSite:
         request.current_app = self.name
         return LoginView.as_view(**defaults)(request)
 
-    @never_cache
+    @method_decorator(never_cache)
     def logout(self, request, extra_context=None):
         """
         Log out the user for the given HttpRequest.
@@ -564,7 +581,17 @@ class AdminSite:
             'has_permission': False,
             **(extra_context or {})
         }
-        # No display form
+        # Django 5+ LogoutView accepts POST only. GET must not end the session.
+        if request.method != 'POST':
+            request.current_app = self.name
+            if request.user.is_authenticated:
+                return TemplateResponse(
+                    request,
+                    'vueAdmin/pages/passport/logout_confirm.html',
+                    context,
+                )
+            return HttpResponseRedirect(reverse('admin:login', current_app=self.name))
+
         defaults = {
             'extra_context': context,
             'template_name': self.logout_template or 'vueAdmin/pages/passport/logout.html',
@@ -632,7 +659,7 @@ class AdminSite:
         request.current_app = self.name
         return PasswordChangeDoneView.as_view(**defaults)(request)
 
-    @never_cache
+    @method_decorator(never_cache)
     def index(self, request, extra_context=None):
         """
         Display the main admin index page, which lists all of the installed
@@ -643,7 +670,7 @@ class AdminSite:
         context = {
             **self.each_context(request),
             'title': self.index_title,
-            'menus': mark_safe(json.dumps(menus)),
+            'menus': mark_safe(json.dumps(menus, cls=DjangoJSONEncoder)),
             **(extra_context or {}),
         }
 

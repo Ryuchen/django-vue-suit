@@ -12,18 +12,18 @@ import datetime
 
 from django import template
 from django.conf import settings
-from django.contrib.admin.templatetags.admin_urls import add_preserved_filters
-from django.contrib.admin.utils import label_for_field, lookup_field, display_for_value, display_for_field
-from django.core.exceptions import ObjectDoesNotExist
-from django.templatetags.static import static
-from django.urls import NoReverseMatch
-from django.utils.encoding import force_text
-from django.utils.functional import Promise
-from django.core.serializers.json import DjangoJSONEncoder
-
-from django.contrib.admin.views.main import (
+from vueSuit.vueAdmin.templatetags.vueAdmin_urls import add_preserved_filters
+from vueSuit.vueAdmin.utils import (
+    display_for_field, display_for_value, label_for_field, lookup_field,
+)
+from vueSuit.vueAdmin.views.main import (
     ALL_VAR, ORDER_VAR, PAGE_VAR, SEARCH_VAR,
 )
+from django.core.exceptions import ObjectDoesNotExist
+from django.urls import NoReverseMatch
+from django.utils.encoding import force_str
+from django.utils.functional import Promise
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -64,7 +64,7 @@ class LazyEncoder(DjangoJSONEncoder):
 
     def default(self, obj):
         if isinstance(obj, Promise):
-            return force_text(obj)
+            return force_str(obj)
         return super(LazyEncoder, self).default(obj)
 
 
@@ -143,9 +143,15 @@ def adv_search_placeholder(context):
 
 @register.simple_tag
 def adv_list_filter(cl, spec):
+    style = {}
+    if getattr(cl, 'model_admin', None) is not None:
+        style = cl.model_admin.get_vue_style().get('filter') or {}
     list_filter = {
         'title': spec.title,
         'choices': list(spec.choices(cl)),
+        'size': style.get('size') or 'middle',
+        'allowClear': bool(style.get('allowClear')),
+        'style': style.get('style') or {'width': '160px'},
     }
     return mark_safe(json.dumps(list_filter, cls=LazyEncoder))
 
@@ -158,6 +164,12 @@ def config(key):
 @register.filter
 def vue_debug(value):
     return value
+
+
+@register.filter
+def vue_style_css(style):
+    from ..style import css_text
+    return css_text(style if isinstance(style, dict) else {})
 
 
 # ############################## overwrite django admin default tags ################################
@@ -279,8 +291,12 @@ def result_headers(cl):
 
 
 def _boolean_icon(field_val):
-    icon_url = static('admin/img/icon-%s.svg' % {True: 'yes', False: 'no', None: 'unknown'}[field_val])
-    return format_html('<img src="{}" alt="{}">', icon_url, field_val)
+    color, label = {
+        True: ('success', '是'),
+        False: ('error', '否'),
+        None: ('default', '未知'),
+    }[field_val]
+    return format_html('<a-tag color="{}">{}</a-tag>', color, label)
 
 
 def _coerce_field_name(field_name, field_index):

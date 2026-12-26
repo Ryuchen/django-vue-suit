@@ -2,16 +2,17 @@
 
 <script type="text/x-template" id="suit-header-search">
   <div v-show="show" style="width: 100%">
-    <a-input placeholder="{% trans 'Global Searching ...' %}" v-model="globalSearchPattern">
-      <a-icon slot="prefix" type="search" ></a-icon>
-      <a-icon v-if="globalSearchPattern" slot="suffix" type="close-circle" @click="emitEmptyGlobalSearch"></a-icon>
+    <a-input placeholder="{% trans 'Global Searching ...' %}" v-model:value="globalSearchPattern">
+      <template #prefix><a-icon type="search"></a-icon></template>
+      <template #suffix>
+        <a-icon v-if="globalSearchPattern" type="close-circle" @click="emitEmptyGlobalSearch"></a-icon>
+      </template>
     </a-input>
   </div>
 </script>
 
 <script type="application/javascript">
-  Vue.component('suit-header-search', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('suit-header-search', {
     props: {
       show: {
         default: false,
@@ -22,10 +23,6 @@
     template: '#suit-header-search',
     data: function () {
       return {
-        toolboxIconStyle: {
-          fontSize: '16px',
-          padding: '4px'
-        },
         globalSearchPattern: '',
       }
     },

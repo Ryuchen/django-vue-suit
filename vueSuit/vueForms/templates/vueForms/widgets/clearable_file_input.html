@@ -1,5 +1,15 @@
-{% if widget.is_initial %}{{ widget.initial_text }}: <a href="{{ widget.value.url }}">{{ widget.value }}</a>{% if not widget.required %}
-<input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}">
-<label for="{{ widget.checkbox_id }}">{{ widget.clear_checkbox_label }}</label>{% endif %}<br>
-{{ widget.input_text }}:{% endif %}
-<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "vueForms/widgets/attrs.html" %}>
+{% load i18n %}
+<vue-admin-file
+  name="{{ widget.name }}"
+  input-id="{{ widget.attrs.id }}"
+  {% if widget.is_initial %}
+    current-url="{{ widget.value.url }}"
+    current-label="{{ widget.value }}"
+    {% if not widget.required %}
+      clear-name="{{ widget.checkbox_name }}"
+      clear-id="{{ widget.checkbox_id }}"
+      clear-label="{% trans "Clear" %}"
+    {% endif %}
+  {% endif %}
+  {% include "vueForms/widgets/style_attrs.html" %}
+></vue-admin-file>

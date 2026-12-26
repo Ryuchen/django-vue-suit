@@ -6,7 +6,7 @@
 import json
 
 from django import forms
-from django.conf import settings
+from vueSuit import vueForms
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models.fields.related import ManyToManyRel
@@ -24,17 +24,17 @@ from .utils import (
 ACTION_CHECKBOX_NAME = '_selected_action'
 
 
-class ActionForm(forms.Form):
-    action = forms.ChoiceField(label=_('Action:'))
-    select_across = forms.BooleanField(
+class ActionForm(vueForms.Form):
+    action = vueForms.ChoiceField(label=_('Action:'))
+    select_across = vueForms.BooleanField(
         label='',
         required=False,
         initial=0,
-        widget=forms.HiddenInput({'class': 'select-across'}),
+        widget=vueForms.HiddenInput({'class': 'select-across'}),
     )
 
 
-checkbox = forms.CheckboxInput({'class': 'action-select'}, lambda value: False)
+checkbox = vueForms.CheckboxInput({'class': 'action-select'}, lambda value: False)
 
 
 class AdminForm:
@@ -86,9 +86,6 @@ class Fieldset:
 
     @property
     def media(self):
-        if 'collapse' in self.classes:
-            extra = '' if settings.DEBUG else '.min'
-            return forms.Media(js=['admin/js/collapse%s.js' % extra])
         return forms.Media()
 
     def __iter__(self):
@@ -131,7 +128,10 @@ class AdminField:
     def __init__(self, form, field, is_first):
         self.field = form[field]  # A django.forms.BoundField instance
         self.is_first = is_first  # Whether this field is first on the line
-        self.is_checkbox = isinstance(self.field.field.widget, forms.CheckboxInput)
+        from vueSuit.vueForms.widgets import CheckboxInput as VueCheckboxInput
+        self.is_checkbox = isinstance(
+            self.field.field.widget, (forms.CheckboxInput, VueCheckboxInput)
+        )
         self.is_readonly = False
 
     def label_tag(self):

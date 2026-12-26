@@ -11,10 +11,10 @@
 {% block app %}
   <div id="passport-container">
     <a-alert message="{% trans 'Successful Logged Out' %}" type="info">
-      <div slot="description">
+      <template #description>
         <p>{% trans "Thanks for spending some quality time with the Web site today." %}</p>
         <p><a href="{% url 'admin:login' %}">{% trans 'Log in again' %}</a></p>
-      </div>
+      </template>
     </a-alert>
   </div>
 {% endblock %}

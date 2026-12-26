@@ -4,7 +4,7 @@
 
 # Python packages build temp files
 build/
-dist/
+/dist/
 *.egg-info/
 
 __pycache__/

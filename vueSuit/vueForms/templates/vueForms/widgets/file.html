@@ -1,7 +1,5 @@
-{% load i18n %}
-
-<a-upload name="file">
-  <a-button>
-    <a-icon type="upload" />{% trans "Click to Upload" %}
-  </a-button>
-</a-upload>
+<vue-admin-file
+  name="{{ widget.name }}"
+  input-id="{{ widget.attrs.id }}"
+  {% include "vueForms/widgets/style_attrs.html" %}
+></vue-admin-file>

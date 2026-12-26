@@ -26,6 +26,20 @@ class VueAdminSettings:
         'VUEADMIN_HEADER_TOOLBOX_SEARCH': False,
         'VUEADMIN_HEADER_TOOLBOX_NOTICE': True,
         'VUEADMIN_HEADER_TOOLBOX_UTILITY': True,
+
+        # Default component styles. ModelAdmin.vue_style and widget vttrs override these.
+        'VUE_STYLE': {
+            'form': {},
+            'input': {'size': 'middle', 'style': {'width': '280px'}},
+            'select': {'size': 'middle', 'allowClear': False, 'style': {'minWidth': '180px'}},
+            'date': {'size': 'middle'},
+            'checkbox': {},
+            'list': {'class': 'vue-admin-list'},
+            'filter': {'size': 'middle', 'style': {'width': '160px'}},
+            'button': {'size': 'middle'},
+            'inline': {'size': 'middle'},
+            'fields': {},
+        },
     }
 
     def get_config(self, name):

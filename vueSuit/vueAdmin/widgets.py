@@ -5,7 +5,6 @@ import copy
 import json
 
 from django import forms
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db.models.deletion import CASCADE
@@ -14,7 +13,7 @@ from django.urls.exceptions import NoReverseMatch
 from django.utils.html import smart_urlquote
 from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
-from django.utils.translation import get_language, gettext as _
+from django.utils.translation import gettext as _
 
 
 class FilteredSelectMultiple(forms.SelectMultiple):
@@ -26,15 +25,7 @@ class FilteredSelectMultiple(forms.SelectMultiple):
     """
     @property
     def media(self):
-        extra = '' if settings.DEBUG else '.min'
-        js = [
-            'vendor/jquery/jquery%s.js' % extra,
-            'jquery.init.js',
-            'core.js',
-            'SelectBox.js',
-            'SelectFilter2.js',
-        ]
-        return forms.Media(js=["admin/js/%s" % path for path in js])
+        return forms.Media()
 
     def __init__(self, verbose_name, is_stacked, attrs=None, choices=()):
         self.verbose_name = verbose_name
@@ -52,24 +43,12 @@ class FilteredSelectMultiple(forms.SelectMultiple):
 
 
 class AdminDateWidget(forms.DateInput):
-    class Media:
-        js = [
-            'admin/js/calendar.js',
-            'admin/js/admin/DateTimeShortcuts.js',
-        ]
-
     def __init__(self, attrs=None, format=None):
         attrs = {'class': 'vDateField', 'size': '10', **(attrs or {})}
         super().__init__(attrs=attrs, format=format)
 
 
 class AdminTimeWidget(forms.TimeInput):
-    class Media:
-        js = [
-            'admin/js/calendar.js',
-            'admin/js/admin/DateTimeShortcuts.js',
-        ]
-
     def __init__(self, attrs=None, format=None):
         attrs = {'class': 'vTimeField', 'size': '8', **(attrs or {})}
         super().__init__(attrs=attrs, format=format)
@@ -79,10 +58,11 @@ class AdminSplitDateTime(forms.SplitDateTimeWidget):
     """
     A SplitDateTime Widget that has some admin-specific styling.
     """
-    template_name = 'admin/widgets/split_datetime.html'
+    template_name = 'vueAdmin/widgets/split_datetime.html'
 
     def __init__(self, attrs=None):
-        widgets = [AdminDateWidget, AdminTimeWidget]
+        from vueSuit import vueForms
+        widgets = [vueForms.DateInput, vueForms.TimeInput]
         # Note that we're calling MultiWidget, not SplitDateTimeWidget, because
         # we want to define widgets.
         forms.MultiWidget.__init__(self, widgets, attrs)
@@ -95,11 +75,28 @@ class AdminSplitDateTime(forms.SplitDateTimeWidget):
 
 
 class AdminRadioSelect(forms.RadioSelect):
-    template_name = 'admin/widgets/radio.html'
+    template_name = 'vueAdmin/widgets/radio.html'
+
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        options = []
+        selected = ''
+        for group_name, group_choices, group_index in context['widget']['optgroups']:
+            for option in group_choices:
+                option_value = '' if option['value'] is None else str(option['value'])
+                options.append({
+                    'value': option_value,
+                    'label': str(option['label']),
+                })
+                if option.get('selected'):
+                    selected = option_value
+        context['widget']['options'] = options
+        context['widget']['selected'] = selected
+        return context
 
 
 class AdminFileWidget(forms.ClearableFileInput):
-    template_name = 'admin/widgets/clearable_file_input.html'
+    template_name = 'vueAdmin/widgets/clearable_file_input.html'
 
 
 def url_params_from_lookup_dict(lookups):
@@ -127,7 +124,7 @@ class ForeignKeyRawIdWidget(forms.TextInput):
     A Widget for displaying ForeignKeys in the "raw_id" interface rather than
     in a <select> box.
     """
-    template_name = 'admin/widgets/foreign_key_raw_id.html'
+    template_name = 'vueAdmin/widgets/foreign_key_raw_id.html'
 
     def __init__(self, rel, admin_site, attrs=None, using=None):
         self.rel = rel
@@ -202,7 +199,7 @@ class ManyToManyRawIdWidget(ForeignKeyRawIdWidget):
     A Widget for displaying ManyToMany ids in the "raw_id" interface rather than
     in a <select multiple> box.
     """
-    template_name = 'admin/widgets/many_to_many_raw_id.html'
+    template_name = 'vueAdmin/widgets/many_to_many_raw_id.html'
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
@@ -227,11 +224,12 @@ class ManyToManyRawIdWidget(ForeignKeyRawIdWidget):
 
 
 class RelatedFieldWidgetWrapper(forms.Widget):
+    use_fieldset = False
     """
     This class is a wrapper to a given widget to add the add icon for the
     admin interface.
     """
-    template_name = 'admin/widgets/related_widget_wrapper.html'
+    template_name = 'vueAdmin/widgets/related_widget_wrapper.html'
 
     def __init__(self, widget, rel, admin_site, can_add_related=None,
                  can_change_related=False, can_delete_related=False,
@@ -301,6 +299,8 @@ class RelatedFieldWidgetWrapper(forms.Widget):
             context['delete_related_template_url'] = self.get_related_url(info, 'delete', '__fk__')
         if self.can_view_related or self.can_change_related:
             context['change_related_template_url'] = self.get_related_url(info, 'change', '__fk__')
+        if self.can_view_related:
+            context['view_related_url_params'] = url_params + '&_popup=0'
         return context
 
     def value_from_datadict(self, data, files, name):
@@ -329,7 +329,7 @@ class AdminEmailInputWidget(forms.EmailInput):
 
 
 class AdminURLFieldWidget(forms.URLInput):
-    template_name = 'admin/widgets/url.html'
+    template_name = 'vueForms/widgets/url.html'
 
     def __init__(self, attrs=None, validator_class=URLValidator):
         super().__init__(attrs={'class': 'vURLField', **(attrs or {})})
@@ -363,19 +363,6 @@ class AdminBigIntegerFieldWidget(AdminIntegerFieldWidget):
 class AdminUUIDInputWidget(forms.TextInput):
     def __init__(self, attrs=None):
         super().__init__(attrs={'class': 'vUUIDField', **(attrs or {})})
-
-
-# Mapping of lowercase language codes [returned by Django's get_language()] to
-# language codes supported by select2.
-# See django/contrib/admin/static/admin/js/vendor/select2/i18n/*
-SELECT2_TRANSLATIONS = {x.lower(): x for x in [
-    'ar', 'az', 'bg', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'et',
-    'eu', 'fa', 'fi', 'fr', 'gl', 'he', 'hi', 'hr', 'hu', 'id', 'is',
-    'it', 'ja', 'km', 'ko', 'lt', 'lv', 'mk', 'ms', 'nb', 'nl', 'pl',
-    'pt-BR', 'pt', 'ro', 'ru', 'sk', 'sr-Cyrl', 'sr', 'sv', 'th',
-    'tr', 'uk', 'vi',
-]}
-SELECT2_TRANSLATIONS.update({'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW'})
 
 
 class AutocompleteMixin:
@@ -447,29 +434,48 @@ class AutocompleteMixin:
 
     @property
     def media(self):
-        extra = '' if settings.DEBUG else '.min'
-        i18n_name = SELECT2_TRANSLATIONS.get(get_language())
-        i18n_file = ('admin/js/vendor/select2/i18n/%s.js' % i18n_name,) if i18n_name else ()
-        return forms.Media(
-            js=(
-                'admin/js/vendor/jquery/jquery%s.js' % extra,
-                'admin/js/vendor/select2/select2.full%s.js' % extra,
-            ) + i18n_file + (
-                'admin/js/jquery.init.js',
-                'admin/js/autocomplete.js',
-            ),
-            css={
-                'screen': (
-                    'admin/css/vendor/select2/select2%s.css' % extra,
-                    'admin/css/autocomplete.css',
-                ),
-            },
-        )
+        return forms.Media()
+
+    def vue_choice_context(self, name, value):
+        options = []
+        selected = []
+        formatted = self.format_value(value)
+        for group_name, group_choices, group_index in self.optgroups(name, formatted):
+            for option in group_choices:
+                option_value = '' if option['value'] is None else str(option['value'])
+                options.append({
+                    'value': option_value,
+                    'label': str(option['label'] or option_value),
+                })
+                if option.get('selected'):
+                    selected.append(option_value)
+        return options, selected
 
 
 class AutocompleteSelect(AutocompleteMixin, forms.Select):
-    pass
+    template_name = 'vueAdmin/widgets/autocomplete.html'
+
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        options, selected = self.vue_choice_context(name, value)
+        context['widget']['options'] = options
+        context['widget']['selected'] = selected[0] if selected else ''
+        context['widget']['ajax_url'] = self.get_url()
+        context['widget']['allow_clear'] = not self.is_required
+        context['widget']['vue_props'] = getattr(self, 'vue_props', {})
+        return context
 
 
 class AutocompleteSelectMultiple(AutocompleteMixin, forms.SelectMultiple):
-    pass
+    template_name = 'vueAdmin/widgets/autocomplete.html'
+
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        options, selected = self.vue_choice_context(name, value or [])
+        context['widget']['options'] = options
+        context['widget']['selected'] = selected
+        context['widget']['ajax_url'] = self.get_url()
+        context['widget']['allow_clear'] = True
+        context['widget']['attrs']['multiple'] = True
+        context['widget']['vue_props'] = getattr(self, 'vue_props', {})
+        return context

@@ -20,7 +20,6 @@ from django.forms.models import (
 )
 from django.template import engines
 from django.template.backends.django import DjangoTemplates
-from django.utils.deprecation import RemovedInDjango30Warning
 from django.utils.inspect import get_func_args
 from django.utils.module_loading import import_string
 
@@ -76,6 +75,7 @@ def check_dependencies(**kwargs):
         ('django.contrib.contenttypes', 401),
         ('django.contrib.auth', 405),
         ('django.contrib.messages', 406),
+        ('vueSuit.vueForms', 411),
     )
     for app_name, error_code in app_dependencies:
         if not apps.is_installed(app_name):
@@ -1106,7 +1106,8 @@ class InlineModelAdminChecks(BaseModelAdminChecks):
             if 'obj' not in args:
                 warnings.warn(
                     "Update %s.has_add_permission() to accept a positional "
-                    "`obj` argument." % cls.__name__, RemovedInDjango30Warning
+                    "`obj` argument." % cls.__name__,
+                    stacklevel=2,
                 )
 
 

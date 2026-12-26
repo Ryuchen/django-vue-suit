@@ -1,0 +1,13 @@
+{% load i18n vueAdmin_urls %}
+<div class="submit-row">
+  <a-space>
+    {% if show_save %}<a-button type="{% if vue_style.button.type %}{{ vue_style.button.type }}{% else %}primary{% endif %}" size="{{ vue_style.button.size|default:'middle' }}" html-type="submit" name="_save">{% trans 'Save' %}</a-button>{% endif %}
+    {% if show_save_as_new %}<a-button size="{{ vue_style.button.size|default:'middle' }}" html-type="submit" name="_saveasnew">{% trans 'Save as new' %}</a-button>{% endif %}
+    {% if show_save_and_add_another %}<a-button size="{{ vue_style.button.size|default:'middle' }}" html-type="submit" name="_addanother">{% trans 'Save and add another' %}</a-button>{% endif %}
+    {% if show_save_and_continue %}<a-button size="{{ vue_style.button.size|default:'middle' }}" html-type="submit" name="_continue">{% if can_change %}{% trans 'Save and continue editing' %}{% else %}{% trans 'Save and view' %}{% endif %}</a-button>{% endif %}
+    {% if show_delete_link and original %}
+      {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+      <a-button danger size="{{ vue_style.button.size|default:'middle' }}" href="{% add_preserved_filters delete_url %}">{% trans "Delete" %}</a-button>
+    {% endif %}
+  </a-space>
+</div>

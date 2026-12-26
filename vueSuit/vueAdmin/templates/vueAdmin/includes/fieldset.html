@@ -1,27 +1,25 @@
 {% load i18n vueAdmin_sets %}
 
-<fieldset>
+<fieldset class="vue-admin-form"{% if vue_style.form.labelWidth %} style="--vue-admin-label-width: {{ vue_style.form.labelWidth }}px"{% endif %}>
   {% if fieldset.name %}
     <a-divider orientation="left" dashed>{{ fieldset.name }}</a-divider>
   {% endif %}
   {% if fieldset.description %}
-    <a-form-item v-bind="formItemLayout" label="{% trans "description" %}" >
+    <a-form-item class="vue-admin-field-item" label="{% trans "description" %}">
       <span class="ant-form-text">
         {{ fieldset.description|safe }}
       </span>
     </a-form-item>
   {% endif %}
   {% for line in fieldset %}
-    <div>
-      {% if line.fields|length_is:'1' and line.errors %}
+    <div class="vue-admin-form-line">
+      {% if line.fields|length == 1 and line.errors %}
         <a-alert type="error" banner>
-          <div id="error-messages" slot="message">{{ line.errors|safe }}</div>
+          <template #message>{{ line.errors|safe }}</template>
         </a-alert>
       {% endif %}
       {% for field in line %}
-        <a-form-item label="" :label-col="{ span: 5 }" :wrapper-col="{ span: 12 }">
-{#          {% if not line.fields|length_is:'1' and not field.is_readonly %}{{ field.errors }}{% endif %}#}
-        {{ field.label_tag|safe }}
+        <a-form-item class="vue-admin-field-item" label="{{ field.field.label }}">
           {% if field.is_checkbox %}
             {{ field.field }}
           {% else %}
@@ -30,6 +28,9 @@
             {% else %}
               {{ field.field }}
             {% endif %}
+          {% endif %}
+          {% if not field.is_readonly and field.field.errors %}
+            <div class="vue-admin-field-errors">{{ field.field.errors }}</div>
           {% endif %}
           {% if field.field.help_text %}
             <div class="help">{{ field.field.help_text|safe }}</div>

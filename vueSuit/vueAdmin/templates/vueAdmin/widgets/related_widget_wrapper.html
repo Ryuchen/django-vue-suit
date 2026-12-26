@@ -1,0 +1,26 @@
+{% load i18n %}
+<span class="related-widget-wrapper">
+  {{ rendered_widget }}
+  {% if not is_hidden %}
+    {% if can_change_related %}
+      <a-button class="related-widget-wrapper-link change-related" id="change_id_{{ name }}" data-href-template="{{ change_related_template_url }}?{{ url_params }}" data-popup="yes" title="{% blocktrans %}Change selected {{ model }}{% endblocktrans %}">
+        <a-icon type="edit"></a-icon>
+      </a-button>
+    {% endif %}
+    {% if can_add_related %}
+      <a-button class="related-widget-wrapper-link add-related" id="add_id_{{ name }}" data-popup="yes" href="{{ add_related_url }}?{{ url_params }}" title="{% blocktrans %}Add another {{ model }}{% endblocktrans %}">
+        <a-icon type="plus-circle"></a-icon>
+      </a-button>
+    {% endif %}
+    {% if can_delete_related %}
+      <a-button class="related-widget-wrapper-link delete-related" id="delete_id_{{ name }}" data-href-template="{{ delete_related_template_url }}?{{ url_params }}" data-popup="yes" title="{% blocktrans %}Delete selected {{ model }}{% endblocktrans %}">
+        <a-icon type="close-circle"></a-icon>
+      </a-button>
+    {% endif %}
+    {% if can_view_related %}
+      <a-button class="related-widget-wrapper-link view-related" id="view_id_{{ name }}" data-href-template="{{ change_related_template_url }}?{{ view_related_url_params }}" title="{% blocktrans %}View selected {{ model }}{% endblocktrans %}">
+        <a-icon type="link"></a-icon>
+      </a-button>
+    {% endif %}
+  {% endif %}
+</span>

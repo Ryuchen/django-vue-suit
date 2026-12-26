@@ -1,0 +1,117 @@
+.vue-admin-panel {
+  background: #fff;
+  padding: 16px 20px 24px;
+}
+
+.vue-admin-form {
+  display: block;
+}
+
+.vue-admin-form-line {
+  display: block;
+}
+
+.vue-admin-field-item.ant-form-item {
+  margin-bottom: 0;
+}
+
+.vue-admin-field-item .ant-form-item-row {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+}
+
+.vue-admin-field-item .ant-form-item-label {
+  flex: none;
+  width: var(--vue-admin-label-width, auto);
+  padding: 0 8px 0 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.vue-admin-field-item .ant-form-item-label > label {
+  height: auto;
+}
+
+.vue-admin-field-item .ant-form-item-control {
+  flex: none;
+  width: auto;
+  max-width: none;
+}
+
+.vue-admin-field-errors {
+  color: #ff4d4f;
+  margin-top: 4px;
+}
+
+.vue-admin-inline {
+  margin-top: 16px;
+}
+
+.vue-admin-inline table,
+.vue-admin-list-table {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+}
+
+.vue-admin-list-table .ant-table-thead > tr > th,
+.vue-admin-list-table thead > tr > th {
+  background: #fafafa;
+  color: rgba(0, 0, 0, 0.88);
+  font-weight: 600;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+}
+
+.vue-admin-list-table .ant-table-tbody > tr > td,
+.vue-admin-list-table .ant-table-tbody > tr > th,
+.vue-admin-list-table tbody > tr > td,
+.vue-admin-list-table tbody > tr > th {
+  border-bottom: 1px solid #f0f0f0;
+  background: #fff;
+}
+
+.vue-admin-table.ant-table-wrapper {
+  background: #fff;
+}
+
+.vue-admin-inline .hidden,
+.vue-admin-inline .field-id,
+.related-widget-wrapper .hidden {
+  display: none;
+}
+
+.vue-admin-inline .empty-form {
+  display: none;
+}
+
+.vue-admin-inline-actions,
+.submit-row .ant-space {
+  display: inline-flex;
+  align-items: center;
+}
+
+.related-widget-wrapper,
+.vue-admin-raw-id,
+.vue-admin-split-datetime,
+.vue-admin-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vue-admin-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+#deleted-objects {
+  margin: 12px 0 20px;
+}

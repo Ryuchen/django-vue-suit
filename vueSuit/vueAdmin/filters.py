@@ -26,7 +26,7 @@ from .utils import (
 
 class ListFilter:
     title = None  # Human-readable title to appear in the right sidebar.
-    template = 'admin/filter.html'
+    template = 'vueAdmin/filter.html'
 
     def __init__(self, request, params, model, model_admin):
         # This dictionary will eventually contain the request's query string

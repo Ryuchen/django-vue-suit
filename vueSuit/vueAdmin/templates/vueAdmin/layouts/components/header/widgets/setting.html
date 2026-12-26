@@ -7,31 +7,33 @@
         <a-button type="primary">
           <a-icon :style="toolboxIconStyle" type="setting"></a-icon>
         </a-button>
-        <a-menu slot="overlay">
-          <a-menu-item key="1" @click="showPassword">
-            <a-icon type="edit"></a-icon>
-            <span>{% trans "修改密码" %}</span>
-          </a-menu-item>
-          <a-menu-divider />
-          <a-menu-item key="0" @click="logout">
-            <a-icon type="logout"></a-icon>
-            <span>{% trans "注销用户" %}</span>
-          </a-menu-item>
-        </a-menu>
+        <template #overlay>
+          <a-menu>
+            <a-menu-item key="1" @click="showPassword">
+              <a-icon type="edit"></a-icon>
+              <span>{% trans "修改密码" %}</span>
+            </a-menu-item>
+            <a-menu-divider></a-menu-divider>
+            <a-menu-item key="0" @click="logout">
+              <a-icon type="logout"></a-icon>
+              <span>{% trans "注销用户" %}</span>
+            </a-menu-item>
+          </a-menu>
+        </template>
       </a-dropdown>
     </div>
 
-    {# Change Passwod Dialog Section #}
-    <a-modal title="{% trans 'Change password' %}" v-model="pwdVisible" :footer="null" width="648px" @cancel="passwordClose">
+    <a-modal title="{% trans 'Change password' %}" v-model:open="pwdVisible" :footer="null" width="648px" @cancel="passwordClose">
       <iframe-wrapper :href="pwdLink" height="420px" width="600px" overflow="hidden"></iframe-wrapper>
     </a-modal>
-    {# Change Passwod Dialog Section #}
+    <form id="vue-admin-logout-form" method="post" action="{% url 'admin:logout' %}" style="display:none">
+      {% csrf_token %}
+    </form>
   </li>
 </script>
 
 <script type="application/javascript">
-  Vue.component('suit-header-setting', {
-    delimiters: ['<%', '%>'],
+  VueAdmin.component('suit-header-setting', {
     template: '#suit-header-setting',
     data: function () {
       return {
@@ -58,7 +60,7 @@
           okType: 'danger',
           cancelText: '{% trans "No" %}',
           onOk() {
-            window.location.href = '{% url "admin:logout" %}';
+            document.getElementById('vue-admin-logout-form').submit();
           }
         });
       },

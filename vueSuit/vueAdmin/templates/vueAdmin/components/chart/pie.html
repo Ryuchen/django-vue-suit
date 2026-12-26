@@ -5,12 +5,12 @@
 
 <script type="text/x-template" id="demo-workplace-pie-chart">
   <a-card :bordered="false">
-    <span slot="title">
-      <a-icon type="link" ></a-icon> {% trans '招生占比' %}
-    </span>
+    <template #title>
+      <a-icon type="link"></a-icon> {% trans '招生占比' %}
+    </template>
     <div style="text-align: center">
       <a-button-group>
-        <a-button v-for="enrollYear in enrollYears" :key="'year-button-'+enrollYear" size="small" @click.native="selectEnrollYear(enrollYear)"><% enrollYear %></a-button>
+        <a-button v-for="enrollYear in enrollYears" :key="'year-button-'+enrollYear" size="small" @click="selectEnrollYear(enrollYear)">[[ enrollYear ]]</a-button>
       </a-button-group>
     </div>
     <a-layout-content>
@@ -21,9 +21,7 @@
 </script>
 
 <script type="application/javascript">
-Vue.prototype.$http = axios;
-Vue.component('demo-workplace-pie-chart', {
-  delimiters: ['<%', '%>'],
+VueAdmin.component('demo-workplace-pie-chart', {
   props: ['source'],
   template: '#demo-workplace-pie-chart',
   data: function () {
@@ -112,7 +110,7 @@ Vue.component('demo-workplace-pie-chart', {
     },
     getEnrollRatioData(callback) {
       let _this = this;
-      this.$http.get(_this.source, {})
+      axios.get(_this.source, {})
           .then(function (res) {
             const data = res.data.data.ratio;
             _this.total = data.reduce((pre, now) => now.total + pre, 0);
@@ -131,7 +129,7 @@ Vue.component('demo-workplace-pie-chart', {
     },
     selectEnrollYear(value) {
       let _this = this;
-      this.$http.get(_this.source, { params: { year: value }})
+      axios.get(_this.source, { params: { year: value }})
           .then(function (res) {
             const data = res.data.data.ratio;
             _this.total = data.reduce((pre, now) => now.total + pre, 0);

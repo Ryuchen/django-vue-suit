@@ -1,8 +1,10 @@
 # Register your models here.
 
+from django.db import models as django_models
+
 from . import models
 
-from vueSuit import vueAdmin
+from vueSuit import vueAdmin, vueForms
 
 
 class ThesisPlaCheckInline(vueAdmin.TabularInline):
@@ -20,6 +22,26 @@ class ThesisBlindReviewInline(vueAdmin.TabularInline):
 
 
 class ThesisAdmin(vueAdmin.ModelAdmin):
+    vue_style = {
+        'form': {'labelWidth': 120},
+        'input': {'size': 'middle', 'style': {'width': '320px'}},
+        'select': {'allowClear': True, 'style': {'minWidth': '180px'}},
+        'button': {'type': 'primary', 'size': 'middle'},
+        'list': {'class': 'thesis-list'},
+        'filter': {'size': 'middle'},
+        'inline': {'size': 'small'},
+        'fields': {
+            'the_title': {'style': {'width': '420px'}},
+        },
+    }
+    formfield_overrides = {
+        django_models.CharField: {
+            'widget': vueForms.TextInput(vttrs={
+                'size': 'large',
+                'style': {'width': '420px'},
+            }),
+        },
+    }
     actions_on_top = True
     list_filter = [
         'the_is_superb',

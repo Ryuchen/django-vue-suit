@@ -1,0 +1,75 @@
+{% load i18n vueAdmin_urls vueAdmin_modify %}
+<div class="js-inline-admin-formset inline-group vue-admin-inline"
+     id="{{ inline_admin_formset.formset.prefix }}-group"
+     data-inline-type="tabular"
+     data-inline-formset="{{ inline_admin_formset.inline_formset_data }}">
+  {{ inline_admin_formset.formset.management_form }}
+  <a-divider orientation="left">
+    {% if inline_admin_formset.formset.max_num == 1 %}
+      {{ inline_admin_formset.opts.verbose_name|capfirst }}
+    {% else %}
+      {{ inline_admin_formset.opts.verbose_name_plural|capfirst }}
+    {% endif %}
+  </a-divider>
+  {{ inline_admin_formset.formset.non_form_errors }}
+  <div class="vue-admin-table ant-table-wrapper">
+    <table class="vue-admin-list-table">
+      <thead class="ant-table-thead">
+        <tr>
+          <th></th>
+          {% for field in inline_admin_formset.fields %}
+            <th class="column-{{ field.name }}{% if field.widget.is_hidden %} hidden{% endif %}">{{ field.label|capfirst }}</th>
+          {% endfor %}
+          <th>{% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission %}{% trans "Delete?" %}{% endif %}</th>
+        </tr>
+      </thead>
+      <tbody class="ant-table-tbody">
+        {% for inline_admin_form in inline_admin_formset %}
+          {% if inline_admin_form.form.non_field_errors %}
+            <tr class="row-form-errors"><td colspan="{{ inline_admin_form|cell_count }}">{{ inline_admin_form.form.non_field_errors }}</td></tr>
+          {% endif %}
+          <tr class="form-row ant-table-row {% if inline_admin_form.original or inline_admin_form.show_url %}has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} empty-form{% endif %}"
+              id="{{ inline_admin_formset.formset.prefix }}-{% if forloop.last and inline_admin_formset.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
+            <td class="original">
+              {% if inline_admin_form.original or inline_admin_form.show_url %}
+                {% if inline_admin_form.original %}
+                  {{ inline_admin_form.original }}
+                  {% if inline_admin_form.model_admin.show_change_link and inline_admin_form.model_admin.has_registered_model %}
+                    <a href="{% url inline_admin_form.model_admin.opts|admin_urlname:'change' inline_admin_form.original.pk|admin_urlquote %}">{% if inline_admin_formset.has_change_permission %}{% trans "Change" %}{% else %}{% trans "View" %}{% endif %}</a>
+                  {% endif %}
+                {% endif %}
+                {% if inline_admin_form.show_url %}<a href="{{ inline_admin_form.absolute_url }}">{% trans "View on site" %}</a>{% endif %}
+              {% endif %}
+              {% if inline_admin_form.needs_explicit_pk_field %}{{ inline_admin_form.pk_field.field }}{% endif %}
+              {% if inline_admin_form.fk_field %}{{ inline_admin_form.fk_field.field }}{% endif %}
+            </td>
+            {% for fieldset in inline_admin_form %}
+              {% for line in fieldset %}
+                {% for field in line %}
+                  <td class="{% if field.field.name %}field-{{ field.field.name }}{% endif %}{% if field.field.is_hidden %} hidden{% endif %}">
+                    {% if field.is_readonly %}
+                      {{ field.contents }}
+                    {% else %}
+                      {{ field.field.errors }}
+                      {{ field.field }}
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              {% endfor %}
+            {% endfor %}
+            <td class="delete">
+              {% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and inline_admin_form.original %}
+                {{ inline_admin_form.deletion_field.field }}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if inline_admin_formset.has_add_permission %}
+    <a-space class="vue-admin-inline-actions">
+      <a-button class="vue-admin-inline-add" type="{{ vue_style.button.type|default:'default' }}" size="{{ vue_style.button.size|default:'middle' }}" data-inline-prefix="{{ inline_admin_formset.formset.prefix }}">{% trans "Add another" %}</a-button>
+    </a-space>
+  {% endif %}
+</div>
