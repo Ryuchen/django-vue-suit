@@ -54,6 +54,7 @@
       :value="field.value"
       :input-id="field.id"
       :size="styleProps.size"
+      :rows="styleProps.rows"
       :component-class="styleProps.componentClass"
       :component-style="styleProps.componentStyle"
     ></vue-admin-textarea>
@@ -73,6 +74,7 @@
       :value="field.value"
       :checked="field.checked"
       :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
     ></vue-admin-checkbox>
     <vue-admin-date
       v-else-if="field.type === 'date'"
@@ -116,6 +118,7 @@
       :selected="field.value"
       :size="styleProps.size"
       :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
     ></vue-admin-radio>
     <vue-admin-checkbox-group
       v-else-if="field.type === 'checkbox_group'"
@@ -124,6 +127,7 @@
       :options="field.options"
       :selected="field.value"
       :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
     ></vue-admin-checkbox-group>
     <vue-admin-autocomplete
       v-else-if="field.type === 'autocomplete'"
@@ -150,6 +154,7 @@
       :size="styleProps.size"
       :button-type="styleProps.buttonType"
       :component-class="styleProps.componentClass"
+      :component-style="styleProps.componentStyle"
     ></vue-admin-file>
     <span v-else-if="field.type === 'multi'" class="vue-admin-split-datetime">
       <vue-admin-field v-for="(child, index) in field.widgets" :key="child.name + '-' + index" :field="child"></vue-admin-field>

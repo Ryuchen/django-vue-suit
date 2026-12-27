@@ -66,11 +66,31 @@
     }
   }
 
+  var fontFamily = window.getComputedStyle(document.documentElement).getPropertyValue('--va-font').trim();
+  var antdTheme = fontFamily ? { token: { fontFamily: fontFamily } } : undefined;
+
+  if (fontFamily && window.G2 && window.G2.Global) {
+    var visited = new Set();
+    var setChartFont = function (value) {
+      if (!value || typeof value !== 'object' || visited.has(value)) return;
+      visited.add(value);
+      Object.keys(value).forEach(function (key) {
+        if (key === 'fontFamily') {
+          value[key] = fontFamily;
+        } else {
+          setChartFont(value[key]);
+        }
+      });
+    };
+    setChartFont(window.G2.Global);
+  }
+
   var app = Vue.createApp({
     mixins: window.mixins.mixins,
     data: function () {
       return {
-        antdLocale: antdLocale || undefined
+        antdLocale: antdLocale || undefined,
+        antdTheme: antdTheme
       };
     },
     created: function () {

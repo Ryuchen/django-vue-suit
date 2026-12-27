@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Support Django 5.2 LTS through 6.1, keep the demo on Django 6.1.4, and keep host widget subclasses, custom Vue filter templates, and ModelAdmin Media declarations.
+- Let declared widget widths show on the change form instead of forcing every control to full width.
 - Upgrade the demo stack to Django 6.1.4, Vue 3.5.48, Ant Design Vue 4.2.6, and Vuex 4.1.0.
 - Require Python 3.12 or newer.
 - Vendor browser builds so runtime still does not need Node.

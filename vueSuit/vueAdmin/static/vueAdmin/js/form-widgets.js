@@ -40,7 +40,8 @@
     buttonType: String,
     allowClear: { default: false },
     componentClass: String,
-    componentStyle: { default: '' }
+    componentStyle: { default: '' },
+    rows: { default: null }
   };
 
   function styleComputed() {
@@ -156,7 +157,12 @@
       data: function () {
         return { current: this.value == null ? '' : String(this.value) };
       },
-      computed: styleComputed(),
+      computed: Object.assign({
+        rowCount: function () {
+          var rows = parseInt(this.rows, 10);
+          return rows > 0 ? rows : undefined;
+        }
+      }, styleComputed()),
       methods: {
         submitValue: function () {
           return this.current;
@@ -167,7 +173,7 @@
       },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<a-textarea v-model:value="current" :id="inputId" :style="resolvedStyle"></a-textarea>' +
+          '<a-textarea v-model:value="current" :id="inputId" :size="size || undefined" :rows="rowCount" :style="resolvedStyle"></a-textarea>' +
         '</span>'
     });
 
@@ -220,7 +226,7 @@
       },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<a-checkbox v-model:checked="current" :id="inputId"></a-checkbox>' +
+          '<a-checkbox v-model:checked="current" :id="inputId" :style="resolvedStyle"></a-checkbox>' +
         '</span>'
     });
 
@@ -374,7 +380,7 @@
       },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<a-radio-group v-model:value="current" :id="inputId" :size="size || undefined">' +
+          '<a-radio-group v-model:value="current" :id="inputId" :size="size || undefined" :style="resolvedStyle">' +
             '<a-radio v-for="option in optionList" :key="option.value" :value="option.value">[[ option.label ]]</a-radio>' +
           '</a-radio-group>' +
         '</span>'
@@ -411,7 +417,7 @@
       },
       template:
         '<span class="vue-admin-field" :class="componentClass">' +
-          '<a-checkbox-group v-model:value="current" :id="inputId" :options="optionList"></a-checkbox-group>' +
+          '<a-checkbox-group v-model:value="current" :id="inputId" :options="optionList" :style="resolvedStyle"></a-checkbox-group>' +
         '</span>'
     });
 
@@ -450,7 +456,7 @@
         applyValue: function () {}
       },
       template:
-        '<span class="vue-admin-field vue-admin-file" :class="componentClass">' +
+        '<span class="vue-admin-field vue-admin-file" :class="componentClass" :style="resolvedStyle">' +
           '<a-button v-if="currentUrl" type="link" :href="currentUrl">[[ currentLabel ]]</a-button>' +
           '<input ref="file" class="vue-admin-file-input" type="file" :id="inputId" @change="onChange">' +
           '<a-button :size="size || undefined" :type="buttonType || \'default\'" @click="pick"><a-icon type="upload"></a-icon> [[ chooseFileLabel ]]</a-button>' +

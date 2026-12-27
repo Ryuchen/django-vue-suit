@@ -84,7 +84,11 @@
             <a-form class="ant-advanced-search-form" layout="inline">
               <div class="vue-admin-filter-row">
                 {% for spec in cl.filter_specs %}
-                  <demo-filter-select :data='JSON.parse(`{% adv_list_filter cl spec %}`)'></demo-filter-select>
+                  {% if spec.template == 'vueAdmin/filter.html' %}
+                    <demo-filter-select :data='JSON.parse(`{% adv_list_filter cl spec %}`)'></demo-filter-select>
+                  {% else %}
+                    {% include spec.template %}
+                  {% endif %}
                 {% endfor %}
               </div>
             </a-form>

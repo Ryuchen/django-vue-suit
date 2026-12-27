@@ -12,7 +12,7 @@
         <a-typography-title :level="4">{% trans "Lock screen" %}</a-typography-title>
         <a-input-password v-model:value="unlockPassword" placeholder="{% trans "Password" %}" @pressEnter="unlockScreen"></a-input-password>
         <a-typography-text v-if="unlockError" type="danger">[[ unlockError ]]</a-typography-text>
-        <div style="margin-top: 12px;">
+        <div style="margin-top: 16px;">
           <a-button type="primary" @click="unlockScreen">{% trans "Unlock" %}</a-button>
         </div>
       </div>
@@ -23,7 +23,7 @@
       <a-layout>
         <a-layout-content>
           <div class="card-container" id="content-wrapper">
-            <a-tabs hide-add type="editable-card" :tab-bar-gutter="1" v-model:activeKey="activeKey"
+            <a-tabs hide-add type="editable-card" :tab-bar-gutter="4" v-model:activeKey="activeKey"
                 @edit="onEdit"
                 @tabClick="onSelect"
             >

@@ -167,6 +167,7 @@
   width: auto;
   max-width: none;
   padding: 0 0 8px;
+  line-height: 20px;
   text-align: left;
 }
 
@@ -183,7 +184,7 @@
 }
 
 .vue-content #changelist .pagination {
-  margin: 12px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   text-align: left;
 }
@@ -224,7 +225,7 @@
 }
 
 #passport-container .ant-form-item {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
 }
 
 #passport-container .ant-form-item-row {
@@ -237,6 +238,7 @@
   width: auto;
   max-width: none;
   padding: 0 0 8px;
+  line-height: 20px;
   text-align: left;
 }
 

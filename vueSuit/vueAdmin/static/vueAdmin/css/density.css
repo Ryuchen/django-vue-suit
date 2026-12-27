@@ -166,7 +166,8 @@ fieldset,
   padding: 16px 20px 24px;
 }
 
-.vue-admin-home-section {
+.vue-admin-home-section,
+.vue-admin-overview > * {
   margin: 0 0 16px;
 }
 
@@ -205,7 +206,7 @@ fieldset,
   column-gap: 12px;
   width: 100%;
   min-height: 28px;
-  padding: 3px 0;
+  padding: 4px 0;
   border-bottom: 1px solid var(--va-line);
 }
 
@@ -224,7 +225,7 @@ fieldset,
 
 .vue-admin-recent-time {
   display: block;
-  margin: 0 0 2px;
+  margin: 0 0 4px;
   color: var(--va-text-muted);
 }
 
@@ -369,7 +370,7 @@ a.ant-btn-primary > span {
 .ant-table-thead > tr > th,
 .ant-table-tbody > tr > td {
   height: 36px !important;
-  padding: 6px 8px !important;
+  padding: 8px !important;
   background: var(--va-surface);
   border-bottom: 1px solid var(--va-line);
   color: var(--va-text);
@@ -446,6 +447,11 @@ a.ant-btn-primary > span {
 
 .vue-admin-inline {
   margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.vue-admin-inline .vue-admin-table.ant-table-wrapper {
+  margin-bottom: 16px;
 }
 
 .ant-table-tbody > tr:hover > td {
@@ -453,11 +459,12 @@ a.ant-btn-primary > span {
 }
 
 #toolbar,
+.vue-content #content-main #changelist #toolbar,
 #changelist-filter,
 #changelist-form,
 .vue-admin-actions,
 .submit-row {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
 }
 
 #changelist-filter .vue-admin-filter-row,
@@ -475,7 +482,7 @@ a.ant-btn-primary > span {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 24px;
-  row-gap: 8px;
+  row-gap: 16px;
   align-items: start;
 }
 
@@ -490,7 +497,7 @@ a.ant-btn-primary > span {
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 24px;
-  row-gap: 8px;
+  row-gap: 16px;
   align-items: start;
 }
 
@@ -584,8 +591,8 @@ a.ant-btn-primary > span {
 .vue-admin-field-item textarea.ant-input,
 .vue-admin-field-item input.ant-input {
   display: flex;
-  width: 100% !important;
-  max-width: 100% !important;
+  width: 100%;
+  max-width: 100%;
 }
 
 .vue-admin-field-item .ant-form-item-control,
@@ -768,7 +775,11 @@ a.ant-btn-primary > span {
 
   .vue-admin-form-host > .vue-admin-form,
   #content-main .vue-admin-form,
-  .vue-admin-form-line.is-multi,
+  .vue-admin-form-line.is-multi {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
   .vue-admin-home-split,
   .vue-admin-stat-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -840,7 +851,18 @@ html body .ant-pagination,
 html body .ant-tabs,
 html body .ant-breadcrumb,
 html body .ant-picker,
-html body .ant-input-number {
+html body .ant-input-number,
+html body [class^="ant-"]:not(.anticon):not(.anticon *),
+html body [class*=" ant-"]:not(.anticon):not(.anticon *),
+html body label,
+html body .ant-form-item-required::before,
+html body .ant-table th,
+html body .ant-table td,
+html body .ant-pagination button,
+html body .g2-tooltip,
+html body .g2-tooltip *,
+html body .g2-legend,
+html body .g2-legend * {
   font-family: var(--va-font) !important;
   font-synthesis: none;
 }

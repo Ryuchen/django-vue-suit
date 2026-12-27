@@ -79,6 +79,11 @@ def sanitize_component_style(raw, group='input'):
                 clean['labelWidth'] = value
             else:
                 _report('ignored invalid labelWidth: %r' % (value,))
+        elif key == 'rows' and group == 'input':
+            if isinstance(value, int) and value > 0:
+                clean['rows'] = value
+            else:
+                _report('ignored invalid rows: %r' % (value,))
         else:
             _report('ignored unsupported style key: %r' % (key,))
     return clean
@@ -189,6 +194,8 @@ def props_for_template(style):
         props['component_class'] = style['class']
     if style.get('style'):
         props['component_style'] = json.dumps(style['style'], separators=(',', ':'))
+    if style.get('rows'):
+        props['rows'] = style['rows']
     return props
 
 

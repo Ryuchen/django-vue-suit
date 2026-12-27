@@ -254,8 +254,24 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
         apply_widget_style(widget, self, field_name)
         return formfield
 
+    def _widget_choices(self, widget, formfield):
+        if formfield is not None and hasattr(formfield, 'choices'):
+            return formfield.choices
+        return getattr(widget, 'choices', ())
+
+    def _converted_widget(self, widget, replacement):
+        input_type = getattr(widget, 'input_type', None)
+        if input_type and hasattr(replacement, 'input_type'):
+            replacement.input_type = input_type
+        return replacement
+
     def _vue_widget_for(self, widget, formfield):
-        """Return a widget that renders with Vue / Ant Design Vue."""
+        """Return a widget that renders with Vue / Ant Design Vue.
+
+        Only Django's own widget classes, and this admin's own widget classes,
+        are converted. A host subclass is kept so its template, render, and
+        Media stay in place.
+        """
         if isinstance(widget, vueForms.Widget):
             return widget
         if isinstance(widget, (
@@ -266,42 +282,56 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
             widgets.RelatedFieldWidgetWrapper,
         )):
             return widget
-        if isinstance(widget, forms.RadioSelect):
-            replacement = vueForms.RadioSelect(attrs=widget.attrs)
-            replacement.choices = formfield.choices
+
+        widget_class = widget.__class__
+        choice_map = {
+            forms.RadioSelect: vueForms.RadioSelect,
+            forms.CheckboxSelectMultiple: vueForms.CheckboxSelectMultiple,
+            forms.SelectMultiple: vueForms.SelectMultiple,
+            forms.NullBooleanSelect: vueForms.NullBooleanSelect,
+            forms.Select: vueForms.Select,
+            widgets.AdminRadioSelect: vueForms.RadioSelect,
+            widgets.FilteredSelectMultiple: vueForms.SelectMultiple,
+        }
+        if widget_class in choice_map:
+            replacement = choice_map[widget_class](attrs=widget.attrs)
+            replacement.choices = self._widget_choices(widget, formfield)
             return replacement
-        if isinstance(widget, forms.CheckboxSelectMultiple):
-            replacement = vueForms.CheckboxSelectMultiple(attrs=widget.attrs)
-            replacement.choices = formfield.choices
-            return replacement
-        if isinstance(widget, forms.SelectMultiple):
-            replacement = vueForms.SelectMultiple(attrs=widget.attrs)
-            replacement.choices = formfield.choices
-            return replacement
-        if isinstance(widget, forms.Select):
-            replacement = vueForms.Select(attrs=widget.attrs)
-            replacement.choices = formfield.choices
-            return replacement
-        if isinstance(widget, forms.CheckboxInput):
-            return vueForms.CheckboxInput(attrs=widget.attrs)
-        if isinstance(widget, forms.Textarea):
-            return vueForms.Textarea(attrs=widget.attrs)
-        if isinstance(widget, forms.ClearableFileInput):
-            return vueForms.ClearableFileInput(attrs=widget.attrs)
-        if isinstance(widget, forms.FileInput):
-            return vueForms.FileInput(attrs=widget.attrs)
-        if isinstance(widget, forms.SplitDateTimeWidget):
-            return vueForms.SplitDateTimeWidget(attrs=widget.attrs)
-        if isinstance(widget, forms.DateTimeInput):
-            return vueForms.DateTimeInput(attrs=widget.attrs)
-        if isinstance(widget, forms.DateInput):
-            return vueForms.DateInput(attrs=widget.attrs)
-        if isinstance(widget, forms.TimeInput):
-            return vueForms.TimeInput(attrs=widget.attrs)
-        if isinstance(widget, forms.NumberInput):
-            return vueForms.NumberInput(attrs=widget.attrs)
-        if isinstance(widget, (forms.TextInput, forms.EmailInput, forms.URLInput, forms.PasswordInput)):
-            return vueForms.TextInput(attrs=widget.attrs)
+
+        plain_map = {
+            forms.CheckboxInput: vueForms.CheckboxInput,
+            forms.Textarea: vueForms.Textarea,
+            forms.ClearableFileInput: vueForms.ClearableFileInput,
+            forms.FileInput: vueForms.FileInput,
+            forms.SplitDateTimeWidget: vueForms.SplitDateTimeWidget,
+            forms.DateTimeInput: vueForms.DateTimeInput,
+            forms.DateInput: vueForms.DateInput,
+            forms.TimeInput: vueForms.TimeInput,
+            forms.NumberInput: vueForms.NumberInput,
+            forms.EmailInput: vueForms.EmailInput,
+            forms.URLInput: vueForms.URLInput,
+            forms.PasswordInput: vueForms.PasswordInput,
+            forms.HiddenInput: vueForms.HiddenInput,
+            forms.TextInput: vueForms.TextInput,
+            widgets.AdminFileWidget: vueForms.ClearableFileInput,
+            widgets.AdminSplitDateTime: vueForms.SplitDateTimeWidget,
+            widgets.AdminDateWidget: vueForms.DateInput,
+            widgets.AdminTimeWidget: vueForms.TimeInput,
+            widgets.AdminTextareaWidget: vueForms.Textarea,
+            widgets.AdminEmailInputWidget: vueForms.EmailInput,
+            widgets.AdminURLFieldWidget: vueForms.URLInput,
+            widgets.AdminIntegerFieldWidget: vueForms.NumberInput,
+            widgets.AdminBigIntegerFieldWidget: vueForms.NumberInput,
+            widgets.AdminTextInputWidget: vueForms.TextInput,
+            widgets.AdminUUIDInputWidget: vueForms.TextInput,
+        }
+        for source in ('ColorInput', 'SearchInput', 'TelInput'):
+            source_class = getattr(forms, source, None)
+            if source_class is not None:
+                plain_map[source_class] = vueForms.TextInput
+        if widget_class in plain_map:
+            replacement = plain_map[widget_class](attrs=widget.attrs)
+            return self._converted_widget(widget, replacement)
         return widget
 
     def formfield_for_choice_field(self, db_field, request, **kwargs):
@@ -482,7 +512,7 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
         """Hook for specifying which fields can be sorted in the changelist."""
         return self.sortable_by if self.sortable_by is not None else self.get_list_display(request)
 
-    def lookup_allowed(self, lookup, value):
+    def lookup_allowed(self, lookup, value, request=None):
         from .filters import SimpleListFilter
 
         model = self.model

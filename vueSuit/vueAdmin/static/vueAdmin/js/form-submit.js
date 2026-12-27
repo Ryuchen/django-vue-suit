@@ -128,6 +128,32 @@
         var match = this.hiddenFields.filter(function (field) { return field.name === name; })[0];
         return match ? match.value : '';
       },
+      nativeFields: function (submitted) {
+        var fields = [];
+        if (!this.$el || !this.$el.querySelectorAll) return fields;
+        var nodes = this.$el.querySelectorAll('input[name], select[name], textarea[name]');
+        Array.prototype.forEach.call(nodes, function (node) {
+          if (!node.name || node.disabled || submitted[node.name]) return;
+          var type = (node.type || '').toLowerCase();
+          if (type === 'submit' || type === 'button' || type === 'reset' || type === 'image' || type === 'file') {
+            if (type === 'file' && node.files) {
+              Array.prototype.forEach.call(node.files, function (file) {
+                fields.push([node.name, file]);
+              });
+            }
+            return;
+          }
+          if ((type === 'checkbox' || type === 'radio') && !node.checked) return;
+          if (node.tagName === 'SELECT' && node.multiple) {
+            Array.prototype.forEach.call(node.selectedOptions || [], function (option) {
+              fields.push([node.name, option.value]);
+            });
+            return;
+          }
+          fields.push([node.name, node.value]);
+        });
+        return fields;
+      },
       collect: function (buttonName, buttonValue) {
         var fields = [];
         if (this.csrfToken) fields.push(['csrfmiddlewaretoken', this.csrfToken]);
@@ -135,14 +161,19 @@
           if (!field || !field.name) return;
           fields.push([field.name, field.value == null ? '' : field.value]);
         });
+        var submitted = {};
         this.getters.forEach(function (entry) {
           var value = entry.getValue();
           if (value === undefined) return;
+          submitted[entry.name] = true;
           if (Array.isArray(value)) {
             value.forEach(function (item) { fields.push([entry.name, item]); });
           } else {
             fields.push([entry.name, value]);
           }
+        });
+        this.nativeFields(submitted).forEach(function (pair) {
+          fields.push(pair);
         });
         if (buttonName) fields.push([buttonName, buttonValue == null ? '' : buttonValue]);
         return fields;

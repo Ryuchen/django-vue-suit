@@ -8,7 +8,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 16px;
+  gap: 8px 16px;
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
@@ -17,7 +17,7 @@
 .vue-admin-pie-legend li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--va-text);
   font-size: 13px;
   line-height: 20px;

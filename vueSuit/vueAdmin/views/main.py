@@ -105,12 +105,27 @@ class ChangeList:
                 del lookup_params[ignored]
         return lookup_params
 
+    def _lookup_allowed(self, lookup, value, request):
+        """Call lookup_allowed with request when the override accepts it."""
+        import inspect
+        method = self.model_admin.lookup_allowed
+        parameters = inspect.signature(method).parameters
+        accepts_request = (
+            'request' in parameters
+            or any(item.kind == inspect.Parameter.VAR_POSITIONAL for item in parameters.values())
+            or any(item.kind == inspect.Parameter.VAR_KEYWORD for item in parameters.values())
+            or len(parameters) >= 3
+        )
+        if accepts_request:
+            return method(lookup, value, request)
+        return method(lookup, value)
+
     def get_filters(self, request):
         lookup_params = self.get_filters_params()
         use_distinct = False
 
         for key, value in lookup_params.items():
-            if not self.model_admin.lookup_allowed(key, value):
+            if not self._lookup_allowed(key, value, request):
                 raise DisallowedModelAdminLookup("Filtering by %s not allowed" % key)
 
         filter_specs = []

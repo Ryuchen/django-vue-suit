@@ -2,5 +2,6 @@
   name="{{ widget.name }}"
   value="{% if widget.value != None %}{{ widget.value|stringformat:'s' }}{% endif %}"
   input-id="{{ widget.attrs.id }}"
+  {% if not widget.vue_props.rows and widget.attrs.rows %}rows="{{ widget.attrs.rows }}"{% endif %}
   {% include "vueForms/widgets/style_attrs.html" %}
 ></vue-admin-textarea>

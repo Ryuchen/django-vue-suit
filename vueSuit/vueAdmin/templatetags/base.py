@@ -1,6 +1,30 @@
+import inspect
+
 from django.template.exceptions import TemplateSyntaxError
-from django.template.library import InclusionNode, parse_bits
-from django.utils.inspect import getfullargspec
+from django.template.library import InclusionNode
+from django.template.library import parse_bits as django_parse_bits
+
+try:
+    from django.utils.inspect import getfullargspec
+except ImportError:  # Django 5.2 and 6.0 keep this on the stdlib inspect module.
+    from inspect import getfullargspec
+
+
+_PARSE_BITS_TAKES_CONTEXT = 'takes_context' in inspect.signature(django_parse_bits).parameters
+
+
+def parse_bits(parser, bits, params, varargs, varkw, defaults, kwonly,
+               kwonly_defaults, takes_context, name):
+    """Call Django's parse_bits on 5.2, 6.0, and 6.1."""
+    if _PARSE_BITS_TAKES_CONTEXT:
+        return django_parse_bits(
+            parser, bits, params, varargs, varkw, defaults, kwonly,
+            kwonly_defaults, takes_context, name,
+        )
+    return django_parse_bits(
+        parser, bits, params, varargs, varkw, defaults, kwonly,
+        kwonly_defaults, name,
+    )
 
 
 class InclusionAdminNode(InclusionNode):
@@ -12,7 +36,9 @@ class InclusionAdminNode(InclusionNode):
     def __init__(self, parser, token, func, template_name, takes_context=True):
         self.template_name = template_name
         params, varargs, varkw, defaults, kwonly, kwonly_defaults, _ = getfullargspec(func)
-        if takes_context:
+        # Django 5.2 and 6.0 parse_bits still strips the leading context
+        # argument. Django 6.1 does that in inclusion_tag instead.
+        if takes_context and not _PARSE_BITS_TAKES_CONTEXT:
             if params and params[0] == 'context':
                 del params[0]
             else:
@@ -20,10 +46,15 @@ class InclusionAdminNode(InclusionNode):
                     "%r sets takes_context=True so %r must have a first argument of 'context'"
                     % (token.split_contents()[0], func.__name__)
                 )
+        elif takes_context and not (params and params[0] == 'context'):
+            raise TemplateSyntaxError(
+                "%r sets takes_context=True so %r must have a first argument of 'context'"
+                % (token.split_contents()[0], func.__name__)
+            )
         bits = token.split_contents()
         args, kwargs = parse_bits(
             parser, bits[1:], params, varargs, varkw, defaults, kwonly,
-            kwonly_defaults, bits[0],
+            kwonly_defaults, takes_context, bits[0],
         )
         super().__init__(func, takes_context, args, kwargs, filename=None)
 

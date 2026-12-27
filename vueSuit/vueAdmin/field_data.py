@@ -141,6 +141,8 @@ def _style_props(widget, context_widget):
         style['componentClass'] = props['component_class']
     if props.get('component_style'):
         style['componentStyle'] = props['component_style']
+    if props.get('rows'):
+        style['rows'] = props['rows']
     return style
 
 
