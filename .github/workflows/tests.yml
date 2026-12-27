@@ -1,0 +1,74 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Django ${{ matrix.django }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        django:
+          - ">=5.2,<5.3"
+          - ">=6.0,<6.1"
+          - ">=6.1,<6.2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and Django
+        run: |
+          python -m pip install -U pip setuptools wheel
+          python -m pip install -e .
+          python -m pip install "Django${{ matrix.django }}"
+          python -c "import django, vueSuit; print(django.get_version(), vueSuit.__version__)"
+      - name: Run plugin tests
+        run: python tests/runtests.py
+
+  package:
+    name: Build wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build distributions
+        run: |
+          python -m pip install -U pip setuptools wheel build
+          python -m build
+      - name: Check wheel contents
+        run: |
+          python - <<'PY'
+          import pathlib
+          import zipfile
+
+          wheels = list(pathlib.Path("dist").glob("*.whl"))
+          assert len(wheels) == 1, wheels
+          wheel = wheels[0]
+          with zipfile.ZipFile(wheel) as archive:
+              names = archive.namelist()
+          required = [
+              "vueSuit/vueAdmin/migrations/0001_initial.py",
+              "vueSuit/vueAdmin/static/vueAdmin/css/density.css",
+              "vueSuit/vueAdmin/static/vueAdmin/css/base-surface.css",
+              "vueSuit/vueAdmin/static/vueAdmin/js/theme.js",
+              "vueSuit/vueAdmin/templates/vueAdmin/pages/passport/login.html",
+              "vueSuit/vueForms/templates/vueForms/widgets/input.html",
+          ]
+          missing = [name for name in required if name not in names]
+          assert not missing, missing
+          forbidden = [
+              name for name in names
+              if name.startswith("demo/")
+              or name.endswith(".pyc")
+              or "__pycache__" in name
+              or name.endswith("db.sqlite3")
+          ]
+          assert not forbidden, forbidden
+          print(f"{wheel.name}: {len(names)} files")
+          PY
