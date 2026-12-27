@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -36,7 +36,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://ryuchen.github.io"
+Homepage = "https://github.com/Ryuchen/django-vue-suit"
+Repository = "https://github.com/Ryuchen/django-vue-suit"
+Documentation = "https://github.com/Ryuchen/django-vue-suit/tree/develop/docs"
+Changelog = "https://github.com/Ryuchen/django-vue-suit/blob/develop/CHANGELOG.md"
+Issues = "https://github.com/Ryuchen/django-vue-suit/issues"
 
 [tool.setuptools]
 include-package-data = true
@@ -44,6 +48,8 @@ zip-safe = false
 
 [tool.setuptools.packages.find]
 include = ["vueSuit*"]
+exclude = ["vueSuit.__pycache__", "vueSuit.*.__pycache__", "vueSuit.*.*.__pycache__"]
+namespaces = false
 
 [tool.setuptools.dynamic]
 version = { attr = "vueSuit.__version__" }
@@ -52,3 +58,6 @@ version = { attr = "vueSuit.__version__" }
 "vueSuit.vueAdmin" = ["templates/**/*", "static/**/*", "locale/**/*"]
 "vueSuit.vueForms" = ["templates/**/*"]
 "vueSuit.vuePacks" = ["**/*.html"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["__pycache__", "*.py[cod]", "*.pyc", "*.pyo"]

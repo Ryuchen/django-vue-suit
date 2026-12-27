@@ -6,8 +6,18 @@ django-vue-suit 把模型注册、表单配置与页面展示放在 Python 侧�
 
 需要 Python 3.12 或更新版本，以及 Django 5.2 LTS 到 6.1，也就是 `django>=5.2,<6.2`。演示工程继续使用 Django 6.1.4。
 
+这个包还没有发布到 PyPI，现在不能靠 `pip install vueSuit` 安装。发布之前，从源码或本地构建的发行包安装：
+
 ```bash
-pip install vueSuit
+pip install /path/to/django-vue-suit
+```
+
+或者先构建 wheel，再安装该文件：
+
+```bash
+python -m pip install -U pip setuptools wheel build
+python -m build
+pip install dist/vuesuit-0.1.0-py3-none-any.whl
 ```
 
 本地开发可以从仓库安装当前代码：
@@ -16,7 +26,7 @@ pip install vueSuit
 pip install -e .
 ```
 
-安装之后，宿主项目不必再把本仓库放进 `PYTHONPATH`。
+安装之后，宿主项目不必再把本仓库放进 `PYTHONPATH`。发布到 PyPI 之后，安装命令才会变成 `pip install vueSuit`。接入步骤、静态文件和已知限制见 [中文说明](docs/Chinese/index.md) 和 [English notes](docs/English/index.md)。
 
 ## 接入宿主项目
 
@@ -61,17 +71,18 @@ handler500 = "vueSuit.vueAdmin.views.errors.server_error"
 CSRF_FAILURE_VIEW = "vueSuit.vueAdmin.views.errors.csrf_failure"
 ```
 
-然后执行迁移。`vueSuit.vueAdmin` 会创建 `vue_admin_log`，用来记录后台里的新增、修改和删除。
+然后执行迁移。`vueSuit.vueAdmin` 会创建 `vue_admin_log`，用来记录后台里的新增、修改和删除。部署时再收集静态文件。
 
 ```bash
 python manage.py migrate
+python manage.py collectstatic
 ```
 
 ## 注册模型
 
 业务应用的 `AppConfig` 可以设置 `vueAdmin_icon` 和 `vueAdmin_order`。不设置时，后台菜单仍然可以打开。
 
-在业务应用的 `admin.py` 里注册模型。`vueSuit.vueAdmin` 会自动导入各应用的 `admin.py`，不必安装 `django.contrib.admin`。已有项目如果把注册写在 `vueAdmin.py`，也会被导入。同一个模型不要在两个文件里各注册一次。
+在业务应用的 `admin.py` 里注册模型。`vueSuit.vueAdmin` 会自动导入各应用的 `admin.py`，不必安装 `django.contrib.admin`。不要同时启用 `django.contrib.admin`，否则日志模型的反向关联名会冲突。已有项目如果把注册写在 `vueAdmin.py`，也会被导入。同一个模型不要在两个文件里各注册一次。
 
 ```python
 from vueSuit import vueAdmin
