@@ -85,6 +85,10 @@
     setChartFont(window.G2.Global);
   }
 
+  if (window.G2 && window.G2.Global && window.G2.Global.tooltip && window.G2.Global.tooltip['g2-tooltip']) {
+    window.G2.Global.tooltip['g2-tooltip'].padding = '8px 12px';
+  }
+
   var app = Vue.createApp({
     mixins: window.mixins.mixins,
     data: function () {

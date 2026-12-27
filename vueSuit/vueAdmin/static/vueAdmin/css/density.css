@@ -168,13 +168,13 @@ fieldset,
 
 .vue-admin-home-section,
 .vue-admin-overview > * {
-  margin: 0 0 16px;
+  margin: 0 0 32px;
 }
 
 .vue-admin-home-split {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 16px 24px;
+  gap: 0 32px;
   align-items: start;
 }
 
@@ -780,7 +780,11 @@ a.ant-btn-primary > span {
     row-gap: 16px;
   }
 
-  .vue-admin-home-split,
+  .vue-admin-home-split {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
   .vue-admin-stat-columns {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 8px;
