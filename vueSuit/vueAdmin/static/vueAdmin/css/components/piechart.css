@@ -1,0 +1,32 @@
+#demo-pie-chart {
+  width: 100%;
+  min-height: 168px;
+  overflow: visible;
+}
+
+.vue-admin-pie-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vue-admin-pie-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--va-text);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.vue-admin-pie-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}

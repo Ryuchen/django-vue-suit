@@ -9,14 +9,24 @@
         </a-button>
         <template #overlay>
           <a-menu>
+            <a-menu-item key="theme-light" @click="setTheme('light')">
+              <span>{% trans "Light" %}</span>
+            </a-menu-item>
+            <a-menu-item key="theme-dark" @click="setTheme('dark')">
+              <span>{% trans "Dark" %}</span>
+            </a-menu-item>
+            <a-menu-item key="theme-system" @click="setTheme('system')">
+              <span>{% trans "Follow system" %}</span>
+            </a-menu-item>
+            <a-menu-divider></a-menu-divider>
             <a-menu-item key="1" @click="showPassword">
               <a-icon type="edit"></a-icon>
-              <span>{% trans "修改密码" %}</span>
+              <span>{% trans "Change password" %}</span>
             </a-menu-item>
             <a-menu-divider></a-menu-divider>
             <a-menu-item key="0" @click="logout">
               <a-icon type="logout"></a-icon>
-              <span>{% trans "注销用户" %}</span>
+              <span>{% trans "Log out" %}</span>
             </a-menu-item>
           </a-menu>
         </template>
@@ -44,6 +54,11 @@
       }
     },
     methods: {
+      setTheme (value) {
+        if (window.VueAdminTheme) {
+          window.VueAdminTheme.set(value);
+        }
+      },
       showPassword () {
         this.pwdVisible = true;
       },

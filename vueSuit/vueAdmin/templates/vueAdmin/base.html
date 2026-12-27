@@ -23,14 +23,21 @@
   {% block javascript %}
 
   {% endblock %}
+  {% if user.is_authenticated %}
+    <script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
+  {% endif %}
+  {% include 'vueAdmin/includes/ui-i18n.html' %}
   {# site javascript section #}
 
   {# addtional extra stylesheet or javascript #}
   {% block extrahead %}
 
   {% endblock %}
+  <link rel="stylesheet" type="text/css" href="{% static 'vueAdmin/css/density.css' %}">
+  <link rel="stylesheet" type="text/css" href="{% static 'vueAdmin/css/base-surface.css' %}">
   {# addtional extra stylesheet or javascript #}
 
+  <script type="text/javascript" src="{% static 'vueAdmin/js/theme.js' %}"></script>
   <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0, maximum-scale=1.0">
   {% block blockbots %}
     <meta name="robots" content="NONE,NOARCHIVE">
@@ -48,6 +55,7 @@
   {# template load section #}
 
   <div id="app">
+    <a-config-provider :locale="antdLocale">
     {# site application section #}
     {% block app %}
       {# message content section #}
@@ -66,6 +74,7 @@
       {# admin site content section #}
     {% endblock %}
     {# site application section #}
+    </a-config-provider>
   </div>
 
   {# application javascript section #}

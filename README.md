@@ -121,7 +121,9 @@ class ThesisAdmin(vueAdmin.ModelAdmin):
 | [vueForms](vueSuit/vueForms/) | 把字段约束转换成前端表单配置 |
 | [vuePacks](vueSuit/vuePacks/) | 展示模块，当前管理页面不依赖它 |
 
-列表、历史和表格内联由 `a-table` 按数据渲染。排序仍使用查询参数 `o`，行选择仍提交 `_selected_action`，可编辑单元格和内联字段名保持不变。保存、删除、登录和搜索由 Vue 按原来的字段名发出；没有文件时用表单编码，有文件时用 `multipart/form-data`，CSRF 仍放在 `csrfmiddlewaretoken`。视图仍按原来的表单字段处理请求。列表、历史和内联单元格由 Vue 按结构化数据渲染。
+列表、历史和表格内联由 `a-table` 按数据渲染。排序仍使用查询参数 `o`，行选择仍提交 `_selected_action`，可编辑单元格和内联字段名保持不变。保存、删除、登录和搜索由 Vue 按原来的字段名发出；没有文件时用表单编码，有文件时用 `multipart/form-data`，CSRF 仍放在 `csrfmiddlewaretoken`。视图仍按原来的表单字段处理请求。列表、历史和内联单元格由 Vue 按结构化数据渲染。删除确认、保存成功消息和文件字段里的内置链接也由 Vue 渲染。宿主在列表、只读字段、帮助文本和 `message_user` 里返回的自定义 HTML 仍按可信内容显示。
+
+界面文案跟随 Django 的语言设置。当前语言是 `zh-hans` 或 `zh-cn` 时使用包内中文目录，其余语言使用源字符串。Ant Design Vue 和 dayjs 的内置文案一并跟随。首页折线图按当前用户能查看的已注册模型统计每年记录数，饼图统计这些模型的记录数。
 
 前端提示不能替代服务端字段校验和权限检查。试验时请使用独立数据库。
 

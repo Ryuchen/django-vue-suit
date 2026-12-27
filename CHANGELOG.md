@@ -17,3 +17,6 @@
 - Render changelist, history, and tabular inline tables with Ant Design Vue `a-table`, keeping the existing form field names and native form posts.
 - Submit admin forms from Vue with the existing field names, form encoding, multipart uploads, and `csrfmiddlewaretoken`, then follow Django redirects or full-page responses.
 - Render list, history, inline, and stacked inline cells from structured data instead of server-generated cell HTML.
+- Render built-in delete, success-message, and file links with Vue, and keep host custom HTML trusted.
+- Follow the Django language for admin copy, including the bundled Chinese catalogs and Ant Design Vue locale packs.
+- Count visible registered models for the homepage charts, and restore quick links, notices, screen lock, and the overview page.

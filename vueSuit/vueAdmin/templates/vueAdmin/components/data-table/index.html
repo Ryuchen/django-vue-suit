@@ -1,3 +1,4 @@
+{% load i18n %}
 <script type="text/x-template" id="vue-admin-table">
   <div :class="wrapperClass" :style="wrapperStyle" :data-table-id="tableId || payloadId">
     <a-table
@@ -10,19 +11,23 @@
     >
       <template #headerCell="{ column }">
         <span v-if="column.sortable" class="vue-admin-sort-header">
-          <a :href="column.url_primary">[[ column.title ]]</a>
+          <a class="vue-admin-sort-link" :href="column.url_primary">[[ column.title ]]</a>
           <a
             v-if="column.sort_priority > 0"
+            class="vue-admin-sort-link toggle"
             :href="column.url_toggle"
-            class="toggle"
             :class="column.ascending ? 'ascending' : 'descending'"
-          >[[ column.ascending ? '▲' : '▼' ]]</a>
+          >
+            <a-icon :type="column.ascending ? 'caret-up' : 'caret-down'"></a-icon>
+          </a>
           <a
             v-if="column.sort_priority > 0"
+            class="vue-admin-sort-link sortremove"
             :href="column.url_remove"
-            class="sortremove"
-            title="Remove from sorting"
-          >×</a>
+            title="{% trans "Remove from sorting"|escapejs %}"
+          >
+            <a-icon type="close"></a-icon>
+          </a>
           <span v-if="column.sort_priority > 1" class="sortpriority">[[ column.sort_priority ]]</span>
         </span>
         <span v-else>[[ column.title ]]</span>

@@ -30,25 +30,33 @@
         }
 
         #changelist-filter {
-            .ant-advanced-search-form {
+            .ant-advanced-search-form,
+            .vue-admin-filter-row {
               padding: 8px;
               margin: 4px 0 8px 0;
               background: #fbfbfb;
               border-radius: 6px;
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              gap: 8px 16px;
             }
 
             .ant-advanced-search-form .ant-form-item {
                 display: flex;
-                margin: 10px 0;
+                flex-wrap: wrap;
+                align-items: center;
+                margin: 0;
 
                 .ant-form-item-label {
-                    width: 90px;
+                    width: auto;
+                    padding: 0 8px 0 0;
                 }
             }
 
             .ant-advanced-search-form .ant-form-item-control-wrapper {
                 flex: 1;
-                max-width: calc(100% - 90px);
+                max-width: none;
             }
 
             #components-form-demo-advanced-search .ant-form {
@@ -57,6 +65,19 @@
         }
 
         #changelist-form {
+            .vue-admin-actions {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .vue-admin-actions .ant-form-item {
+                display: flex;
+                align-items: center;
+                margin: 0;
+            }
+
             .vue-admin-table,
             .ant-table {
                 width: 100%;

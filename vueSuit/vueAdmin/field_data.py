@@ -1,5 +1,7 @@
 """Structured field and cell descriptors for Vue rendering."""
 import json
+import re
+from decimal import Decimal
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
@@ -19,9 +21,23 @@ from .widgets import (
     RelatedFieldWidgetWrapper,
 )
 
+_COMPARABLE_NUMBER = re.compile(r'^[+-]?\d+(?:\.\d+)?%?$')
 
-def text_cell(value):
-    return {'kind': 'text', 'text': '' if value is None else force_str(value)}
+
+def comparable_number(value, text=None):
+    if isinstance(value, bool) or value is None:
+        return False
+    if isinstance(value, (int, float, Decimal)):
+        return True
+    sample = force_str(value if text is None else text).strip()
+    return bool(sample) and _COMPARABLE_NUMBER.match(sample) is not None
+
+
+def text_cell(value, numeric=False):
+    cell = {'kind': 'text', 'text': '' if value is None else force_str(value)}
+    if numeric:
+        cell['numeric'] = True
+    return cell
 
 
 def html_cell(value):
@@ -69,7 +85,9 @@ def cell_from_display(value, empty_value_display):
     text = force_str(value)
     if text == '':
         return text_cell(empty_value_display)
-    return text_cell(text)
+    if text == force_str(empty_value_display):
+        return text_cell(text)
+    return text_cell(text, numeric=comparable_number(value, text))
 
 
 def display_cell_for_value(value, empty_value_display, boolean=False):
@@ -92,7 +110,15 @@ def display_cell_for_field(value, field, empty_value_display):
         return text_cell(empty_value_display)
     if isinstance(field, models.FileField) and value:
         return link_cell(value.url, text_cell(force_str(value)))
-    return cell_from_display(display_for_field(value, field, empty_value_display), empty_value_display)
+    cell = cell_from_display(display_for_field(value, field, empty_value_display), empty_value_display)
+    if (
+        cell.get('kind') == 'text'
+        and not cell.get('numeric')
+        and isinstance(field, (models.IntegerField, models.FloatField, models.DecimalField))
+        and cell.get('text') != force_str(empty_value_display)
+    ):
+        cell['numeric'] = True
+    return cell
 
 
 def _widget_context(widget, name, value, attrs):
@@ -397,8 +423,9 @@ def readonly_descriptor(readonly_field):
             label = cell['label']
             text = label.get('text') if isinstance(label, dict) else force_str(label)
             return {
-                'type': 'html',
-                'html': '<a href="%s">%s</a>' % (conditional_escape(cell['href']), conditional_escape(text)),
+                'type': 'link',
+                'href': cell['href'],
+                'text': text,
             }
         text = cell.get('text', '')
     return {'type': 'html', 'html': force_str(linebreaksbr(text))}

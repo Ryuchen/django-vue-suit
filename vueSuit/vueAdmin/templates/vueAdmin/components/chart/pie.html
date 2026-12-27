@@ -4,20 +4,17 @@
 <link href="{% static 'vueAdmin/css/components/piechart.css' %}" rel="stylesheet">
 
 <script type="text/x-template" id="demo-workplace-pie-chart">
-  <a-card :bordered="false">
-    <template #title>
-      <a-icon type="link"></a-icon> {% trans '招生占比' %}
-    </template>
-    <div style="text-align: center">
-      <a-button-group>
-        <a-button v-for="enrollYear in enrollYears" :key="'year-button-'+enrollYear" size="small" @click="selectEnrollYear(enrollYear)">[[ enrollYear ]]</a-button>
-      </a-button-group>
-    </div>
-    <a-layout-content>
-      <div id="demo-pie-chart" style="text-align: center; margin: 0 auto;"></div>
-      <div id="custom-tooltip" style="position: relative; width: 320px; margin: 20px auto;"></div>
-    </a-layout-content>
-  </a-card>
+  <section class="vue-admin-home-section">
+    <h2 class="vue-admin-group-title">{% trans "Records by model" %}</h2>
+    <p v-if="loaded && !ratioData.length" class="vue-admin-help">{% trans "No chart data." %}</p>
+    <div v-show="ratioData.length" id="demo-pie-chart"></div>
+    <ul v-if="ratioData.length" class="vue-admin-pie-legend">
+      <li v-for="(row, index) in ratioData" :key="row.item">
+        <i :style="{ background: sliceColors[index % sliceColors.length] }"></i>
+        <span>[[ row.item ]]</span>
+      </li>
+    </ul>
+  </section>
 </script>
 
 <script type="application/javascript">
@@ -25,73 +22,42 @@ VueAdmin.component('demo-workplace-pie-chart', {
   props: ['source'],
   template: '#demo-workplace-pie-chart',
   data: function () {
-    const ratioStatistic = {
+    return {
       total: 0,
       ratioData: [],
-      enrollYears: [],
-      radioYear: '',
-      chart: ''
+      loaded: false,
+      chart: null,
+      sliceColors: ['#1890FF', '#13C2C2', '#2FC25B', '#FACC14', '#F04864', '#8543E0', '#3436C7', '#223273']
     };
-    const year = new Date().getFullYear();
-    for (let i = 0; i < 5; i++) {
-      ratioStatistic.enrollYears.push(year - i);
-    }
-    ratioStatistic.radioYear = year;
-    return ratioStatistic;
-  },
-  mounted: function () {
-    this.getEnrollRatioData(this.drawLine);
-    this.chart = new G2.Chart({
-      container: "demo-pie-chart",
-      forceFit: true,
-      height: '320',
-      padding: { top: 20, left: 0, bottom: 20 },
-    });
   },
   methods: {
-    drawLine() {
+    drawChart() {
+      if (!this.ratioData.length) {
+        return;
+      }
+      this.chart = new G2.Chart({
+        container: "demo-pie-chart",
+        forceFit: true,
+        height: 168,
+        padding: { top: 8, right: 8, bottom: 8, left: 8 },
+      });
       this.chart.coord('theta', {
-        radius: 1,
-        innerRadius: 0.7,
+        radius: 0.9,
+        innerRadius: 0.68,
       });
       this.chart.tooltip({
         showTitle: false,
         itemTpl: '<li><span style="background-color:{color};" class="g2-tooltip-marker"></span>{name}: {value}</li>',
       });
-      this.chart.legend({
-        layout: 'vertical',
-        allowAllCanceled: false,
-        useHtml: true,
-        container: 'custom-tooltip',
-        itemTpl: (value, color, checked, index) => {
-          const obj = this.ratioData[index];
-          return (
-            '<tr class="g2-legend-list-item item-{index} {checked}" data-value="{value}" data-color={color} style="cursor: pointer;font-size: 14px;margin: 20px 0">' +
-            '<td width="240" style="border: none;padding:0;text-align:left;">' +
-            '<i class="g2-legend-marker" style="width:10px;height:10px;display:inline-block;margin-right:16px;background-color:{color};"></i>' +
-            `<span class="g2-legend-text">${obj.item}</span> <strong>|</strong> <span class="g2-pie__legend-percent">${obj.percent}%</span>` +
-            '</td>' +
-            `<td width="80" style="border: none;padding:0;text-align:end;"> 人数: ${obj.count}</td>` +
-            '</tr>'
-          );
-        },
-      });
-      // 辅助文本
-      this.chart.guide().html({
-        position: ['50%', '50%'],
-        html: `<div style="color:#8c8c8c;font-size: 14px;text-align: center;width: 10em;"><strong><div>${this.radioYear} 年招生人数 </div><div>${this.total}</div></strong></div>`,
-        alignX: 'middle',
-        alignY: 'middle',
-      });
+      this.chart.legend(false);
       this.chart
         .intervalStack()
         .position('percent')
-        .color('item')
-        .tooltip('item*percent', (item, percent) => {
-          percent = `${(percent * 100).toFixed(2)}%`;
+        .color('item', this.sliceColors)
+        .tooltip('item*count', (item, count) => {
           return {
             name: item,
-            value: percent,
+            value: count,
           };
         })
         .style({
@@ -101,51 +67,37 @@ VueAdmin.component('demo-workplace-pie-chart', {
       this.chart.source(this.ratioData, {
         percent: {
           formatter: function formatter(val) {
-            val = `${(val * 100).toFixed(2)}%`;
+            val = (val * 100).toFixed(2) + '%';
             return val;
           },
         },
       });
       this.chart.render();
     },
-    getEnrollRatioData(callback) {
+    getRecordData() {
       let _this = this;
       axios.get(_this.source, {})
           .then(function (res) {
-            const data = res.data.data.ratio;
-            _this.total = data.reduce((pre, now) => now.total + pre, 0);
-            _this.ratioData = data.map((item) => {
+            const data = (res.data && res.data.ratio) || [];
+            _this.total = data.reduce((pre, now) => now.count + pre, 0);
+            _this.ratioData = data.filter(function (item) { return item.count; }).map((item) => {
               return {
-                item: item.aca_cname,
-                count: item.total,
-                percent: item.total / _this.total,
+                item: item.item,
+                count: item.count,
+                percent: _this.total ? item.count / _this.total : 0,
               };
             });
-            callback();
+            _this.loaded = true;
+            _this.$nextTick(function () { _this.drawChart(); });
           })
           .catch(function (error) {
-            console.log(error);
-          });
-    },
-    selectEnrollYear(value) {
-      let _this = this;
-      axios.get(_this.source, { params: { year: value }})
-          .then(function (res) {
-            const data = res.data.data.ratio;
-            _this.total = data.reduce((pre, now) => now.total + pre, 0);
-            _this.ratioData = data.map((item) => {
-              return {
-                item: item.aca_cname,
-                count: item.total,
-                percent: item.total / _this.total,
-              };
-            });
-            _this.chart.changeData(_this.ratioData);
-          })
-          .catch(function (error) {
+            _this.loaded = true;
             console.log(error);
           });
     }
+  },
+  mounted: function () {
+    this.getRecordData();
   }
 });
 </script>

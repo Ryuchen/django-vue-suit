@@ -429,7 +429,12 @@
       data: function () {
         return { fileName: '', clear: false, file: null };
       },
-      computed: styleComputed(),
+      computed: Object.assign({
+        chooseFileLabel: function () {
+          var pack = window.VueAdminI18n || {};
+          return pack.chooseFile || 'Choose file';
+        }
+      }, styleComputed()),
       methods: {
         pick: function () {
           this.$refs.file.click();
@@ -446,9 +451,9 @@
       },
       template:
         '<span class="vue-admin-field vue-admin-file" :class="componentClass">' +
-          '<span v-if="currentUrl">[[ currentLabel ]]: <a :href="currentUrl">[[ currentLabel ]]</a></span>' +
+          '<a-button v-if="currentUrl" type="link" :href="currentUrl">[[ currentLabel ]]</a-button>' +
           '<input ref="file" class="vue-admin-file-input" type="file" :id="inputId" @change="onChange">' +
-          '<a-button :size="size || undefined" :type="buttonType || \'default\'" @click="pick"><a-icon type="upload"></a-icon> 选择文件</a-button>' +
+          '<a-button :size="size || undefined" :type="buttonType || \'default\'" @click="pick"><a-icon type="upload"></a-icon> [[ chooseFileLabel ]]</a-button>' +
           '<span v-if="fileName">[[ fileName ]]</span>' +
           '<a-checkbox v-if="clearName" v-model:checked="clear" :id="clearId">[[ clearLabel ]]</a-checkbox>' +
           '<vue-admin-hidden v-if="clearName && clear" :name="clearName" value="on" :input-id="clearId"></vue-admin-hidden>' +

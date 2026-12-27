@@ -1,0 +1,318 @@
+.vue-admin-messages {
+  margin: 0;
+  padding: 16px 20px 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.vue-admin-messages .ant-alert + .ant-alert,
+.vue-admin-form-errors .ant-alert + .ant-alert,
+#passport-container .ant-alert + .ant-alert {
+  margin-top: 8px;
+}
+
+.vue-admin-form-errors {
+  margin: 0 0 12px;
+}
+
+.ant-alert {
+  padding: 8px 12px;
+  border: 1px solid var(--va-line);
+  border-radius: 6px;
+  background: var(--va-surface);
+  color: var(--va-text);
+  box-shadow: none;
+}
+
+.ant-alert:has(.ant-alert-icon) {
+  padding-left: 36px;
+}
+
+.ant-alert-with-description {
+  padding: 12px;
+}
+
+.ant-alert-with-description .ant-alert-icon {
+  top: 14px;
+}
+
+.ant-alert-info {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  color: var(--va-text);
+}
+
+.ant-alert-success {
+  background: #ECFDF3;
+  border-color: #A7F3D0;
+  color: var(--va-text);
+}
+
+.ant-alert-warning {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: var(--va-text);
+}
+
+.ant-alert-error {
+  background: #FFF1F2;
+  border-color: #FECDD3;
+  color: #9F1239;
+}
+
+.ant-alert-error .ant-alert-message,
+.ant-alert-error .ant-alert-description {
+  color: #9F1239;
+}
+
+.ant-alert .ant-alert-message,
+.ant-alert .ant-alert-description {
+  color: inherit;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.ant-alert .ant-alert-icon {
+  left: 12px;
+  top: 11px;
+}
+
+.ant-alert-close-icon {
+  top: 10px;
+}
+
+.vue-admin-field-errors {
+  margin-top: 4px;
+  color: #9F1239;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.vue-admin-field-errors > div + div,
+.vue-admin-field-error + .vue-admin-field-error {
+  margin-top: 4px;
+}
+
+.vue-content #content-main {
+  margin-top: 0;
+}
+
+#content-main.vue-admin-delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vue-admin-delete-objects .ant-list,
+.vue-admin-delete-objects #deleted-objects,
+.vue-admin-delete-objects #deleted-object-summary,
+.vue-admin-delete-objects .vue-admin-deleted-objects {
+  margin: 0;
+  padding: 0;
+  background: var(--va-surface);
+  border: 1px solid var(--va-line);
+  border-radius: 6px;
+}
+
+.vue-admin-delete-objects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vue-admin-delete-objects .ant-divider {
+  margin: 0;
+}
+
+.vue-admin-delete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vue-content #content-main #changelist-filter {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.vue-content #content-main #changelist-filter .ant-advanced-search-form,
+.vue-content #content-main #changelist-filter .vue-admin-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.vue-content #content-main #changelist-filter .ant-advanced-search-form .ant-form-item,
+.vue-content #content-main #changelist-filter .vue-admin-filter-item,
+.vue-content #content-main #changelist-filter .ant-form-item-row {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+}
+
+.vue-content #content-main #changelist-filter .ant-advanced-search-form .ant-form-item .ant-form-item-label,
+.vue-content #content-main #changelist-filter .ant-form-item-label {
+  width: auto;
+  max-width: none;
+  padding: 0 0 8px;
+  text-align: left;
+}
+
+.vue-content #content-main #changelist-filter .ant-form-item-label > label {
+  height: auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.vue-content #content-main #changelist-filter .ant-advanced-search-form .ant-form-item-control-wrapper,
+.vue-content #content-main #changelist-filter .ant-form-item-control {
+  flex: none;
+  max-width: none;
+}
+
+.vue-content #changelist .pagination {
+  margin: 12px 0 0;
+  padding: 0;
+  text-align: left;
+}
+
+#passport-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 20px;
+  transform: translate(-50%, -50%);
+  background: var(--va-surface);
+  border: 1px solid var(--va-line);
+  border-radius: 8px;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+#passport-container .login-form,
+#passport-container .password-reset-form,
+#passport-container .vue-admin-form-host {
+  width: 100%;
+  max-width: none;
+}
+
+#passport-container .vue-admin-passport-title {
+  margin: 0 0 12px;
+  color: var(--va-text);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+#passport-container .ant-alert {
+  margin: 0 0 12px;
+}
+
+#passport-container .ant-form-item {
+  margin: 0 0 12px;
+}
+
+#passport-container .ant-form-item-row {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+}
+
+#passport-container .ant-form-item-label {
+  width: auto;
+  max-width: none;
+  padding: 0 0 8px;
+  text-align: left;
+}
+
+#passport-container .ant-form-item-label > label {
+  height: auto;
+  justify-content: flex-start;
+}
+
+#passport-container .ant-form-item-control,
+#passport-container .ant-form-item-control-input,
+#passport-container .ant-form-item-control-input-content,
+#passport-container .vue-admin-field,
+#passport-container .vue-admin-described-field,
+#passport-container .ant-input,
+#passport-container .ant-input-affix-wrapper,
+#passport-container .ant-input-password,
+#passport-container input.ant-input {
+  width: 100%;
+  max-width: 100%;
+}
+
+#passport-container .ant-btn-primary,
+#passport-container .login-form-button {
+  width: 100%;
+}
+
+#passport-container .vue-admin-field-errors {
+  margin-top: 4px;
+}
+
+@media (max-width: 800px) {
+  .vue-admin-messages {
+    padding: 12px 12px 0;
+  }
+
+  #passport-container {
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    padding: 16px;
+  }
+}
+
+html[data-theme="dark"] {
+  .ant-alert-info {
+    background: #25262B;
+    border-color: #3A3C43;
+  }
+
+  .ant-alert-success {
+    background: #1C2A24;
+    border-color: #2F5D45;
+  }
+
+  .ant-alert-warning {
+    background: #2A2618;
+    border-color: #6B5A2A;
+  }
+
+  .ant-alert-error {
+    background: #2A1C22;
+    border-color: #6B3040;
+    color: #FDA4AF;
+  }
+
+  .ant-alert-error .ant-alert-message,
+  .ant-alert-error .ant-alert-description,
+  .vue-admin-field-errors {
+    color: #FDA4AF;
+  }
+
+  #passport-container,
+  .vue-admin-delete-objects .ant-list,
+  .vue-admin-delete-objects #deleted-objects,
+  .vue-admin-delete-objects #deleted-object-summary,
+  .vue-admin-delete-objects .vue-admin-deleted-objects {
+    background: var(--va-surface);
+    border-color: var(--va-line);
+  }
+}

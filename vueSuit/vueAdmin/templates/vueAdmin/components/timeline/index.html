@@ -3,28 +3,22 @@
 <link href="{% static 'vueAdmin/css/components/timeline.css' %}" rel="stylesheet">
 
 <script type="text/x-template" id="demo-workplace-timeline">
-  <a-card :bordered="false">
-    <template #title>
-      <a-icon type="link"></a-icon> {% trans 'Recent actions' %}
-    </template>
-    <a-timeline mode="alternate">
-      {% get_admin_log 20 as admin_log %}
-      {% if not admin_log %}
-        <a-timeline-item>{% trans 'None available' %}</a-timeline-item>
-      {% else %}
+  <section class="vue-admin-home-section">
+    <h2 class="vue-admin-group-title">{% trans 'Recent actions' %}</h2>
+    {% get_admin_log 20 as admin_log %}
+    {% if not admin_log %}
+      <p class="vue-admin-help">{% trans 'None available' %}</p>
+    {% else %}
+      <ol class="vue-admin-recent-list">
         {% for entry in admin_log %}
-          <a-timeline-item>
-            <a-alert type="info">
-              <template #message>
-                <p>{{ entry.action_time }}</p>
-                <span>{{ entry }}</span>
-              </template>
-            </a-alert>
-          </a-timeline-item>
+          <li>
+            <time class="vue-admin-recent-time">{{ entry.action_time }}</time>
+            <p class="vue-admin-recent-text">{{ entry }}</p>
+          </li>
         {% endfor %}
-      {% endif %}
-    </a-timeline>
-  </a-card>
+      </ol>
+    {% endif %}
+  </section>
 </script>
 
 <script type="application/javascript">

@@ -50,6 +50,15 @@
       cell: { default: null },
       errors: { default: null },
       cellClass: { type: String, default: '' }
+    },
+    computed: {
+      numericClass: function () {
+        var cell = this.cell;
+        if (!cell) return '';
+        if (cell.numeric) return 'vue-admin-cell-numeric';
+        if (cell.label && cell.label.numeric) return 'vue-admin-cell-numeric';
+        return '';
+      }
     }
   });
 

@@ -5,24 +5,26 @@
     <a-divider orientation="left" dashed>{{ fieldset.name }}</a-divider>
   {% endif %}
   {% if fieldset.description %}
-    <a-form-item class="vue-admin-field-item" label="{% trans "description" %}">
+    <a-form-item class="vue-admin-field-item is-wide" label="{% trans "description" %}">
       <span class="ant-form-text">
         {{ fieldset.description|safe }}
       </span>
     </a-form-item>
   {% endif %}
   {% for line in fieldset %}
-    <div class="vue-admin-form-line">
+    <div class="vue-admin-form-line{% if line|length > 1 %} is-multi{% endif %}{% for field in line %}{% if field.field|vueadmin_field_wide %} is-wide{% endif %}{% endfor %}">
       {% for field in line %}
-        <a-form-item class="vue-admin-field-item" label="{{ field.field.label }}">
+        <a-form-item class="vue-admin-field-item{% if field.field|vueadmin_field_wide %} is-wide{% endif %}" label="{{ field.field.label }}">
           {% if field.is_checkbox %}
             {{ field.field }}
           {% else %}
             {% if field.is_readonly %}
               {% if field.contents.type == "boolean" %}
-                <a-tag color="{% if field.contents.value is True %}success{% elif field.contents.value is False %}error{% else %}default{% endif %}">{% if field.contents.value is True %}是{% elif field.contents.value is False %}否{% else %}未知{% endif %}</a-tag>
+                <a-tag color="{% if field.contents.value is True %}success{% elif field.contents.value is False %}error{% else %}default{% endif %}">{% if field.contents.value is True %}{% trans "Yes" %}{% elif field.contents.value is False %}{% trans "No" %}{% else %}{% trans "Unknown" %}{% endif %}</a-tag>
               {% elif field.contents.type == "html" %}
                 {{ field.contents.html|safe }}
+              {% elif field.contents.type == "link" %}
+                <a-button type="link" href="{{ field.contents.href }}">{{ field.contents.text }}</a-button>
               {% else %}
                 {{ field.contents.text }}
               {% endif %}
@@ -31,7 +33,11 @@
             {% endif %}
           {% endif %}
           {% if not field.is_readonly and field.field.errors %}
-            <div class="vue-admin-field-errors">{{ field.field.errors }}</div>
+            <div class="vue-admin-field-errors">
+              {% for error in field.field.errors %}
+                <div class="vue-admin-field-error">{{ error }}</div>
+              {% endfor %}
+            </div>
           {% endif %}
           {% if field.field.help_text %}
             <a-typography-text type="secondary" class="help">{{ field.field.help_text|safe }}</a-typography-text>

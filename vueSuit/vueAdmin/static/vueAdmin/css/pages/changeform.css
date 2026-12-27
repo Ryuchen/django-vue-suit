@@ -17,16 +17,16 @@
 
 .vue-admin-field-item .ant-form-item-row {
   display: flex;
-  flex-flow: row nowrap;
-  align-items: center;
+  flex-flow: column nowrap;
+  align-items: stretch;
 }
 
 .vue-admin-field-item .ant-form-item-label {
   flex: none;
-  width: var(--vue-admin-label-width, auto);
-  padding: 0 8px 0 0;
+  width: auto;
+  padding: 0 0 8px;
   text-align: left;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .vue-admin-field-item .ant-form-item-label > label {
@@ -40,7 +40,7 @@
 }
 
 .vue-admin-field-errors {
-  color: #ff4d4f;
+  color: #9F1239;
   margin-top: 4px;
 }
 

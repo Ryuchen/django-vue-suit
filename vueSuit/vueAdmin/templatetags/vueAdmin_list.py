@@ -257,12 +257,33 @@ def result_hidden_fields(cl):
     return fields
 
 
+def _cell_is_numeric(cell):
+    if not isinstance(cell, dict):
+        return False
+    if cell.get('numeric'):
+        return True
+    label = cell.get('label')
+    return isinstance(label, dict) and bool(label.get('numeric'))
+
+
+def _mark_numeric_columns(headers, rows):
+    for header in headers:
+        key = header.get('key') or header.get('dataIndex')
+        if not key:
+            continue
+        if any(_cell_is_numeric(row.get(key)) for row in rows):
+            class_name = header.get('className') or ''
+            if 'vue-admin-col-numeric' not in class_name.split():
+                header['className'] = (class_name + ' vue-admin-col-numeric').strip()
+
+
 def result_list(cl):
     """
     Display the headers and data list together.
     """
     headers = list(result_headers(cl))
     rows = result_rows(cl)
+    _mark_numeric_columns(headers, rows)
     pk_name = cl.model._meta.pk.name
     if cl.formset and rows and pk_name not in cl.list_display and any(pk_name in row for row in rows):
         headers.append({
@@ -399,16 +420,19 @@ def _stacked_row(inline_admin_formset, inline_admin_form, index, is_empty):
                         'label': force_str(field.field['label'] or ''),
                         'helpText': force_str(field.field.get('help_text') or ''),
                         'readonly': True,
+                        'wide': False,
                         'cell': readonly_cell(field.contents()),
                         'errors': [],
                     })
                 else:
+                    descriptor = field_descriptor(field.field)
                     items.append({
                         'name': field.field.name,
                         'label': force_str(field.field.label or ''),
                         'helpText': force_str(field.field.help_text or ''),
                         'readonly': False,
-                        'field': field_descriptor(field.field),
+                        'wide': descriptor.get('type') in ('textarea', 'file', 'multi'),
+                        'field': descriptor,
                         'errors': [force_str(item) for item in field.field.errors],
                     })
             lines.append(items)
@@ -528,7 +552,7 @@ def date_hierarchy(cl):
                     'link': link({year_field: year_lookup, month_field: month_lookup}),
                     'title': capfirst(formats.date_format(day, 'YEAR_MONTH_FORMAT'))
                 },
-                'choices': [{'title': capfirst(formats.date_format(day, 'MONTH_DAY_FORMAT'))}]
+                'choices': [{'title': capfirst(formats.date_format(day, 'DATE_FORMAT'))}]
             }
         elif year_lookup and month_lookup:
             days = getattr(cl.queryset, 'dates')(field_name, 'day')
@@ -541,7 +565,7 @@ def date_hierarchy(cl):
                 },
                 'choices': [{
                     'link': link({year_field: year_lookup, month_field: month_lookup, day_field: day.day}),
-                    'title': capfirst(formats.date_format(day, 'MONTH_DAY_FORMAT'))
+                    'title': capfirst(formats.date_format(day, 'DATE_FORMAT'))
                 } for day in days]
             }
         elif year_lookup:
@@ -617,8 +641,15 @@ def _deleted_nodes(objects):
     for item in objects or []:
         if isinstance(item, (list, tuple)):
             nodes.append({'nested': True, 'children': _deleted_nodes(item)})
+        elif isinstance(item, dict):
+            nodes.append({
+                'nested': False,
+                'prefix': item.get('prefix', ''),
+                'text': item.get('text', ''),
+                'href': item.get('href', ''),
+            })
         else:
-            nodes.append({'nested': False, 'text': item})
+            nodes.append({'nested': False, 'prefix': '', 'text': item, 'href': ''})
     return nodes
 
 

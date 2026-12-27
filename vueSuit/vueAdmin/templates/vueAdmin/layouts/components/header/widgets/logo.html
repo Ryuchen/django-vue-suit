@@ -17,7 +17,7 @@
     data: function () {
       const logo = JSON.parse(`{% vue_logo %}`);
       return {
-        width: '200px',
+        width: '208px',
         src: logo,
         alt: logo.alt,
         img: '',
@@ -25,7 +25,7 @@
     },
     watch: {
       collapsed: function (val) {
-        this.width = val ? '80px' : '200px';
+        this.width = val ? '64px' : '208px';
       },
     },
     computed: {
@@ -45,12 +45,12 @@
           width: this.width,
           height: '32px',
           display: 'inherit',
-          padding: '0 24px'
+          padding: this.collapsed ? '0 8px' : '0 24px'
         }
       }
     },
     created: function () {
-      this.width = this.collapsed ? '80px' : '200px';
+      this.width = this.collapsed ? '64px' : '208px';
       this.alt = `{% trans 'Home' %}`;
     }
   })

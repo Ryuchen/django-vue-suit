@@ -11,17 +11,17 @@
 {% endblock %}
 
 {% block app %}
-  {% if form.errors and not form.non_field_errors %}
-    <a-alert message="{% if form.errors.items|length == 1 %}{% trans "Please correct the error below." %}{% else %}{% trans "Please correct the errors below." %}{% endif %}" banner></a-alert>
-  {% endif %}
-
-  {% if form.non_field_errors %}
-    {% for error in form.non_field_errors %}
-      <a-alert message="{{ error }}" banner></a-alert>
-    {% endfor %}
-  {% endif %}
-
   <div id="passport-container">
+    {% if form.errors and not form.non_field_errors %}
+      <a-alert type="error" show-icon message="{% if form.errors.items|length == 1 %}{% trans "Please correct the error below." %}{% else %}{% trans "Please correct the errors below." %}{% endif %}"></a-alert>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}
+        <a-alert type="error" show-icon message="{{ error }}"></a-alert>
+      {% endfor %}
+    {% endif %}
+
     {% if user.is_authenticated %}
       <a-alert type="error" show-icon>
         <template #message>
@@ -40,25 +40,25 @@
       hidden-id="login-hidden"
     >
       <script type="application/json" id="login-hidden">[{"name": "next", "value": "{{ next|escapejs }}"}]</script>
-      <a-form-item
-        {% if form.username.errors %}
-          has-feedback
-          validate-status="error"
-          help="{{ form.username.errors|striptags }}"
-        {% endif %}
-        label="{% trans 'Username' %}"
-      >
+      <a-form-item label="{% trans 'Username' %}">
         {{ form.username }}
-      </a-form-item>
-      <a-form-item
-        {% if form.password.errors %}
-          has-feedback
-          validate-status="error"
-          help="{{ form.password.errors|striptags }}"
+        {% if form.username.errors %}
+          <div class="vue-admin-field-errors">
+            {% for error in form.username.errors %}
+              <div class="vue-admin-field-error">{{ error }}</div>
+            {% endfor %}
+          </div>
         {% endif %}
-        label="{% trans 'Password' %}"
-      >
+      </a-form-item>
+      <a-form-item label="{% trans 'Password' %}">
         {{ form.password }}
+        {% if form.password.errors %}
+          <div class="vue-admin-field-errors">
+            {% for error in form.password.errors %}
+              <div class="vue-admin-field-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
       </a-form-item>
       <a-form-item>
         <a-button type="primary" data-vue-submit="1" class="login-form-button">

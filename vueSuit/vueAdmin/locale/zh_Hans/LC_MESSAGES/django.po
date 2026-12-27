@@ -1,0 +1,973 @@
+# Chinese translations for vueAdmin.
+# This file is distributed under the same license as the vueSuit package.
+msgid ""
+msgstr ""
+"Project-Id-Version: vueSuit\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: actions.py:34
+#, python-format
+msgid "Successfully deleted %(count)d %(items)s."
+msgstr "成功删除了 %(count)d 个 %(items)s"
+
+#: actions.py:44 options.py:1972
+#, python-format
+msgid "Cannot delete %(name)s"
+msgstr "无法删除 %(name)s"
+
+#: actions.py:46 templates/vueAdmin/delete_selected_confirmation.html:19
+msgid "Delete multiple objects"
+msgstr "删除多个对象"
+
+#: actions.py:74
+#, python-format
+msgid "Delete selected %(verbose_name_plural)s"
+msgstr "删除所选的 %(verbose_name_plural)s"
+
+#: apps.py:19
+msgid "Administration"
+msgstr "管理"
+
+#: field_data.py:431 templates/vueAdmin/change_form_object_tools.html:7
+#: templates/vueAdmin/components/stacked-inline/index.html:24
+msgid "View on site"
+msgstr "在站点上查看"
+
+#: filters.py:115 filters.py:214 filters.py:249 filters.py:283 filters.py:402
+msgid "All"
+msgstr "全部"
+
+#: filters.py:250 templates/vueAdmin/components/table-cell/index.html:11
+#: templates/vueAdmin/components/table-cell/index.html:24
+#: templates/vueAdmin/includes/fieldset.html:23
+#: templates/vueAdmin/includes/ui-i18n.html:4
+#: templates/vueAdmin/layouts/components/header/widgets/setting.html:57
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:67
+msgid "Yes"
+msgstr "是"
+
+#: filters.py:251 templates/vueAdmin/components/table-cell/index.html:11
+#: templates/vueAdmin/components/table-cell/index.html:24
+#: templates/vueAdmin/includes/fieldset.html:23
+#: templates/vueAdmin/includes/ui-i18n.html:5
+#: templates/vueAdmin/layouts/components/header/widgets/setting.html:59
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:69
+msgid "No"
+msgstr "否"
+
+#: filters.py:261 templates/vueAdmin/components/table-cell/index.html:11
+#: templates/vueAdmin/components/table-cell/index.html:24
+#: templates/vueAdmin/includes/fieldset.html:23
+#: templates/vueAdmin/includes/ui-i18n.html:6
+msgid "Unknown"
+msgstr "未知"
+
+#: filters.py:331
+msgid "Any date"
+msgstr "任意日期"
+
+#: filters.py:332
+msgid "Today"
+msgstr "今天"
+
+#: filters.py:336
+msgid "Past 7 days"
+msgstr "过去 7 天"
+
+#: filters.py:340
+msgid "This month"
+msgstr "本月"
+
+#: filters.py:344
+msgid "This year"
+msgstr "今年"
+
+#: filters.py:352
+msgid "No date"
+msgstr "无日期"
+
+#: filters.py:353
+msgid "Has date"
+msgstr "有日期"
+
+#: forms.py:40
+msgid "No password set."
+msgstr "未设置密码。"
+
+#: forms.py:45
+msgid "Invalid password format or unknown hashing algorithm."
+msgstr "密码格式无效，或哈希算法未知。"
+
+#: forms.py:80 forms.py:322 forms.py:395
+msgid "The two password fields didn't match."
+msgstr "两次输入的密码不一致。"
+
+#: forms.py:83 forms.py:136 forms.py:178 forms.py:399
+#: templates/vueAdmin/includes/ui-i18n.html:11
+#: templates/vueAdmin/layouts/layout-demo-a/index.html:13
+#: templates/vueAdmin/pages/passport/login.html:59
+#: templates/vueAdmin/pages/passport/password_change_form.html:21
+msgid "Password"
+msgstr "密码"
+
+#: forms.py:89
+msgid "Password confirmation"
+msgstr "确认密码"
+
+#: forms.py:92 forms.py:408
+msgid "Enter the same password as before, for verification."
+msgstr "请再次输入相同密码以便确认。"
+
+#: forms.py:138
+msgid "Raw passwords are not stored, so there is no way to see this user's password, but you can change the password using <a href=\"{}\">this form</a>."
+msgstr "系统不保存明文密码，因此无法查看该用户的密码，但你可以通过<a href=\"{}\">此表单</a>修改密码。"
+
+#: forms.py:171 templates/vueAdmin/pages/passport/login.html:49
+msgid "Username"
+msgstr "用户名"
+
+#: forms.py:187
+#, python-format
+msgid "Please enter a correct %(username)s and password. Note that both fields may be case-sensitive."
+msgstr "请输入一个正确的%(username)s和密码。注意，两者都区分大小写。"
+
+#: forms.py:190
+msgid "This account is inactive."
+msgstr "该账户未激活。"
+
+#: forms.py:250
+msgid "Email"
+msgstr "邮箱"
+
+#: forms.py:325
+#: templates/vueAdmin/pages/passport/password_reset_confirm.html:22
+msgid "New password"
+msgstr "新密码"
+
+#: forms.py:331
+#: templates/vueAdmin/pages/passport/password_reset_confirm.html:26
+msgid "New password confirmation"
+msgstr "确认新密码"
+
+#: forms.py:367
+msgid "Your old password was entered incorrectly. Please enter it again."
+msgstr "旧密码不正确，请重新输入。"
+
+#: forms.py:370
+msgid "Old password"
+msgstr "旧密码"
+
+#: forms.py:405 templates/vueAdmin/pages/passport/password_change_form.html:25
+msgid "Password (again)"
+msgstr "密码（再次输入）"
+
+#: forms.py:448
+#, python-format
+msgid "Please enter the correct %(username)s and password for a staff account. Note that both fields may be case-sensitive."
+msgstr "请输入一个正确的工作人员账户 %(username)s 和密码。注意两者都区分大小写。"
+
+#: helpers.py:27
+msgid "Action:"
+msgstr "动作："
+
+#: helpers.py:283
+#, python-format
+msgid "Add another %(verbose_name)s"
+msgstr "添加另一个 %(verbose_name)s"
+
+#: helpers.py:286
+msgid "Remove"
+msgstr "删除"
+
+#: models.py:24
+msgid "Addition"
+msgstr "添加"
+
+#: models.py:25 templates/vueAdmin/pages/app_index.html:24
+msgid "Change"
+msgstr "修改"
+
+#: models.py:26
+msgid "Deletion"
+msgstr "删除"
+
+#: models.py:48
+msgid "action time"
+msgstr "操作时间"
+
+#: models.py:55
+msgid "user"
+msgstr "用户"
+
+#: models.py:60
+msgid "content type"
+msgstr "内容类型"
+
+#: models.py:63
+msgid "object id"
+msgstr "对象id"
+
+#. Translators: 'repr' means representation (https://docs.python.org/library/functions.html#repr)
+#: models.py:65
+msgid "object repr"
+msgstr "对象表示"
+
+#: models.py:66
+msgid "action flag"
+msgstr "动作标志"
+
+#: models.py:68
+msgid "change message"
+msgstr "修改消息"
+
+#: models.py:73
+msgid "log entry"
+msgstr "日志记录"
+
+#: models.py:74
+msgid "log entries"
+msgstr "日志记录"
+
+#: models.py:83
+#, python-format
+msgid "Added \"%(object)s\"."
+msgstr "已添加“%(object)s”。"
+
+#: models.py:85
+#, python-format
+msgid "Changed \"%(object)s\" - %(changes)s"
+msgstr "已修改“%(object)s”：%(changes)s"
+
+#: models.py:90
+#, python-format
+msgid "Deleted \"%(object)s.\""
+msgstr "已删除“%(object)s”。"
+
+#: models.py:92
+msgid "LogEntry Object"
+msgstr "LogEntry对象"
+
+#: models.py:118
+#, python-brace-format
+msgid "Added {name} \"{object}\"."
+msgstr "已添加{name}“{object}”。"
+
+#: models.py:120
+msgid "Added."
+msgstr "已添加。"
+
+#: models.py:124 options.py:2198
+msgid "and"
+msgstr "和"
+
+#: models.py:128
+#, python-brace-format
+msgid "Changed {fields} for {name} \"{object}\"."
+msgstr "已修改{name}“{object}”的{fields}。"
+
+#: models.py:132
+#, python-brace-format
+msgid "Changed {fields}."
+msgstr "已修改{fields}。"
+
+#: models.py:136
+#, python-brace-format
+msgid "Deleted {name} \"{object}\"."
+msgstr "已删除{name}“{object}”。"
+
+#: models.py:139
+msgid "No fields changed."
+msgstr "没有字段被修改。"
+
+#: options.py:321 options.py:353
+msgid "None"
+msgstr "无"
+
+#: options.py:393
+msgid "Choose one or more options."
+msgstr "请选择一个或多个选项。"
+
+#: options.py:1337 options.py:1357
+#, python-brace-format
+msgid "The {name} \"{obj}\" was added successfully."
+msgstr "{name}“{obj}”已成功添加。"
+
+#: options.py:1339
+msgid "You may edit it again below."
+msgstr "你可以在下面继续修改。"
+
+#: options.py:1350
+#, python-brace-format
+msgid "The {name} \"{obj}\" was added successfully. You may add another {name} below."
+msgstr "{name}“{obj}”已成功添加。你可以在下面继续添加{name}。"
+
+#: options.py:1395
+#, python-brace-format
+msgid "The {name} \"{obj}\" was changed successfully. You may edit it again below."
+msgstr "{name}“{obj}”已成功修改。你可以在下面继续修改。"
+
+#: options.py:1402
+#, python-brace-format
+msgid "The {name} \"{obj}\" was added successfully. You may edit it again below."
+msgstr "{name}“{obj}”已成功添加。你可以在下面继续修改。"
+
+#: options.py:1412
+#, python-brace-format
+msgid "The {name} \"{obj}\" was changed successfully. You may add another {name} below."
+msgstr "{name}“{obj}”已成功修改。你可以在下面继续添加{name}。"
+
+#: options.py:1421
+#, python-brace-format
+msgid "The {name} \"{obj}\" was changed successfully."
+msgstr "{name}“{obj}”已成功修改。"
+
+#: options.py:1496 options.py:1814
+msgid "Items must be selected in order to perform actions on them. No items have been changed."
+msgstr "条目必须选中以对其进行操作。没有任何条目被更改。"
+
+#: options.py:1515
+msgid "No action selected."
+msgstr "未选择动作。"
+
+#: options.py:1540
+#, python-format
+msgid "The %(name)s \"%(obj)s\" was deleted successfully."
+msgstr "%(name)s“%(obj)s”已成功删除。"
+
+#: options.py:1619
+#, python-format
+msgid "%(name)s with ID \"%(key)s\" doesn't exist. Perhaps it was deleted?"
+msgstr "编号为“%(key)s”的%(name)s不存在。它可能已被删除。"
+
+#: options.py:1707
+#, python-format
+msgid "Add %s"
+msgstr "增加 %s"
+
+#: options.py:1709
+#, python-format
+msgid "Change %s"
+msgstr "修改 %s"
+
+#: options.py:1711
+#, python-format
+msgid "View %s"
+msgstr "查看 %s"
+
+#: options.py:1792
+msgid "Database error"
+msgstr "数据库错误"
+
+#: options.py:1861
+#, python-format
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] "总共 %(count)s 个 %(name)s 变更成功。"
+
+#: options.py:1892
+#, python-format
+msgid "%(total_count)s selected"
+msgid_plural "All %(total_count)s selected"
+msgstr[0] "选中了 %(total_count)s 个"
+
+#: options.py:1900
+#, python-format
+msgid "0 of %(cnt)s selected"
+msgstr "%(cnt)s 个中 0 个被选"
+
+#: options.py:1974
+#: templates/vueAdmin/layouts/components/header/widgets/setting.html:56
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:66
+msgid "Are you sure?"
+msgstr "确定吗？"
+
+#: options.py:2018
+#, python-format
+msgid "Change history: %s"
+msgstr "变更历史： %s"
+
+#. Translators: Model verbose name and instance representation,
+#. suitable to be an item in a list.
+#: options.py:2191
+#, python-format
+msgid "%(class_name)s %(instance)s"
+msgstr "%(class_name)s %(instance)s"
+
+#: options.py:2200
+#, python-format
+msgid "Deleting %(class_name)s %(instance)s would require deleting the following protected related objects: %(related_objects)s"
+msgstr "删除 %(class_name)s %(instance)s 将需要删除以下受保护的相关对象: %(related_objects)s"
+
+#: sites.py:53 templates/vueAdmin/base_site.html:5
+#: templates/vueAdmin/layouts/components/footer/index.html:7
+msgid "Django site admin"
+msgstr "Django 站点管理"
+
+#: sites.py:56
+msgid "Django administration"
+msgstr "Django 管理"
+
+#: sites.py:59
+msgid "Site administration"
+msgstr "站点管理"
+
+#: sites.py:667 templates/vueAdmin/pages/passport/login.html:65
+#: templates/vueAdmin/pages/passport/password_reset_complete.html:19
+msgid "Log in"
+msgstr "登录"
+
+#: sites.py:693
+#: templates/vueAdmin/layouts/components/header/widgets/setting.html:19
+#: templates/vueAdmin/layouts/components/header/widgets/setting.html:55
+#: templates/vueAdmin/pages/passport/logout_confirm.html:11
+#: templates/vueAdmin/pages/passport/logout_confirm.html:15
+msgid "Log out"
+msgstr "退出登录"
+
+#: sites.py:724
+msgid "Password reset"
+msgstr "重置密码"
+
+#: sites.py:828
+#, python-format
+msgid "%(app)s administration"
+msgstr "%(app)s 管理"
+
+#: templates/vueAdmin/actions.html:16
+msgid "Run the selected action"
+msgstr "执行所选动作"
+
+#: templates/vueAdmin/actions.html:16
+msgid "Go"
+msgstr "执行"
+
+#: templates/vueAdmin/actions.html:22
+msgid "Select all"
+msgstr "全选"
+
+#: templates/vueAdmin/actions.html:23
+msgid "Clear selection"
+msgstr "清除选择"
+
+#: templates/vueAdmin/change_form.html:68
+#: templates/vueAdmin/change_list.html:61
+#: templates/vueAdmin/pages/passport/login.html:15
+msgid "Please correct the error below."
+msgstr "请更正下面的错误。"
+
+#: templates/vueAdmin/change_form.html:70
+#: templates/vueAdmin/change_list.html:61
+#: templates/vueAdmin/pages/passport/login.html:15
+#: templates/vueAdmin/pages/passport/password_change_form.html:18
+msgid "Please correct the errors below."
+msgstr "请更正下面的错误。"
+
+#: templates/vueAdmin/change_form_object_tools.html:5
+#: templates/vueAdmin/object_history.html:20
+msgid "History"
+msgstr "历史"
+
+#: templates/vueAdmin/change_list.html:122
+#: templates/vueAdmin/submit_line.html:4
+msgid "Save"
+msgstr "保存"
+
+#: templates/vueAdmin/change_list_object_tools.html:7
+#, python-format
+msgid "Add %(name)s"
+msgstr "增加 %(name)s"
+
+#: templates/vueAdmin/change_list_results.html:22
+msgid "No Result Found"
+msgstr "没有找到结果"
+
+#: templates/vueAdmin/change_list_results.html:24
+msgid "Please check your search & filter conditions"
+msgstr "请检查搜索和筛选条件"
+
+#: templates/vueAdmin/change_list_results.html:25
+msgid "Reset"
+msgstr "重置"
+
+#: templates/vueAdmin/components/admin-form/index.html:22
+#: templates/vueAdmin/includes/ui-i18n.html:7
+msgid "Search"
+msgstr "搜索"
+
+#: templates/vueAdmin/components/chart/line.html:9
+#: templates/vueAdmin/includes/ui-i18n.html:13
+msgid "Records by year"
+msgstr "按年记录数"
+
+#: templates/vueAdmin/components/chart/line.html:11
+#: templates/vueAdmin/components/chart/pie.html:11
+#: templates/vueAdmin/includes/ui-i18n.html:15
+msgid "No chart data."
+msgstr "暂无图表数据。"
+
+#: templates/vueAdmin/components/chart/pie.html:9
+#: templates/vueAdmin/includes/ui-i18n.html:14
+msgid "Records by model"
+msgstr "按模型记录数"
+
+#: templates/vueAdmin/components/data-table/index.html:29
+msgid "Remove from sorting"
+msgstr "取消排序"
+
+#: templates/vueAdmin/components/pageheader/index.html:5
+msgid "工作台"
+msgstr "工作台"
+
+#: templates/vueAdmin/components/quicklink/index.html:7
+msgid "Quick Links"
+msgstr "快捷入口"
+
+#: templates/vueAdmin/components/quicklink/index.html:43
+msgid "You don't have permission to view or edit anything."
+msgstr "你没有查看或编辑任何内容的权限。"
+
+#: templates/vueAdmin/components/stacked-inline/index.html:27
+#: templates/vueAdmin/delete_confirmation.html:20
+#: templates/vueAdmin/submit_line.html:10
+msgid "Delete"
+msgstr "删除"
+
+#: templates/vueAdmin/components/stacked-inline/index.html:56
+#: templates/vueAdmin/edit_inline/tabular.html:23
+msgid "Add another"
+msgstr "继续添加"
+
+#: templates/vueAdmin/components/statistic/index.html:9
+msgid "Models Statistic"
+msgstr "模型统计"
+
+#: templates/vueAdmin/components/statistic/index.html:19
+msgid "Total"
+msgstr "合计"
+
+#: templates/vueAdmin/components/statistic/index.html:31
+msgid "You don't banding any model to statistic."
+msgstr "尚未绑定任何统计模型。"
+
+#: templates/vueAdmin/components/timeline/index.html:8
+#: templates/vueAdmin/includes/ui-i18n.html:16
+#: templates/vueAdmin/layouts/components/header/widgets/notice.html:13
+msgid "Recent actions"
+msgstr "最近操作"
+
+#: templates/vueAdmin/components/timeline/index.html:13
+#: templates/vueAdmin/includes/ui-i18n.html:17
+#: templates/vueAdmin/layouts/components/header/widgets/notice.html:17
+msgid "None available"
+msgstr "暂无记录"
+
+#: templates/vueAdmin/delete_confirmation.html:26
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "删除 %(object_name)s  “%(escaped_object)s” 会导致删除相关的对象，但你的帐号无权删除下列类型的对象："
+
+#: templates/vueAdmin/delete_confirmation.html:29
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "删除%(object_name)s \"%(escaped_object)s\" 将需要删除以下受保护的相关对象: "
+
+#: templates/vueAdmin/delete_confirmation.html:32
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "你确认想要删除 %(object_name)s \"%(escaped_object)s\"吗？ 下列所有相关的项目都将被删除："
+
+#: templates/vueAdmin/delete_confirmation.html:40
+#: templates/vueAdmin/delete_selected_confirmation.html:41
+msgid "Yes, I’m sure"
+msgstr "是的，我确定"
+
+#: templates/vueAdmin/delete_confirmation.html:42
+#: templates/vueAdmin/delete_selected_confirmation.html:42
+msgid "No, take me back"
+msgstr "不，返回"
+
+#: templates/vueAdmin/delete_selected_confirmation.html:25
+#, python-format
+msgid "Deleting the selected %(objects_name)s would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "要删除所选的 %(objects_name)s 结果会删除相关对象, 但你的账户没有权限删除这类对象:"
+
+#: templates/vueAdmin/delete_selected_confirmation.html:28
+#, python-format
+msgid "Deleting the selected %(objects_name)s would require deleting the following protected related objects:"
+msgstr "要删除所选的 %(objects_name)s, 将要求删除以下受保护的相关对象:"
+
+#: templates/vueAdmin/delete_selected_confirmation.html:31
+#, python-format
+msgid "Are you sure you want to delete the selected %(objects_name)s? All of the following objects and their related items will be deleted:"
+msgstr "请确认要删除选中的 %(objects_name)s 吗？以下所有对象和与它们相关的条目将都会被删除："
+
+#: templates/vueAdmin/email/password_reset_email.html:2
+#, python-format
+msgid "You're receiving this email because you requested a password reset for your user account at %(site_name)s."
+msgstr "你收到这封邮件是因为你请求重置你在网站 %(site_name)s上的用户账户密码。"
+
+#: templates/vueAdmin/email/password_reset_email.html:4
+msgid "Please go to the following page and choose a new password:"
+msgstr "请访问该页面并选择一个新密码："
+
+#: templates/vueAdmin/email/password_reset_email.html:8
+msgid "In case you've forgotten, you are:"
+msgstr "如果你忘了，当前登录身份是："
+
+#: templates/vueAdmin/email/password_reset_email.html:10
+msgid "Thanks for using our site!"
+msgstr "感谢使用我们的站点！"
+
+#: templates/vueAdmin/email/password_reset_email.html:12
+#, python-format
+msgid "The %(site_name)s team"
+msgstr "%(site_name)s 团队"
+
+#: templates/vueAdmin/email/password_reset_subject.txt:2
+#, python-format
+msgid "Password reset on %(site_name)s"
+msgstr "重置 %(site_name)s 的密码"
+
+#: templates/vueAdmin/includes/deleted_objects.html:3
+msgid "Summary"
+msgstr "摘要"
+
+#: templates/vueAdmin/includes/fieldset.html:8
+msgid "description"
+msgstr "描述"
+
+#: templates/vueAdmin/includes/ui-i18n.html:8
+msgid "Choose file"
+msgstr "选择文件"
+
+#: templates/vueAdmin/includes/ui-i18n.html:9
+#: templates/vueAdmin/layouts/layout-demo-a/index.html:12
+msgid "Lock screen"
+msgstr "锁定屏幕"
+
+#: templates/vueAdmin/includes/ui-i18n.html:10
+#: templates/vueAdmin/layouts/layout-demo-a/index.html:16
+msgid "Unlock"
+msgstr "解锁"
+
+#: templates/vueAdmin/includes/ui-i18n.html:12
+msgid "The password is incorrect."
+msgstr "密码不正确。"
+
+#: templates/vueAdmin/layouts/components/header/widgets/logo.html:54
+#: templates/vueAdmin/pages/app_index.html:12
+#: templates/vueAdmin/pages/passport/password_change_done.html:19
+msgid "Home"
+msgstr "首页"
+
+#: templates/vueAdmin/layouts/components/header/widgets/search.html:5
+msgid "Global Searching ..."
+msgstr "全局搜索…"
+
+#: templates/vueAdmin/layouts/components/header/widgets/setting.html:14
+#: templates/vueAdmin/layouts/components/header/widgets/setting.html:26
+#: templates/vueAdmin/pages/passport/password_change_form.html:16
+#: templates/vueAdmin/pages/passport/password_change_form.html:29
+#: templates/vueAdmin/widgets/read_only_password_hash.html:8
+msgid "Change password"
+msgstr "修改密码"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Follow system"
+msgstr "跟随系统"
+
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:12
+msgid "工具箱"
+msgstr "工具箱"
+
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:16
+msgid "站点缓存"
+msgstr "站点缓存"
+
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:16
+msgid "清除浏览器缓存"
+msgstr "清除浏览器缓存"
+
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:23
+msgid "导出页面"
+msgstr "导出页面"
+
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:23
+msgid "生成页面为 PDF"
+msgstr "生成页面为 PDF"
+
+#: templates/vueAdmin/layouts/components/header/widgets/utility.html:65
+msgid "Clear site data"
+msgstr "清除站点数据"
+
+#: templates/vueAdmin/layouts/layout-demo-a/index.html:31
+msgid "Dashboard"
+msgstr "首页"
+
+#: templates/vueAdmin/object_history.html:24
+msgid "Back"
+msgstr "返回"
+
+#: templates/vueAdmin/object_history.html:34
+msgid "This object doesn’t have a change history. It probably wasn’t added via this admin site."
+msgstr "该对象没有修改历史。它可能不是通过本后台添加的。"
+
+#: templates/vueAdmin/components/quicklink/index.html:22
+#: templates/vueAdmin/pages/app_index.html:27
+msgid "Add"
+msgstr "新增"
+
+#: templates/vueAdmin/components/quicklink/index.html:19
+msgid "View"
+msgstr "查看"
+
+#: templates/vueAdmin/pages/exception/error_page.html:16
+#: templates/vueAdmin/pages/exception/invalid_setup.html:16
+msgid "Go Back"
+msgstr "返回"
+
+#: templates/vueAdmin/pages/exception/invalid_setup.html:13
+msgid "Server Error"
+msgstr "服务器错误"
+
+#: templates/vueAdmin/pages/exception/invalid_setup.html:15
+msgid "Something's wrong with your database installation. Make sure the appropriate database tables have been created, and make sure the database is readable by the appropriate user."
+msgstr "数据库安装有问题。请确认已创建相应数据表，并且当前用户可以读取数据库。"
+
+#: templates/vueAdmin/pages/passport/login.html:28
+#, python-format
+msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
+msgstr "您当前以%(username)s登录，但是没有这个页面的访问权限。您想使用另外一个账号登录吗？"
+
+#: templates/vueAdmin/pages/passport/logout.html:13
+msgid "Successful Logged Out"
+msgstr "已成功退出"
+
+#: templates/vueAdmin/pages/passport/logout.html:15
+msgid "Thanks for spending some quality time with the Web site today."
+msgstr "感谢你今天使用本站点。"
+
+#: templates/vueAdmin/pages/passport/logout.html:16
+msgid "Log in again"
+msgstr "重新登录"
+
+#: templates/vueAdmin/pages/passport/logout_confirm.html:13
+msgid "Confirm that you want to log out."
+msgstr "确认要退出登录。"
+
+#: templates/vueAdmin/pages/passport/password_change_done.html:16
+msgid "Password changed"
+msgstr "密码已修改"
+
+#: templates/vueAdmin/pages/passport/password_change_done.html:18
+msgid "Your password was changed."
+msgstr "你的密码已修改。"
+
+#: templates/vueAdmin/pages/passport/password_reset_complete.html:16
+msgid "Password reset complete"
+msgstr "密码重置完成"
+
+#: templates/vueAdmin/pages/passport/password_reset_complete.html:18
+msgid "Your password has been set. You may go ahead and log in now."
+msgstr "密码已设置，现在可以登录。"
+
+#: templates/vueAdmin/pages/passport/password_reset_confirm.html:17
+msgid "Please enter your new password twice so we can verify you typed it in correctly."
+msgstr "请输入两次新密码，以便确认输入正确。"
+
+#: templates/vueAdmin/pages/passport/password_reset_confirm.html:30
+msgid "Change my password"
+msgstr "修改我的密码"
+
+#: templates/vueAdmin/pages/passport/password_reset_confirm.html:33
+msgid "The password reset link was invalid, possibly because it has already been used. Please request a new password reset."
+msgstr "密码重置链接无效，可能已经使用过。请重新申请重置密码。"
+
+#: templates/vueAdmin/pages/passport/password_reset_confirm.html:34
+#: templates/vueAdmin/pages/passport/password_reset_form.html:25
+msgid "Reset my password"
+msgstr "重置我的密码"
+
+#: templates/vueAdmin/pages/passport/password_reset_done.html:18
+msgid "Successful Sending Email"
+msgstr "邮件已发送"
+
+#: templates/vueAdmin/pages/passport/password_reset_done.html:20
+msgid "We've emailed you instructions for setting your password, if an account exists with the email you entered. You should receive them shortly."
+msgstr "如果该邮箱对应账户存在，我们已发送设置密码的说明。你很快就会收到。"
+
+#: templates/vueAdmin/pages/passport/password_reset_done.html:21
+msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
+msgstr "如果没有收到邮件，请确认输入的是注册邮箱，并检查垃圾邮件文件夹。"
+
+#: templates/vueAdmin/pages/passport/password_reset_form.html:18
+msgid "Forgotten your password? Enter your email address below, and we'll email instructions for setting a new one."
+msgstr "忘记密码？在下面输入邮箱，我们会发送设置新密码的说明。"
+
+#: templates/vueAdmin/pages/passport/password_reset_form.html:20
+msgid "Email address:"
+msgstr "电子邮件地址："
+
+#: templates/vueAdmin/popup_response.html:4
+#: templates/vueAdmin/popup_response.html:8
+msgid "Popup closing…"
+msgstr "正在关闭弹出窗口…"
+
+#: templates/vueAdmin/search_form.html:8
+#, python-format
+msgid "\n            Result: %(counter)s\n          "
+msgstr "\n            结果：%(counter)s\n          "
+
+#: templates/vueAdmin/search_form.html:15
+#, python-format
+msgid "\n              Total: %(full_result_count)s\n            "
+msgstr "\n              合计：%(full_result_count)s\n            "
+
+#: templates/vueAdmin/search_form.html:19
+msgid "Show all"
+msgstr "显示全部"
+
+#: templates/vueAdmin/submit_line.html:5
+msgid "Save as new"
+msgstr "保存为新的"
+
+#: templates/vueAdmin/submit_line.html:6
+msgid "Save and add another"
+msgstr "保存并增加另一个"
+
+#: templates/vueAdmin/submit_line.html:7
+msgid "Save and continue editing"
+msgstr "保存并继续编辑"
+
+#: templates/vueAdmin/submit_line.html:7
+msgid "Save and view"
+msgstr "保存并查看"
+
+#: templates/vueAdmin/widgets/related_widget_wrapper.html:6
+#, python-format
+msgid "Change selected %(model)s"
+msgstr "更改选中的%(model)s"
+
+#: templates/vueAdmin/widgets/related_widget_wrapper.html:11
+#, python-format
+msgid "Add another %(model)s"
+msgstr "增加另一个 %(model)s"
+
+#: templates/vueAdmin/widgets/related_widget_wrapper.html:16
+#, python-format
+msgid "Delete selected %(model)s"
+msgstr "取消选中 %(model)s"
+
+#: templates/vueAdmin/widgets/related_widget_wrapper.html:21
+#, python-format
+msgid "View selected %(model)s"
+msgstr "查看已选择的%(model)s"
+
+#: templatetags/vueAdmin_list.py:307
+msgid "Date/time"
+msgstr "日期/时间"
+
+#: templatetags/vueAdmin_list.py:308
+msgid "Action"
+msgstr "动作"
+
+#: templatetags/vueAdmin_list.py:339
+msgid "Delete?"
+msgstr "删除？"
+
+#: templatetags/vueAdmin_list.py:554
+msgid "All dates"
+msgstr "全部日期"
+
+#: views/errors.py:42
+msgid "Permission denied"
+msgstr "没有权限"
+
+#: views/errors.py:43
+msgid "You do not have permission to open this page."
+msgstr "你没有权限打开此页面。"
+
+#: views/errors.py:57
+msgid "Page not found"
+msgstr "页面不存在"
+
+#: views/errors.py:58
+msgid "The requested page could not be found."
+msgstr "找不到请求的页面。"
+
+#: views/errors.py:70
+msgid "Server error"
+msgstr "服务器错误"
+
+#: views/errors.py:71
+msgid "The server could not complete this request."
+msgstr "服务器无法完成该请求。"
+
+#: views/errors.py:81
+msgid "Bad request"
+msgstr "错误请求"
+
+#: views/errors.py:82
+msgid "The request could not be processed."
+msgstr "无法处理该请求。"
+
+#: views/errors.py:92
+msgid "CSRF verification failed"
+msgstr "CSRF 校验失败"
+
+#: views/errors.py:93
+msgid "The request was aborted because CSRF verification failed."
+msgstr "请求因 CSRF 校验失败而被中止。"
+
+#: views/main.py:87
+#, python-format
+msgid "Select %s"
+msgstr "选择 %s"
+
+#: views/main.py:89
+#, python-format
+msgid "Select %s to change"
+msgstr "选择 %s 来修改"
+
+#: views/main.py:91
+#, python-format
+msgid "Select %s to view"
+msgstr "选择%s查看"
+
+#: views/views.py:14
+msgid "Workplace"
+msgstr "工作台"
+
+#: views/views.py:23
+msgid "Overview"
+msgstr "概览"
+
+#: widgets.py:72
+msgid "Date:"
+msgstr "日期："
+
+#: widgets.py:73
+msgid "Time:"
+msgstr "时间："
+
+#: widgets.py:154
+msgid "Lookup"
+msgstr "查询"
+
+#: widgets.py:347
+msgid "Currently:"
+msgstr "当前："
+
+#: widgets.py:348
+msgid "Change:"
+msgstr "更改："
+

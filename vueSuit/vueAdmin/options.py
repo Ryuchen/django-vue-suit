@@ -11,8 +11,6 @@ import operator
 
 from collections import OrderedDict
 from functools import partial, reduce, update_wrapper
-from urllib.parse import quote as urlquote
-
 from django import forms
 from django.conf import settings
 from django.contrib import messages
@@ -53,7 +51,6 @@ from django.http.response import HttpResponseBase
 from django.template.response import SimpleTemplateResponse, TemplateResponse
 from django.urls import reverse
 from django.utils.decorators import method_decorator
-from django.utils.html import format_html
 from django.utils.http import urlencode
 from django.utils.inspect import get_func_args
 from django.utils.safestring import mark_safe
@@ -1195,6 +1192,15 @@ class ModelAdmin(BaseModelAdmin):
 
         messages.add_message(request, level, message, extra_tags=extra_tags, fail_silently=fail_silently)
 
+    def message_saved_object(self, request, message, obj, obj_url):
+        extra_tags = ''
+        if obj_url:
+            extra_tags = 'vueadmin-link:' + json.dumps(
+                {'href': obj_url, 'label': str(obj)},
+                ensure_ascii=False,
+            )
+        self.message_user(request, message, messages.SUCCESS, extra_tags=extra_tags)
+
     def save_form(self, request, form, change):
         """
         Given a ModelForm return an unsaved instance. ``change`` is True if
@@ -1294,11 +1300,9 @@ class ModelAdmin(BaseModelAdmin):
             args=(quote(obj.pk),),
             current_app=self.admin_site.name,
         )
-        # Add a link to the object's change form if the user can edit the obj.
-        if self.has_change_permission(request, obj):
-            obj_repr = format_html('<a href="{}">{}</a>', urlquote(obj_url), obj)
-        else:
-            obj_repr = str(obj)
+        # Keep the object name as plain text. The change link is stored separately.
+        obj_repr = str(obj)
+        change_url = obj_url if self.has_change_permission(request, obj) else ''
         msg_dict = {
             'name': opts.verbose_name,
             'obj': obj_repr,
@@ -1330,10 +1334,10 @@ class ModelAdmin(BaseModelAdmin):
                 "_saveasnew" in request.POST and self.save_as_continue and
                 self.has_change_permission(request, obj)
         ):
-            msg = _('The {name} "{obj}" was added successfully.')
+            msg = _('The {name} "{obj}" was added successfully.').format(**msg_dict)
             if self.has_change_permission(request, obj):
                 msg += ' ' + _('You may edit it again below.')
-            self.message_user(request, format_html(msg, **msg_dict), messages.SUCCESS)
+            self.message_saved_object(request, msg, obj, change_url)
             if post_url_continue is None:
                 post_url_continue = obj_url
             post_url_continue = add_preserved_filters(
@@ -1343,21 +1347,15 @@ class ModelAdmin(BaseModelAdmin):
             return HttpResponseRedirect(post_url_continue)
 
         elif "_addanother" in request.POST:
-            msg = format_html(
-                _('The {name} "{obj}" was added successfully. You may add another {name} below.'),
-                **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
+            msg = _('The {name} "{obj}" was added successfully. You may add another {name} below.').format(**msg_dict)
+            self.message_saved_object(request, msg, obj, change_url)
             redirect_url = request.path
             redirect_url = add_preserved_filters({'preserved_filters': preserved_filters, 'opts': opts}, redirect_url)
             return HttpResponseRedirect(redirect_url)
 
         else:
-            msg = format_html(
-                _('The {name} "{obj}" was added successfully.'),
-                **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
+            msg = _('The {name} "{obj}" was added successfully.').format(**msg_dict)
+            self.message_saved_object(request, msg, obj, change_url)
             return self.response_post_save_add(request, obj)
 
     def response_change(self, request, obj):
@@ -1388,26 +1386,21 @@ class ModelAdmin(BaseModelAdmin):
         opts = self.model._meta
         preserved_filters = self.get_preserved_filters(request)
 
+        change_url = request.path if self.has_change_permission(request, obj) else ''
         msg_dict = {
             'name': opts.verbose_name,
-            'obj': format_html('<a href="{}">{}</a>', urlquote(request.path), obj),
+            'obj': str(obj),
         }
         if "_continue" in request.POST:
-            msg = format_html(
-                _('The {name} "{obj}" was changed successfully. You may edit it again below.'),
-                **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
+            msg = _('The {name} "{obj}" was changed successfully. You may edit it again below.').format(**msg_dict)
+            self.message_saved_object(request, msg, obj, change_url)
             redirect_url = request.path
             redirect_url = add_preserved_filters({'preserved_filters': preserved_filters, 'opts': opts}, redirect_url)
             return HttpResponseRedirect(redirect_url)
 
         elif "_saveasnew" in request.POST:
-            msg = format_html(
-                _('The {name} "{obj}" was added successfully. You may edit it again below.'),
-                **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
+            msg = _('The {name} "{obj}" was added successfully. You may edit it again below.').format(**msg_dict)
+            self.message_saved_object(request, msg, obj, change_url)
             redirect_url = reverse('admin:%s_%s_change' %
                                    (opts.app_label, opts.model_name),
                                    args=(obj.pk,),
@@ -1416,11 +1409,8 @@ class ModelAdmin(BaseModelAdmin):
             return HttpResponseRedirect(redirect_url)
 
         elif "_addanother" in request.POST:
-            msg = format_html(
-                _('The {name} "{obj}" was changed successfully. You may add another {name} below.'),
-                **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
+            msg = _('The {name} "{obj}" was changed successfully. You may add another {name} below.').format(**msg_dict)
+            self.message_saved_object(request, msg, obj, change_url)
             redirect_url = reverse('admin:%s_%s_add' %
                                    (opts.app_label, opts.model_name),
                                    current_app=self.admin_site.name)
@@ -1428,11 +1418,8 @@ class ModelAdmin(BaseModelAdmin):
             return HttpResponseRedirect(redirect_url)
 
         else:
-            msg = format_html(
-                _('The {name} "{obj}" was changed successfully.'),
-                **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
+            msg = _('The {name} "{obj}" was changed successfully.').format(**msg_dict)
+            self.message_saved_object(request, msg, obj, change_url)
             return self.response_post_save_change(request, obj)
 
     def _response_post_save(self, request, obj):

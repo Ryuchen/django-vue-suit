@@ -1,0 +1,25 @@
+.vue-admin-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vue-admin-recent-list li {
+  padding: 4px 0;
+  border-bottom: 1px solid #E4E6EB;
+}
+
+.vue-admin-recent-time {
+  display: block;
+  margin: 0 0 2px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+.vue-admin-recent-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}

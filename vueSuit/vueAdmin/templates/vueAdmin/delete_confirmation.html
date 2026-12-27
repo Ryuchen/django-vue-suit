@@ -13,7 +13,7 @@
 
 {% block content %}
   <div class="vue-content-header">
-    <a-breadcrumb style="font-size: 1.2em;">
+    <a-breadcrumb class="vue-admin-page-title">
       <a-breadcrumb-item>{{ opts.app_config.verbose_name }}</a-breadcrumb-item>
       <a-breadcrumb-item>{{ opts.verbose_name_plural|capfirst }}</a-breadcrumb-item>
       <a-breadcrumb-item>{{ object }}</a-breadcrumb-item>
@@ -21,25 +21,39 @@
     </a-breadcrumb>
   </div>
 
-  <div id="content-main" class="vue-admin-panel">
+  <div id="content-main" class="vue-admin-panel vue-admin-delete-confirm">
     {% if perms_lacking %}
-      <a-alert type="error" show-icon message="{% blocktrans %}Deleting the {{ object_name }} “{{ escaped_object }}” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:{% endblocktrans %}"></a-alert>
-      {% include "vueAdmin/includes/deleted_objects.html" with objects=perms_lacking list_id="deleted-objects" %}
+      <div class="vue-admin-delete-warning">
+        <a-alert type="error" show-icon message="{% blocktrans %}Deleting the {{ object_name }} “{{ escaped_object }}” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:{% endblocktrans %}"></a-alert>
+      </div>
+      <div class="vue-admin-delete-objects">
+        {% include "vueAdmin/includes/deleted_objects.html" with objects=perms_lacking list_id="deleted-objects" %}
+      </div>
     {% elif protected %}
-      <a-alert type="error" show-icon message="{% blocktrans %}Deleting the {{ object_name }} “{{ escaped_object }}” would require deleting the following protected related objects:{% endblocktrans %}"></a-alert>
-      {% include "vueAdmin/includes/deleted_objects.html" with objects=protected list_id="deleted-objects" %}
+      <div class="vue-admin-delete-warning">
+        <a-alert type="error" show-icon message="{% blocktrans %}Deleting the {{ object_name }} “{{ escaped_object }}” would require deleting the following protected related objects:{% endblocktrans %}"></a-alert>
+      </div>
+      <div class="vue-admin-delete-objects">
+        {% include "vueAdmin/includes/deleted_objects.html" with objects=protected list_id="deleted-objects" %}
+      </div>
     {% else %}
-      <a-alert type="warning" show-icon message="{% blocktrans %}Are you sure you want to delete the {{ object_name }} “{{ escaped_object }}”? All of the following related items will be deleted:{% endblocktrans %}"></a-alert>
-      {% include "vueAdmin/includes/deleted_objects.html" with objects=deleted_objects summary=1 heading="" %}
+      <div class="vue-admin-delete-warning">
+        <a-alert type="warning" show-icon message="{% blocktrans %}Are you sure you want to delete the {{ object_name }} “{{ escaped_object }}”? All of the following related items will be deleted:{% endblocktrans %}"></a-alert>
+      </div>
+      <div class="vue-admin-delete-objects">
+        {% include "vueAdmin/includes/deleted_objects.html" with objects=deleted_objects summary=1 heading="" %}
+      </div>
       <vue-admin-form form-id="delete-confirmation-form" csrf-token="{{ csrf_token }}" hidden-id="delete-hidden">
         <script type="application/json" id="delete-hidden">[
           {"name": "post", "value": "yes"}
           {% if is_popup %},{"name": "{{ is_popup_var }}", "value": "1"}{% endif %}
           {% if to_field %},{"name": "{{ to_field_var }}", "value": "{{ to_field }}"}{% endif %}
         ]</script>
-        <a-button type="primary" danger data-vue-submit="1">{% trans "Yes, I’m sure" %}</a-button>
-        {% url opts|admin_urlname:'change' object.pk|admin_urlquote as change_url %}
-        <a-button href="{% add_preserved_filters change_url %}">{% trans "No, take me back" %}</a-button>
+        <div class="vue-admin-delete-actions">
+          <a-button type="primary" danger data-vue-submit="1">{% trans "Yes, I’m sure" %}</a-button>
+          {% url opts|admin_urlname:'change' object.pk|admin_urlquote as change_url %}
+          <a-button href="{% add_preserved_filters change_url %}">{% trans "No, take me back" %}</a-button>
+        </div>
       </vue-admin-form>
     {% endif %}
   </div>

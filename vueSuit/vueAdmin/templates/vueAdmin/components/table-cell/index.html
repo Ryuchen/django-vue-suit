@@ -1,5 +1,6 @@
+{% load i18n %}
 <script type="text/x-template" id="vue-admin-table-cell">
-  <div class="vue-admin-table-cell" :class="cellClass">
+  <div class="vue-admin-table-cell" :class="[cellClass, numericClass]">
     <div v-if="errors && errors.kind === 'errors'" class="vue-admin-row-errors">
       <div v-for="(message, index) in errors.messages" :key="index">[[ message ]]</div>
     </div>
@@ -7,10 +8,11 @@
     <span v-else-if="cell.kind === 'text'">[[ cell.text ]]</span>
     <span v-else-if="cell.kind === 'html'" v-html="cell.html"></span>
     <a-tag v-else-if="cell.kind === 'boolean'" :color="cell.value === true ? 'success' : (cell.value === false ? 'error' : 'default')">
-      [[ cell.value === true ? '是' : (cell.value === false ? '否' : '未知') ]]
+      [[ cell.value === true ? '{% trans "Yes"|escapejs %}' : (cell.value === false ? '{% trans "No"|escapejs %}' : '{% trans "Unknown"|escapejs %}') ]]
     </a-tag>
     <a
       v-else-if="cell.kind === 'link'"
+      class="vue-admin-cell-link"
       :href="cell.href"
       :data-popup-opener="cell.popupOpener || undefined"
     >
@@ -19,9 +21,10 @@
     </a>
     <span v-else-if="cell.kind === 'readonly'">
       <a-tag v-if="cell.readonly && cell.readonly.type === 'boolean'" :color="cell.readonly.value === true ? 'success' : (cell.readonly.value === false ? 'error' : 'default')">
-        [[ cell.readonly.value === true ? '是' : (cell.readonly.value === false ? '否' : '未知') ]]
+        [[ cell.readonly.value === true ? '{% trans "Yes"|escapejs %}' : (cell.readonly.value === false ? '{% trans "No"|escapejs %}' : '{% trans "Unknown"|escapejs %}') ]]
       </a-tag>
       <span v-else-if="cell.readonly && cell.readonly.type === 'html'" v-html="cell.readonly.html"></span>
+      <a-button v-else-if="cell.readonly && cell.readonly.type === 'link'" type="link" :href="cell.readonly.href">[[ cell.readonly.text ]]</a-button>
       <span v-else>[[ cell.readonly && cell.readonly.text ]]</span>
     </span>
     <span v-else-if="cell.kind === 'original'">

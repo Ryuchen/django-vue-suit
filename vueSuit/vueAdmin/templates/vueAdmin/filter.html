@@ -1,7 +1,7 @@
 {% load i18n vueAdmin_sets %}
 
 <script type="text/x-template" id="demo-filter-select">
-  <a-form-item :label="data.title">
+  <a-form-item class="vue-admin-filter-item" :label="data.title">
     <a-select
       :value="selectValue"
       :size="data.size || 'middle'"

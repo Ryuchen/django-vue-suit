@@ -23,6 +23,43 @@ from ..settings import VueAdminSettings
 vsettings = VueAdminSettings()
 register = template.Library()
 
+VUEADMIN_LINK_PREFIX = 'vueadmin-link:'
+
+
+@register.filter
+def vueadmin_field_wide(field):
+    widget = getattr(getattr(field, 'field', None), 'widget', None)
+    if widget is None:
+        return False
+    from django import forms
+    from vueSuit.vueForms import widgets as vue_widgets
+    return isinstance(widget, (
+        forms.Textarea,
+        forms.FileInput,
+        forms.ClearableFileInput,
+        forms.SelectMultiple,
+        forms.CheckboxSelectMultiple,
+        vue_widgets.Textarea,
+        vue_widgets.FileInput,
+        vue_widgets.ClearableFileInput,
+        vue_widgets.SelectMultiple,
+        vue_widgets.CheckboxSelectMultiple,
+    ))
+
+
+@register.filter
+def vueadmin_message_link(message):
+    tags = getattr(message, 'extra_tags', '') or ''
+    if not tags.startswith(VUEADMIN_LINK_PREFIX):
+        return None
+    try:
+        payload = json.loads(tags[len(VUEADMIN_LINK_PREFIX):])
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(payload, dict) or not payload.get('href'):
+        return None
+    return payload
+
 
 def unicode_to_str(u):
     return u.encode()
@@ -171,6 +208,9 @@ def pagination_tag(cl):
     return mark_safe(json.dumps({
         'current': page_num,
         'total': paginator.count,
-        'link': cl.get_query_string({PAGE_VAR: page_num}),
-        'size': 20
+        'size': cl.list_per_page,
+        'pages': [
+            cl.get_query_string({PAGE_VAR: index})
+            for index in range(paginator.num_pages)
+        ],
     }))

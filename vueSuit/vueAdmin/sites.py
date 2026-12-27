@@ -61,7 +61,7 @@ class AdminSite:
     # URL for the "View site" link at the top of each admin page.
     site_url = '/'
 
-    _empty_value_display = '-'
+    _empty_value_display = '—'
 
     index_template = None
     app_index_template = None
@@ -296,8 +296,23 @@ class AdminSite:
             ),
             path('dashboard', wrap(self.dashboard, cacheable=True), name='dashboard'),
             path(
+                'records-by-year',
+                wrap(self.records_by_year, cacheable=True),
+                name='records-by-year',
+            ),
+            path(
+                'records-by-model',
+                wrap(self.records_by_model, cacheable=True),
+                name='records-by-model',
+            ),
+            path(
+                'unlock-screen',
+                wrap(self.unlock_screen),
+                name='unlock-screen',
+            ),
+            path(
                 'student-enroll-trending',
-                wrap(self.student_enroll_trending, cacheable=True),
+                wrap(self.records_by_year, cacheable=True),
                 name='student-enroll-trending',
             ),
         ]
@@ -520,9 +535,72 @@ class AdminSite:
 
         return app_list
 
-    def student_enroll_trending(self, request):
+    def _visible_model_admins(self, request):
+        for model, model_admin in self._registry.items():
+            if not model_admin.has_module_permission(request):
+                continue
+            perms = model_admin.get_model_perms(request)
+            if True not in perms.values():
+                continue
+            yield model, model_admin
+
+    def _chart_date_field(self, model, model_admin):
+        from django.db import models as django_models
+        if model_admin.date_hierarchy:
+            return model_admin.date_hierarchy
+        for field in model._meta.fields:
+            if isinstance(field, (django_models.DateField, django_models.DateTimeField)):
+                return field.name
+        return None
+
+    def records_by_year(self, request):
+        from django.db.models import Count
+        from django.db.models.functions import ExtractYear
         from django.http import JsonResponse
-        return JsonResponse({'statistic': []})
+
+        rows = []
+        for model, model_admin in self._visible_model_admins(request):
+            field_name = self._chart_date_field(model, model_admin)
+            if not field_name:
+                continue
+            counts = (
+                model._default_manager.exclude(**{'%s__isnull' % field_name: True})
+                .annotate(year=ExtractYear(field_name))
+                .values('year')
+                .annotate(count=Count('pk'))
+                .order_by('year')
+            )
+            series = str(model._meta.verbose_name)
+            for row in counts:
+                if row['year'] is None:
+                    continue
+                rows.append({
+                    'year': str(row['year']),
+                    'count': row['count'],
+                    'series': series,
+                })
+        return JsonResponse({'statistic': rows})
+
+    def records_by_model(self, request):
+        from django.http import JsonResponse
+
+        rows = []
+        for model, model_admin in self._visible_model_admins(request):
+            rows.append({
+                'item': str(model._meta.verbose_name),
+                'count': model._default_manager.count(),
+            })
+        return JsonResponse({'ratio': rows})
+
+    def unlock_screen(self, request):
+        from django.http import JsonResponse
+
+        if request.method != 'POST':
+            return JsonResponse({'ok': False}, status=405)
+        password = request.POST.get('password', '')
+        if request.user.check_password(password):
+            return JsonResponse({'ok': True})
+        return JsonResponse({'ok': False}, status=403)
 
     def get_chart_source(self, request, chart):
         statistic_dict = {}

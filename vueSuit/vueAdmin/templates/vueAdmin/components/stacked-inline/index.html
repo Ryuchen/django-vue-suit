@@ -1,3 +1,4 @@
+{% load i18n %}
 <script type="text/x-template" id="vue-admin-stacked-inline">
   <div
     class="js-inline-admin-formset inline-group vue-admin-inline"
@@ -20,23 +21,29 @@
         [[ verboseName ]]:
         <span v-if="row.original">[[ row.original ]]</span>
         <span v-else>#[[ row.number ]]</span>
-        <a-button v-if="row.viewUrl" type="link" :href="row.viewUrl">View on site</a-button>
+        <a-button v-if="row.viewUrl" type="link" :href="row.viewUrl">{% trans "View on site" %}</a-button>
         <span v-if="row.deleteField" class="delete">
           <vue-admin-field :field="row.deleteField"></vue-admin-field>
-          <a-typography-text>Delete</a-typography-text>
+          <a-typography-text>{% trans "Delete" %}</a-typography-text>
         </span>
       </a-typography-title>
       <div v-if="row.errors && row.errors.length" class="vue-admin-field-errors">
         <div v-for="(message, index) in row.errors" :key="index">[[ message ]]</div>
       </div>
       <div class="vue-admin-form">
-        <div v-for="(fieldset, fieldsetIndex) in row.fieldsets" :key="fieldsetIndex">
+        <div v-for="(fieldset, fieldsetIndex) in row.fieldsets" :key="fieldsetIndex" class="vue-admin-fieldset">
           <a-divider v-if="fieldset.name" orientation="left" dashed>[[ fieldset.name ]]</a-divider>
-          <div v-for="(line, lineIndex) in fieldset.lines" :key="lineIndex" class="vue-admin-form-line">
+          <div
+            v-for="(line, lineIndex) in fieldset.lines"
+            :key="lineIndex"
+            class="vue-admin-form-line"
+            :class="{ 'is-multi': line.length > 1, 'is-wide': line.some(function (item) { return item.wide; }) }"
+          >
             <a-form-item
               v-for="item in line"
               :key="item.name"
               class="vue-admin-field-item"
+              :class="{ 'is-wide': item.wide }"
               :label="item.label"
             >
               <vue-admin-table-cell v-if="item.readonly" :cell="item.cell"></vue-admin-table-cell>
@@ -52,7 +59,7 @@
       <vue-admin-field v-for="(field, index) in row.hiddenFields" :key="'hidden-' + index" :field="field"></vue-admin-field>
     </div>
     <a-space v-if="canAdd" class="vue-admin-inline-actions">
-      <a-button class="vue-admin-inline-add" :type="buttonType" :size="buttonSize" :data-inline-prefix="prefix" @click="addRow">Add another</a-button>
+      <a-button class="vue-admin-inline-add" :type="buttonType" :size="buttonSize" :data-inline-prefix="prefix" @click="addRow">{% trans "Add another" %}</a-button>
     </a-space>
   </div>
 </script>

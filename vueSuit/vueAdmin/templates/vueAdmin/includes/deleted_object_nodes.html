@@ -6,6 +6,13 @@
       </div>
     </a-list-item>
   {% else %}
-    <a-list-item>{{ node.text|safe }}</a-list-item>
+    <a-list-item>
+      {% if node.prefix %}{{ node.prefix }}: {% endif %}
+      {% if node.href %}
+        <a-button type="link" href="{{ node.href }}">{{ node.text }}</a-button>
+      {% else %}
+        {{ node.text }}
+      {% endif %}
+    </a-list-item>
   {% endif %}
 {% endfor %}

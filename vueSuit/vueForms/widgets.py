@@ -675,7 +675,7 @@ class ChoiceWidget(Widget):
 
 class Select(ChoiceWidget):
     template_name = 'vueForms/widgets/select.html'
-    option_template_name = 'django/forms/widgets/select_option.html'
+    option_template_name = None
     add_id_index = False
     checked_attribute = {'selected': True}
     option_inherits_attrs = False
@@ -783,7 +783,7 @@ class SelectMultiple(Select):
 class RadioSelect(ChoiceWidget):
     input_type = 'radio'
     template_name = 'vueForms/widgets/radio.html'
-    option_template_name = 'vueForms/widgets/radio_option.html'
+    option_template_name = None
 
     def get_context(self, name, value, attrs, vttrs=None):
         context = super().get_context(name, value, attrs, vttrs)
@@ -809,7 +809,7 @@ class CheckboxSelectMultiple(ChoiceWidget):
     allow_multiple_selected = True
     input_type = 'checkbox'
     template_name = 'vueForms/widgets/checkbox_select.html'
-    option_template_name = 'vueForms/widgets/checkbox_option.html'
+    option_template_name = None
 
     def get_context(self, name, value, attrs, vttrs=None):
         context = super().get_context(name, value, attrs, vttrs)

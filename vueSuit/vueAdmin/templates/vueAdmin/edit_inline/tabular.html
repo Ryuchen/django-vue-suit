@@ -10,7 +10,13 @@
       {{ inline_admin_formset.opts.verbose_name_plural|capfirst }}
     {% endif %}
   </a-divider>
-  {{ inline_admin_formset.formset.non_form_errors }}
+  {% if inline_admin_formset.formset.non_form_errors %}
+    <div class="vue-admin-form-errors">
+      {% for error in inline_admin_formset.formset.non_form_errors %}
+        <a-alert type="error" show-icon message="{{ error }}"></a-alert>
+      {% endfor %}
+    </div>
+  {% endif %}
   {% inline_table_payload inline_admin_formset as inline_payload_json %}
   {% include "vueAdmin/includes/table_payload.html" with payload_id=inline_admin_formset.formset.prefix|add:"-payload" payload_json=inline_payload_json %}
   <vue-admin-table

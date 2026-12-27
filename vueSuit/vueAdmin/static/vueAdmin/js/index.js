@@ -54,16 +54,41 @@
     }
   });
 
+  var language = (document.documentElement.lang || 'en-us').toLowerCase();
+  var chinese = language === 'zh-hans' || language === 'zh-cn' || language.indexOf('zh-hans') === 0 || language.indexOf('zh-cn') === 0;
+  var antdLocales = window.VueAdminAntdLocales || {};
+  var antdLocale = chinese ? antdLocales.zh_CN : antdLocales.en_US;
+  if (window.dayjs) {
+    if (chinese && window.dayjs_locale_zh_cn) {
+      window.dayjs.locale('zh-cn');
+    } else {
+      window.dayjs.locale('en');
+    }
+  }
+
   var app = Vue.createApp({
     mixins: window.mixins.mixins,
+    data: function () {
+      return {
+        antdLocale: antdLocale || undefined
+      };
+    },
     created: function () {
-      if (window.innerWidth <= 992) {
-        this.$store.commit('app/changeCollapsed');
-      }
+      var store = this.$store;
+      var syncCollapsed = function () {
+        var collapsed = store.getters['app/collapsed'];
+        if (window.innerWidth <= 800 && !collapsed) {
+          store.commit('app/changeCollapsed');
+        }
+      };
+      syncCollapsed();
+      window.addEventListener('resize', syncCollapsed);
+      window.setTimeout(syncCollapsed, 0);
     }
   });
   app.config.compilerOptions.delimiters = ['[[', ']]'];
   app.config.globalProperties.$http = axios;
+  app.config.globalProperties.$i18n = window.VueAdminI18n || {};
   app.use(store);
   app.use(antd);
   app.component('a-icon', {

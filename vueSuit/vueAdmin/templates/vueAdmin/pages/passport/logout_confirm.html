@@ -8,7 +8,7 @@
 
 {% block app %}
   <div id="passport-container">
-    <a-alert message="{% trans 'Log out' %}" type="info">
+    <a-alert message="{% trans 'Log out' %}" type="info" show-icon>
       <template #description>
         <a-typography-paragraph>{% trans 'Confirm that you want to log out.' %}</a-typography-paragraph>
         <vue-admin-form form-id="logout-confirm-form" action="{% url 'admin:logout' %}" csrf-token="{{ csrf_token }}">

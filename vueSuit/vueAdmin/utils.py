@@ -10,7 +10,7 @@ from django.db.models.deletion import Collector
 from django.forms.utils import pretty_name
 from django.urls import NoReverseMatch, reverse
 from django.utils import formats, timezone
-from django.utils.html import format_html
+from django.utils.encoding import force_str
 from django.utils.text import capfirst
 from django.utils.translation import ngettext, override as translation_override
 
@@ -123,7 +123,11 @@ def get_deleted_objects(objs, request, admin_site):
         has_admin = model in admin_site._registry
         opts = obj._meta
 
-        no_edit_link = '%s: %s' % (capfirst(opts.verbose_name), obj)
+        item = {
+            'prefix': capfirst(opts.verbose_name),
+            'text': str(obj),
+            'href': '',
+        }
 
         if has_admin:
             if not admin_site._registry[model].has_delete_permission(request, obj):
@@ -136,17 +140,14 @@ def get_deleted_objects(objs, request, admin_site):
                                     None, (quote(obj.pk),))
             except NoReverseMatch:
                 # Change url doesn't exist -- don't display link to edit
-                return no_edit_link
+                return item
 
-            # Display a link to the admin page.
-            return format_html('{}: <a href="{}">{}</a>',
-                               capfirst(opts.verbose_name),
-                               admin_url,
-                               obj)
+            item['href'] = admin_url
+            return item
         else:
             # Don't display link to edit, because it either has no
             # admin or is edited inline.
-            return no_edit_link
+            return item
 
     to_delete = collector.nested(format_callback)
 
@@ -397,7 +398,7 @@ def display_for_field(value, field, empty_value_display):
     elif isinstance(field, (models.IntegerField, models.FloatField)):
         return formats.number_format(value)
     elif isinstance(field, models.FileField) and value:
-        return format_html('<a href="{}">{}</a>', value.url, value)
+        return force_str(value)
     else:
         return display_for_value(value, empty_value_display)
 

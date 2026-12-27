@@ -1,11 +1,22 @@
+{% load vueAdmin_sets %}
 {% if messages %}
   <div class="vue-admin-messages">
     {% for message in messages %}
-      <a-alert
-        type="{% if message.tags == 'error' or 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% elif 'success' in message.tags %}success{% else %}info{% endif %}"
-        show-icon
-        message="{{ message|capfirst }}"
-      ></a-alert>
+      {% with link=message|vueadmin_message_link %}
+        <a-alert
+          type="{% if message.tags == 'error' or 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% elif 'success' in message.tags %}success{% else %}info{% endif %}"
+          show-icon
+        >
+          <template #message>
+            {% if link %}
+              {{ message|capfirst }}
+              <a-button type="link" href="{{ link.href }}">{{ link.label }}</a-button>
+            {% else %}
+              {{ message|capfirst|safe }}
+            {% endif %}
+          </template>
+        </a-alert>
+      {% endwith %}
     {% endfor %}
   </div>
 {% endif %}

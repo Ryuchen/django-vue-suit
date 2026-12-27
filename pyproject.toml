@@ -47,6 +47,6 @@ include = ["vueSuit*"]
 version = { attr = "vueSuit.__version__" }
 
 [tool.setuptools.package-data]
-"vueSuit.vueAdmin" = ["templates/**/*", "static/**/*"]
+"vueSuit.vueAdmin" = ["templates/**/*", "static/**/*", "locale/**/*"]
 "vueSuit.vueForms" = ["templates/**/*"]
 "vueSuit.vuePacks" = ["**/*.html"]

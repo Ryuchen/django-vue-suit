@@ -8,7 +8,7 @@
 
 {% block content %}
   <div class="vue-content-header">
-    <a-breadcrumb style="font-size: 1.2em;">
+    <a-breadcrumb class="vue-admin-page-title">
       <a-breadcrumb-item><a-button type="link" href="{% url 'admin:index' %}">{% trans "Home" %}</a-button></a-breadcrumb-item>
       <a-breadcrumb-item>{{ app.name }}</a-breadcrumb-item>
     </a-breadcrumb>

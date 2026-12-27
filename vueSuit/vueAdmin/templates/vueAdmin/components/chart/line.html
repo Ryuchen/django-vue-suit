@@ -4,12 +4,20 @@
 <link href="{% static 'vueAdmin/css/components/linechart.css' %}" rel="stylesheet">
 
 <script type="text/x-template" id="demo-workplace-line-chart">
-  <a-card :bordered="false">
-    <template #title>
-      <a-icon type="link"></a-icon> {% trans '招生趋势' %}
-    </template>
-    <div id="demo-line-chart"></div>
-  </a-card>
+  <section class="vue-admin-home-section">
+    <h2 class="vue-admin-group-title">{% trans "Records by year" %}</h2>
+    <p v-if="loaded && !staticsData.length" class="vue-admin-help">{% trans "No chart data." %}</p>
+    <div v-if="singleYear" class="vue-admin-year-summary">
+      <p class="vue-admin-year-summary-year">[[ singleYear ]]</p>
+      <ul class="vue-admin-stat-list">
+        <li v-for="row in staticsData" :key="row.series + '-' + row.year">
+          <span class="vue-admin-stat-name">[[ row.series ]]</span>
+          <span class="vue-admin-count">[[ row.count ]]</span>
+        </li>
+      </ul>
+    </div>
+    <div v-show="staticsData.length && !singleYear" id="demo-line-chart"></div>
+  </section>
 </script>
 
 <script type="application/javascript">
@@ -19,34 +27,47 @@
     data: function () {
       return {
         staticsData: [],
+        loaded: false,
+        singleYear: ''
       }
     },
     created: function () {
-      this.getEnrollTrendingData(this.drawLine);
+      this.getRecordData(this.drawLine);
     },
     methods: {
       drawLine() {
-        if (!this.staticsData || !this.staticsData.length) {
+        if (!this.staticsData || !this.staticsData.length || this.singleYear) {
           return;
         }
         const chart = new G2.Chart({
             container: 'demo-line-chart',
             forceFit: true,
-            height: '320',
-            padding: [120, 20, 20, 20]
+            height: '240',
+            padding: [24, 16, 32, 40]
           });
           chart.source(this.staticsData);
-          chart.line().position('stu_entrance_time__year*count').color('stu_academy__aca_cname');
+          chart.line().position('year*count').color('series');
+          chart.point().position('year*count').color('series').size(4);
           chart.render();
       },
-      getEnrollTrendingData(callback) {
+      getRecordData(callback) {
         let _this = this;
         axios.get(_this.source, {})
             .then(function (res) {
               _this.staticsData = (res.data && res.data.statistic) || [];
-              callback();
+              var years = {};
+              _this.staticsData.forEach(function (row) {
+                if (row && row.year) {
+                  years[row.year] = true;
+                }
+              });
+              var yearKeys = Object.keys(years);
+              _this.singleYear = yearKeys.length === 1 ? yearKeys[0] : '';
+              _this.loaded = true;
+              _this.$nextTick(callback);
             })
             .catch(function (error) {
+              _this.loaded = true;
               console.log(error);
             });
       },

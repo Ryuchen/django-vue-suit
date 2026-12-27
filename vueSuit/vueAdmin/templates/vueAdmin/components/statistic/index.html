@@ -3,34 +3,32 @@
 <link href="{% static 'vueAdmin/css/components/statistic.css' %}" rel="stylesheet">
 
 <script type="text/x-template" id="component-data-statistic">
-  <div id="statistic">
+  <section class="vue-admin-home-section" id="statistic">
+    <h2 class="vue-admin-group-title">{% trans 'Models Statistic' %}</h2>
     {% if statistic %}
-      <a-card :bordered="false">
-        <template #title><a-icon type="link"></a-icon> {% trans 'Models Statistic' %}</template>
-        <a-carousel autoplay>
-          {% for app in statistic %}
-            <div id="statistic-item">
-              <a-row :gutter="16">
-                {% for model in app.models %}
-                  <a-col class="gutter-row" :xs="24" :sm="12" :lg="8" :xl="6" :xxl="4">
-                    <a-card hoverable :bordered="false">
-                      <a-card-meta>
-                        <template #title>{{ app.name }}<a-divider type="vertical"></a-divider>{{ model.name }}</template>
-                        <template #description>{% trans 'Total' %}: {{ model.total }}</template>
-                        <template #avatar><a-avatar>{{ model.object_name|first }}</a-avatar></template>
-                      </a-card-meta>
-                    </a-card>
-                  </a-col>
-                {% endfor %}
-              </a-row>
-            </div>
-          {% endfor %}
-        </a-carousel>
-      </a-card>
+      <div class="vue-admin-stat-columns">
+        {% for app in statistic %}
+          <div class="vue-admin-stat-group">
+            <h3 class="vue-admin-stat-app">{{ app.name }}</h3>
+            <ul class="vue-admin-stat-list">
+              {% for model in app.models %}
+                <li>
+                  {% if model.admin_url %}
+                    <a class="vue-admin-stat-name" href="{{ model.admin_url }}">{{ model.name }}</a>
+                  {% else %}
+                    <span class="vue-admin-stat-name">{{ model.name }}</span>
+                  {% endif %}
+                  <span class="vue-admin-count">{% trans 'Total' %} {{ model.total }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
     {% else %}
-      <p>{% trans "You don't banding any model to statistic." %}</p>
+      <p class="vue-admin-help">{% trans "You don't banding any model to statistic." %}</p>
     {% endif %}
-  </div>
+  </section>
 </script>
 
 <script type="application/javascript">

@@ -1,3 +1,4 @@
+{% load i18n %}
 <script type="text/x-template" id="vue-admin-form">
   <div
     class="vue-admin-form-host"
@@ -18,7 +19,7 @@
       @pressEnter="search"
     ></a-input>
     <a-config-provider :auto-insert-space-in-button="false">
-      <a-button type="primary" :size="buttonSize || 'middle'" @click="search">搜索</a-button>
+      <a-button type="primary" :size="buttonSize || 'middle'" @click="search">{% trans "Search" %}</a-button>
     </a-config-provider>
   </div>
 </script>

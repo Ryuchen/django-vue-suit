@@ -2,16 +2,23 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  max-width: 480px;
+  width: 360px;
+  max-width: calc(100vw - 24px);
   transform: translate(-50%, -50%);
 }
-#passport-container .login-form {
-  max-width: 320px;
+
+#passport-container .login-form,
+#passport-container .password-reset-form,
+#passport-container .vue-admin-form-host {
+  width: 100%;
+  max-width: none;
 }
+
 #passport-container .login-form .login-form-forgot {
   float: right;
 }
-#passport-container .login-form .login-form-button {
+
+#passport-container .login-form .login-form-button,
+#passport-container .ant-btn-primary {
   width: 100%;
 }
-/*# sourceMappingURL=passport.css.map */

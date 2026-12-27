@@ -7,8 +7,18 @@
 
 <script type="text/x-template" id="layout-demo-a">
   <a-layout>
+    <div v-if="locked" class="vue-admin-lock-screen">
+      <div class="vue-admin-lock-card">
+        <a-typography-title :level="4">{% trans "Lock screen" %}</a-typography-title>
+        <a-input-password v-model:value="unlockPassword" placeholder="{% trans "Password" %}" @pressEnter="unlockScreen"></a-input-password>
+        <a-typography-text v-if="unlockError" type="danger">[[ unlockError ]]</a-typography-text>
+        <div style="margin-top: 12px;">
+          <a-button type="primary" @click="unlockScreen">{% trans "Unlock" %}</a-button>
+        </div>
+      </div>
+    </div>
     <suit-header></suit-header>
-    <a-layout style="height: calc(100vh - 64px)">
+    <a-layout style="height: calc(100vh - 48px)">
       <suit-sidebar></suit-sidebar>
       <a-layout>
         <a-layout-content>
@@ -39,7 +49,12 @@
     template: '#layout-demo-a',
     data: function () {
       return {
-        height: `${window.innerHeight - 240}px`
+        height: `${Math.max(320, window.innerHeight - 208)}px`,
+        locked: window.localStorage.getItem('vueAdminLocked') === '1',
+        unlockPassword: '',
+        unlockError: '',
+        unlockUrl: `{% url 'admin:unlock-screen' %}`,
+        csrfToken: `{{ csrf_token }}`
       }
     },
     computed: {
@@ -54,6 +69,9 @@
       Bus.$on('menuSelected', function(payload){
         _this.add(payload);
       });
+      Bus.$on('lockScreen', function () {
+        _this.lockScreen();
+      });
     },
     methods: {
       onEdit (key, action) {
@@ -67,6 +85,42 @@
         if (this.activePanes.indexOf(payload) === -1) {
           this.$store.commit('app/addActivePanes', payload);
         }
+      },
+      lockScreen () {
+        this.locked = true;
+        this.unlockPassword = '';
+        this.unlockError = '';
+        window.localStorage.setItem('vueAdminLocked', '1');
+      },
+      unlockScreen () {
+        const _this = this;
+        const body = new URLSearchParams();
+        body.set('password', this.unlockPassword || '');
+        body.set('csrfmiddlewaretoken', this.csrfToken || '');
+        fetch(this.unlockUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': this.csrfToken || ''
+          },
+          body: body.toString()
+        }).then(function (response) {
+          if (!response.ok) {
+            throw new Error('locked');
+          }
+          return response.json();
+        }).then(function (payload) {
+          if (!payload || !payload.ok) {
+            throw new Error('locked');
+          }
+          _this.locked = false;
+          _this.unlockPassword = '';
+          _this.unlockError = '';
+          window.localStorage.removeItem('vueAdminLocked');
+        }).catch(function () {
+          _this.unlockError = (window.VueAdminI18n && window.VueAdminI18n.unlockFailed) || 'The password is incorrect.';
+        });
       },
       remove (key) {
         let nextActiveKey = '0';

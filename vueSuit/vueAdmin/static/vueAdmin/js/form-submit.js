@@ -36,12 +36,11 @@
   }
 
   function followResponse(response) {
-    var finalUrl = (response.url || '').split('#')[0];
-    if (finalUrl && finalUrl !== currentUrl()) {
-      window.location.assign(response.url);
-      return Promise.resolve();
-    }
     return response.text().then(function (html) {
+      var finalUrl = (response.url || '').split('#')[0];
+      if (finalUrl && finalUrl !== currentUrl()) {
+        window.history.replaceState(null, '', response.url);
+      }
       document.open();
       document.write(html);
       document.close();

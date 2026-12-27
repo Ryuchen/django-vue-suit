@@ -10,3 +10,15 @@
 #changelist #changelist-filter,
 #changelist #changelist-form{margin-left:0;margin-right:0}
 .vue-admin-table.ant-table-wrapper,.vue-admin-data-table{background:#fff}vue-admin-table{display:block}.vue-admin-table .ant-table{width:100%}
+#changelist-filter .ant-advanced-search-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#changelist-filter .ant-form-item{display:flex;flex-wrap:wrap;align-items:center;margin:0}
+#changelist-filter .ant-form-item .ant-form-item-label{width:auto;padding:0 8px 0 0}
+#changelist-form .vue-admin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#changelist-form .vue-admin-actions .ant-form-item{display:flex;align-items:center;margin:0}
+.vue-admin-sort-header{display:inline-flex;align-items:center;gap:4px}
+.vue-admin-sort-header .vue-admin-sort-link{padding:0;height:auto;border:0;background:transparent}
+.vue-admin-lock-screen{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center}
+.vue-admin-lock-card{width:320px;background:#fff;padding:24px;border-radius:8px}
+#changelist-filter .vue-admin-filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#changelist-filter .ant-form-item-row,.vue-admin-actions .ant-form-item-row{display:flex;flex-wrap:wrap;align-items:center}
+#changelist-filter .ant-form-item{margin-inline-end:0}

@@ -1,0 +1,1099 @@
+:root {
+  --va-bg: #FFFFFF;
+  --va-surface: #FFFFFF;
+  --va-text: #202128;
+  --va-text-secondary: #474B55;
+  --va-text-muted: #646874;
+  --va-line: #E4E6EB;
+  --va-indigo: #5054BD;
+  --va-indigo-hover: #4346A8;
+  --va-accent: #494DB1;
+  --va-sidebar: #F8F9FB;
+  --va-sidebar-text: #474B55;
+  --va-sidebar-muted: #646874;
+  --va-sidebar-selected: #FFFFFF;
+  --va-overlay: #FFFFFF;
+  --va-focus: #5054BD;
+  --va-font: "Inter", "MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+}
+
+html {
+  font-synthesis: none;
+}
+
+html,
+body,
+#app,
+.ant-layout,
+.ant-layout-content,
+.card-container,
+.vue-content,
+#content-main {
+  background: var(--va-bg);
+  color: var(--va-text);
+  font-family: var(--va-font);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+body,
+.ant-typography,
+.ant-btn,
+.ant-input,
+.ant-select,
+.ant-table,
+.ant-form,
+.ant-menu,
+.ant-breadcrumb,
+.ant-pagination,
+.ant-alert,
+.ant-tag {
+  font-family: inherit;
+  font-synthesis: none;
+}
+
+a,
+.ant-btn,
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-checkbox-inner,
+.ant-menu-item,
+.ant-menu-submenu-title,
+.ant-tabs-tab,
+.ant-pagination-item,
+.vue-admin-stat-name {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+.vue-admin-page-title,
+.vue-admin-page-title .ant-breadcrumb-link,
+.ant-breadcrumb {
+  color: var(--va-text);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.vue-admin-group-title,
+.ant-divider-inner-text,
+.vue-admin-home-section > .vue-admin-group-title {
+  margin: 0 0 8px;
+  color: var(--va-text);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.vue-admin-help,
+.help,
+.ant-form-item-extra,
+.ant-typography-secondary,
+.ant-typography.ant-typography-secondary {
+  color: var(--va-text-muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.vue-admin-count,
+.vue-admin-recent-time,
+.ant-pagination,
+.ant-table-pagination {
+  color: var(--va-text-muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+.vue-content,
+.vue-content-header,
+#content-main,
+.vue-admin-panel,
+#passport-container,
+fieldset,
+.vue-admin-inline,
+.submit-row,
+.object-tools,
+.ant-alert,
+#deleted-objects,
+.vue-admin-deleted-objects,
+.vue-admin-messages,
+#changelist {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+.vue-admin-workplace,
+.vue-admin-overview {
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+.vue-content {
+  padding: 16px 20px 72px;
+}
+
+.vue-content-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+}
+
+#content-main,
+.vue-admin-workplace,
+.vue-admin-overview {
+  display: block;
+}
+
+.vue-admin-workplace,
+.vue-admin-overview {
+  padding: 16px 20px 24px;
+}
+
+.vue-admin-home-section {
+  margin: 0 0 16px;
+}
+
+.vue-admin-home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.vue-admin-stat-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.vue-admin-stat-app {
+  margin: 0 0 4px;
+  color: var(--va-text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.vue-admin-stat-list,
+.vue-admin-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vue-admin-stat-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--va-line);
+}
+
+.vue-admin-stat-list .vue-admin-count,
+.vue-admin-stat-list .vue-admin-quick-actions {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vue-admin-recent-list li {
+  display: block;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--va-line);
+}
+
+.vue-admin-recent-time {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--va-text-muted);
+}
+
+.vue-admin-recent-text {
+  margin: 0;
+  color: var(--va-text);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+.vue-admin-stat-name {
+  color: var(--va-text);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+.vue-admin-year-summary,
+.vue-admin-year-summary .vue-admin-stat-list {
+  width: 100%;
+}
+
+.vue-admin-year-summary-year {
+  margin: 0 0 4px;
+  color: var(--va-text);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+#demo-pie-chart {
+  width: 100%;
+  min-height: 168px;
+  overflow: visible;
+}
+
+.ant-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.ant-btn-sm {
+  height: 28px;
+  padding: 0 8px;
+}
+
+.ant-btn-lg {
+  height: 36px;
+}
+
+.ant-btn-primary {
+  background: var(--va-indigo);
+  border-color: var(--va-indigo);
+  color: #FFFFFF;
+}
+
+.ant-btn-primary:hover,
+.ant-btn-primary:focus {
+  background: var(--va-indigo-hover);
+  border-color: var(--va-indigo-hover);
+  color: #FFFFFF;
+}
+
+.ant-btn-default,
+.ant-btn-dangerous {
+  color: var(--va-text);
+  background: var(--va-surface);
+  border-color: #D5D7DE;
+}
+
+.ant-btn-link,
+a.ant-btn-link {
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--va-accent);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.ant-btn-dangerous.ant-btn-link,
+.ant-btn-dangerous {
+  color: #9F1239;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-picker,
+.ant-input-number {
+  min-height: 32px;
+  border-radius: 6px;
+  color: var(--va-text);
+  background: var(--va-surface);
+  border-color: #D5D7DE;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-affix-wrapper-focused,
+.ant-select-focused .ant-select-selector,
+.ant-picker-focused,
+.ant-btn:focus-visible,
+.ant-input:focus-visible {
+  border-color: var(--va-focus);
+  box-shadow: 0 0 0 2px var(--va-focus);
+  outline: none;
+}
+
+.ant-form-item-label > label,
+.ant-table-thead > tr > th,
+.ant-table-thead > tr > th .vue-admin-sort-link,
+.ant-table-thead > tr > th .vue-admin-sort-header,
+#changelist-filter .ant-form-item-label > label {
+  color: var(--va-text-secondary) !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+}
+
+.ant-btn-primary,
+.ant-btn-primary:hover,
+.ant-btn-primary:focus,
+a.ant-btn-primary,
+a.ant-btn-primary:hover,
+.ant-btn-primary > span,
+a.ant-btn-primary > span {
+  color: #FFFFFF;
+}
+
+.ant-table-thead > tr > th,
+.ant-table-tbody > tr > td {
+  height: 36px !important;
+  padding: 6px 8px !important;
+  background: var(--va-surface);
+  border-bottom: 1px solid var(--va-line);
+  color: var(--va-text);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ant-table-thead > tr > th {
+  color: var(--va-text-secondary) !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  background: #F7F8FA;
+}
+
+.vue-admin-sort-header {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.vue-admin-cell-link {
+  color: var(--va-accent);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.vue-admin-sort-link,
+.ant-table-tbody .ant-btn-link,
+.ant-table-tbody a.ant-btn-link {
+  display: inline;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  height: auto !important;
+  line-height: 20px;
+  text-align: left;
+}
+
+.ant-table-tbody .ant-btn-link {
+  color: var(--va-accent);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ant-table,
+.vue-admin-table,
+.vue-admin-data-table,
+#changelist .vue-admin-table .ant-table,
+#changelist .vue-admin-table .ant-table-tbody > tr > td {
+  background: var(--va-surface);
+  color: var(--va-text);
+}
+
+.vue-admin-table,
+#changelist .ant-table-wrapper,
+.vue-admin-inline .ant-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.vue-admin-inline .ant-picker,
+.vue-admin-inline .ant-input,
+.vue-admin-inline .ant-select {
+  min-width: 132px;
+}
+
+.vue-admin-inline {
+  margin-top: 16px;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: #F7F8FA;
+}
+
+#toolbar,
+#changelist-filter,
+#changelist-form,
+.vue-admin-actions,
+.submit-row {
+  margin: 0 0 12px;
+}
+
+#changelist-filter .vue-admin-filter-row,
+.vue-admin-actions {
+  gap: 8px 12px;
+}
+
+.vue-admin-form,
+.vue-admin-fieldset {
+  display: contents;
+}
+
+.vue-admin-form-host > .vue-admin-form,
+#content-main .vue-admin-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 8px;
+  align-items: start;
+}
+
+.vue-admin-form-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-items: start;
+}
+
+.vue-admin-form-line.is-multi {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 8px;
+  align-items: start;
+}
+
+.vue-admin-form-line.is-wide,
+.vue-admin-field-item.is-wide,
+.vue-admin-form > .ant-divider,
+.vue-admin-form > a-divider,
+.vue-admin-form > .vue-admin-field-item.is-wide {
+  grid-column: 1 / -1;
+}
+
+.vue-admin-field-item.ant-form-item {
+  margin: 0;
+  min-width: 0;
+}
+
+.vue-admin-field-item .ant-form-item-row {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+}
+
+.vue-admin-field-item .ant-form-item-label {
+  width: auto;
+  max-width: none;
+  height: auto !important;
+  padding: 0 0 8px !important;
+  line-height: 20px !important;
+  text-align: left;
+  white-space: normal;
+}
+
+.vue-admin-field-item .ant-form-item-label > label {
+  height: auto !important;
+  color: var(--va-text-secondary) !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+}
+
+.vue-admin-field-item .ant-form-item-control,
+.vue-admin-field-item .ant-form-item-control-input,
+.vue-admin-field-item .ant-form-item-control-input-content {
+  min-height: 0 !important;
+  height: auto !important;
+  line-height: 22px !important;
+}
+
+.vue-admin-field-item .ant-form-item-control-input {
+  align-items: flex-start !important;
+}
+
+.vue-admin-field-item .ant-checkbox-wrapper,
+.vue-admin-field-item .vue-admin-field {
+  height: auto !important;
+  min-height: 0 !important;
+  line-height: 22px !important;
+  align-items: center;
+}
+
+.vue-admin-field-item .ant-checkbox-wrapper {
+  display: inline-flex !important;
+  align-items: flex-start !important;
+  height: 16px !important;
+  line-height: 16px !important;
+}
+
+.vue-admin-field-item .ant-checkbox {
+  top: 0 !important;
+}
+
+.vue-admin-field-item .ant-input:not(textarea),
+.vue-admin-field-item .ant-input-affix-wrapper,
+.vue-admin-field-item .ant-picker,
+.vue-admin-field-item .ant-input-number,
+.vue-admin-field-item .ant-select-selector {
+  height: 32px !important;
+  min-height: 32px !important;
+}
+
+.vue-admin-field-item .vue-admin-field,
+.vue-admin-field-item .vue-admin-described-field,
+.vue-admin-field-item .related-widget-wrapper,
+.vue-admin-field-item .ant-form-item-control,
+.vue-admin-field-item .ant-form-item-control-input,
+.vue-admin-field-item .ant-input,
+.vue-admin-field-item .ant-input-affix-wrapper,
+.vue-admin-field-item .ant-select,
+.vue-admin-field-item .ant-picker,
+.vue-admin-field-item .ant-input-number,
+.vue-admin-field-item textarea.ant-input,
+.vue-admin-field-item input.ant-input {
+  display: flex;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.vue-admin-field-item .ant-form-item-control,
+.vue-admin-field-item .ant-form-item-control-input {
+  display: flex;
+}
+
+.vue-admin-field-errors {
+  margin-top: 4px;
+  color: #9F1239;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.help {
+  display: block;
+  margin-top: 4px;
+}
+
+.ant-layout-header {
+  height: 64px;
+  line-height: 64px;
+  padding: 0 12px;
+  background: #121316;
+  border-bottom: 1px solid #25262B;
+}
+
+.ant-layout-header .ant-btn-primary,
+.ant-layout-header .ant-btn-primary > span,
+.ant-layout-header .vue-admin-icon {
+  background: transparent;
+  border-color: transparent;
+  color: #E9E9ED;
+  box-shadow: none;
+}
+
+.ant-layout-header .ant-btn-primary:hover,
+.ant-layout-header .ant-btn-primary:focus {
+  background: #25262B;
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.ant-layout-sider,
+.ant-layout-sider-dark,
+.ant-menu.ant-menu-dark,
+.ant-menu-dark .ant-menu-sub {
+  background: var(--va-sidebar);
+  color: var(--va-sidebar-text);
+}
+
+.ant-layout-sider .ant-menu,
+.ant-layout-sider .ant-menu-sub,
+.ant-layout-sider .ant-menu-inline {
+  background: var(--va-sidebar);
+  color: var(--va-sidebar-text);
+}
+
+.ant-layout-sider .ant-menu-item,
+.ant-layout-sider .ant-menu-submenu-title,
+.ant-layout-sider .ant-menu-item a,
+.demo-user-info,
+.demo-user-info .ant-typography {
+  color: var(--va-sidebar-text);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.ant-layout-sider .ant-menu-item-selected,
+.ant-layout-sider .ant-menu-item-selected a,
+.ant-layout-sider .ant-menu-dark .ant-menu-item-selected,
+.ant-layout-sider .ant-menu-light .ant-menu-item-selected {
+  background: var(--va-sidebar-selected);
+  color: var(--va-text);
+  font-weight: 500;
+}
+
+.demo-user-info div + div,
+.demo-user-info .ant-typography-secondary {
+  color: var(--va-sidebar-muted);
+}
+
+.ant-menu-dark .ant-menu-item-selected,
+.ant-menu-light .ant-menu-item-selected {
+  background: var(--va-sidebar-selected);
+  color: var(--va-text);
+}
+
+.demo-user-block {
+  padding: 12px 12px 8px;
+  text-align: left;
+}
+
+.card-container {
+  padding: 0;
+  background: var(--va-bg);
+}
+
+.card-container .ant-tabs-card .ant-tabs-content .ant-tabs-tabpane {
+  background: var(--va-bg);
+  padding: 0;
+  height: calc(100vh - 208px);
+}
+
+.ant-layout-footer {
+  position: relative;
+  z-index: 2;
+  background: var(--va-bg);
+  color: var(--va-text-muted);
+  padding: 8px 12px;
+}
+
+.ant-alert {
+  padding: 8px 12px 8px 36px;
+}
+
+.ant-alert .ant-alert-icon {
+  left: 12px;
+  top: 10px;
+}
+
+.vue-admin-field-item .ant-picker,
+.vue-admin-field-item .ant-select,
+.vue-admin-field-item .ant-input-number {
+  width: 100%;
+}
+
+.ant-tabs-tab {
+  color: var(--va-text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--va-text);
+}
+
+.ant-popover-inner,
+.ant-dropdown-menu,
+.ant-modal-content,
+.ant-select-dropdown,
+.vue-admin-lock-card {
+  background: var(--va-overlay);
+  color: var(--va-text);
+  border-radius: 8px;
+}
+
+.vue-admin-lock-screen {
+  background: #121316;
+}
+
+.vue-admin-lock-card {
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+}
+
+.anticon,
+.vue-admin-icon,
+.vue-admin-icon svg {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+@media (max-width: 800px) {
+  .vue-content {
+    padding: 12px;
+  }
+
+  .vue-content,
+  .vue-admin-workplace,
+  .vue-admin-overview {
+    padding: 12px;
+  }
+
+  .vue-admin-form-host > .vue-admin-form,
+  #content-main .vue-admin-form,
+  .vue-admin-form-line.is-multi,
+  .vue-admin-home-split,
+  .vue-admin-stat-columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  .vue-admin-page-title,
+  .ant-breadcrumb {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+html[data-theme="dark"] {
+  --va-bg: #18191C;
+  --va-surface: #18191C;
+  --va-text: #E9E9ED;
+  --va-text-secondary: #C7C8D0;
+  --va-text-muted: #A0A2AE;
+  --va-line: #34363C;
+  --va-indigo: #5E62CC;
+  --va-indigo-hover: #7376D6;
+  --va-accent: #B7BAFF;
+  --va-overlay: #25262B;
+  --va-sidebar: #121316;
+  --va-sidebar-text: #C7C8D0;
+  --va-sidebar-muted: #A0A2AE;
+  --va-sidebar-selected: #25262B;
+  --va-focus: #5E62CC;
+}
+
+html[data-theme="dark"] {
+
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr:hover > td,
+  .ant-layout-header .ant-btn-primary:hover,
+  .ant-layout-header .ant-btn-primary:focus {
+    background: #25262B;
+  }
+
+  .ant-btn-default,
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .ant-select-selector,
+  .ant-picker,
+  .ant-input-number {
+    background: #25262B;
+    border-color: #3A3C43;
+    color: var(--va-text);
+  }
+
+  .ant-layout-header {
+    background: #121316;
+    border-bottom-color: #25262B;
+  }
+}
+
+html body,
+html body .ant-btn,
+html body .ant-input,
+html body .ant-input-affix-wrapper,
+html body .ant-select,
+html body .ant-select-selector,
+html body .ant-select-dropdown,
+html body .ant-table,
+html body .ant-form,
+html body .ant-menu,
+html body .ant-pagination,
+html body .ant-tabs,
+html body .ant-breadcrumb,
+html body .ant-picker,
+html body .ant-input-number {
+  font-family: var(--va-font) !important;
+  font-synthesis: none;
+}
+
+html body {
+  color: var(--va-text) !important;
+  background: var(--va-bg) !important;
+  font-size: 14px !important;
+  line-height: 22px !important;
+}
+
+html body .ant-input,
+html body .ant-input-affix-wrapper,
+html body .ant-input-affix-wrapper > input.ant-input,
+html body .ant-select-selector,
+html body .ant-select-selection-item,
+html body .ant-select-selection-placeholder,
+html body .ant-select-item,
+html body .ant-picker,
+html body .ant-picker-input > input,
+html body .ant-input-number-input {
+  font-size: 13px !important;
+  line-height: 20px !important;
+  color: var(--va-text) !important;
+}
+
+html body .ant-input,
+html body textarea.ant-input,
+html body .ant-input-number-input,
+html body .ant-picker {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+html body .ant-select-selector {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+html body .ant-btn-sm {
+  height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+html body .ant-layout-header {
+  height: 64px !important;
+  line-height: 64px !important;
+  background: #121316 !important;
+}
+
+html body .ant-layout-sider,
+html body .ant-layout-sider-children,
+html body .ant-layout-sider .ant-menu {
+  background: var(--va-sidebar) !important;
+  color: var(--va-sidebar-text) !important;
+}
+
+html body .ant-layout-sider .ant-menu-item,
+html body .ant-layout-sider .ant-menu-submenu-title {
+  height: 36px !important;
+  line-height: 22px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: var(--va-sidebar-text) !important;
+  background: transparent !important;
+}
+
+html body .ant-layout-sider .ant-menu-item:hover,
+html body .ant-layout-sider .ant-menu-submenu-title:hover {
+  background: transparent !important;
+  color: var(--va-text) !important;
+}
+
+html body .ant-layout-sider .ant-menu-item-selected,
+html body .ant-layout-sider .ant-menu-item-selected a {
+  background: var(--va-sidebar-selected) !important;
+  color: var(--va-text) !important;
+  font-weight: 500 !important;
+}
+
+html body .ant-table-thead > tr > th.vue-admin-col-numeric,
+html body .ant-table-tbody > tr > td.vue-admin-col-numeric,
+html body .vue-admin-cell-numeric {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .ant-table-thead > tr > th.vue-admin-col-numeric .vue-admin-sort-header {
+  justify-content: flex-end;
+}
+
+html body .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--va-text) !important;
+}
+
+html[data-theme="dark"] body .ant-table-thead > tr > th,
+html[data-theme="dark"] body .ant-table-tbody > tr > td,
+html[data-theme="dark"] body .ant-table,
+html[data-theme="dark"] body .ant-table-container {
+  background: var(--va-surface) !important;
+  color: var(--va-text) !important;
+}
+
+html[data-theme="dark"] body .ant-table-thead > tr > th {
+  background: #25262B !important;
+  color: var(--va-text-secondary) !important;
+}
+
+html[data-theme="dark"] body .ant-table-tbody > tr:hover > td {
+  background: #25262B !important;
+}
+
+html[data-theme="dark"] body .ant-input,
+html[data-theme="dark"] body .ant-input-affix-wrapper,
+html[data-theme="dark"] body .ant-select-selector,
+html[data-theme="dark"] body .ant-picker,
+html[data-theme="dark"] body .ant-input-number,
+html[data-theme="dark"] body .ant-btn-default,
+html[data-theme="dark"] body .ant-select-dropdown,
+html[data-theme="dark"] body .ant-dropdown-menu,
+html[data-theme="dark"] body .ant-modal-content {
+  background: #25262B !important;
+  border-color: #3A3C43 !important;
+  color: var(--va-text) !important;
+}
+
+html[data-theme="dark"] body .ant-select-selection-item,
+html[data-theme="dark"] body .ant-select-item,
+html[data-theme="dark"] body .ant-picker-input > input {
+  color: var(--va-text) !important;
+}
+
+html[data-theme="dark"] body .ant-tabs-tab,
+html[data-theme="dark"] body .ant-tabs-tab-active,
+html[data-theme="dark"] body .ant-tabs-nav,
+html[data-theme="dark"] body .card-container,
+html[data-theme="dark"] body .ant-layout-footer {
+  background: var(--va-bg) !important;
+  color: var(--va-text) !important;
+}
+
+html[data-theme="dark"] body .ant-tabs-tab-active {
+  background: var(--va-overlay) !important;
+}
+
+html[data-theme="dark"] body .ant-layout-footer,
+html[data-theme="dark"] body .ant-layout-footer a {
+  color: var(--va-text-muted) !important;
+}
+
+html[data-theme="dark"] body .ant-tag:not(.ant-tag-success):not(.ant-tag-error) {
+  background: #25262B !important;
+  border-color: #3A3C43 !important;
+  color: var(--va-text) !important;
+}
+
+html body .ant-layout-header,
+html body .ant-layout-header .toolbox-item,
+html body .ant-layout-header .ant-btn,
+html body .ant-layout-header .ant-btn > span,
+html body .ant-layout-header .anticon,
+html body .ant-layout-header .vue-admin-icon,
+html body .ant-layout-header svg {
+  color: #E9E9ED !important;
+}
+
+html body .ant-layout-header svg,
+html body .ant-layout-header svg path {
+  fill: #E9E9ED !important;
+}
+
+html body .ant-layout-header .ant-badge-count,
+html body .ant-layout-header .ant-scroll-number,
+html body .ant-layout-header .ant-scroll-number-only,
+html body .ant-layout-header .ant-scroll-number-only-unit {
+  background: #B42318 !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .ant-typography,
+html[data-theme="dark"] body .ant-typography strong,
+html[data-theme="dark"] body .ant-typography-secondary,
+html[data-theme="dark"] body #xfull,
+html[data-theme="dark"] body #xfull .ant-typography,
+html[data-theme="dark"] body #xfull strong {
+  color: var(--va-text-secondary) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .demo-user-info,
+html[data-theme="dark"] body .demo-user-info .ant-typography,
+html[data-theme="dark"] body .demo-user-info strong,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-submenu-title,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-title-content,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item a,
+html[data-theme="dark"] body .ant-layout-sider .anticon,
+html[data-theme="dark"] body .ant-layout-sider svg {
+  color: #C7C8D0 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .ant-layout-sider svg,
+html[data-theme="dark"] body .ant-layout-sider svg path {
+  fill: #C7C8D0 !important;
+}
+
+html[data-theme="dark"] body .demo-user-info div + div,
+html[data-theme="dark"] body .demo-user-info .ant-typography-secondary {
+  color: #A0A2AE !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item-selected,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item-selected a,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item-selected .ant-menu-title-content,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item-selected .anticon,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item-selected svg {
+  color: #E9E9ED !important;
+}
+
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item-selected svg,
+html[data-theme="dark"] body .ant-layout-sider .ant-menu-item-selected svg path {
+  fill: #E9E9ED !important;
+}
+
+html[data-theme="dark"] body .ant-input::placeholder,
+html[data-theme="dark"] body .ant-input-affix-wrapper input::placeholder,
+html[data-theme="dark"] body textarea.ant-input::placeholder,
+html[data-theme="dark"] body .ant-select-selection-placeholder {
+  color: #A0A2AE !important;
+  -webkit-text-fill-color: #A0A2AE !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .ant-table-thead > tr > th,
+html[data-theme="dark"] body .ant-table-thead > tr > th .vue-admin-sort-link,
+html[data-theme="dark"] body .ant-table-thead > tr > th .vue-admin-sort-header,
+html[data-theme="dark"] body .ant-table-thead > tr > th span,
+html[data-theme="dark"] body .ant-table-thead > tr > th a {
+  color: #C7C8D0 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .ant-form-item-label > label,
+html[data-theme="dark"] body .vue-admin-actions label,
+html[data-theme="dark"] body #changelist-filter label {
+  color: #C7C8D0 !important;
+  opacity: 1 !important;
+}

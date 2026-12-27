@@ -5,10 +5,10 @@
 <link rel="stylesheet" type="text/css" href="{% static "vueAdmin/css/layouts/components/sidebar.css" %}">
 
 <script type="text/x-template" id="suit-sidebar">
-  <a-layout-sider :trigger="null" collapsible :collapsed="collapsed" theme="light">
-    <div style="text-align: center; margin: 20px auto;">
+  <a-layout-sider :trigger="null" collapsible :collapsed="collapsed" :width="208" :collapsed-width="64" :theme="menuTheme">
+    <div class="demo-user-block">
       <div class="demo-user-avatar">
-        <a-avatar :size="collapsed ? 32 : 64"></a-avatar>
+        <a-avatar :size="collapsed ? 24 : 32"></a-avatar>
       </div>
       <div class="demo-user-info">
         <div><a-typography-text strong>{{ user.get_full_name }}</a-typography-text></div>
@@ -17,6 +17,7 @@
       </div>
     </div>
     <a-menu
+      :theme="menuTheme"
       mode="inline"
       :style="{ height: 'calc(100%- 120px)', borderRight: 0 }"
       :inlineCollapsed="collapsed"
@@ -44,6 +45,7 @@
         menus: JSON.parse(`{{ menus }}`),
         openKeys: [],
         rootSubmenuKeys: [],
+        menuTheme: (window.VueAdminTheme && window.VueAdminTheme.resolved() === 'dark') ? 'dark' : 'light',
       }
     },
     computed: {
@@ -54,6 +56,12 @@
     },
     created: function () {
       this.setSubmenuKeys();
+      var syncTheme = () => {
+        this.menuTheme = (window.VueAdminTheme && window.VueAdminTheme.resolved() === 'dark') ? 'dark' : 'light';
+      };
+      syncTheme();
+      window.addEventListener('vue-admin-theme', syncTheme);
+      window.addEventListener('storage', syncTheme);
     },
     methods: {
       setSubmenuKeys () {
